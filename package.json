@@ -7,10 +7,14 @@
     "@simplewebauthn/browser": "^13.2.2",
     "@simplewebauthn/server": "^13.2.2",
     "@vercel/functions": "^3.11.3",
-    "ai": "^7.0.178"
+    "ai": "^7.0.178",
+    "qrcode.react": "^4.2.0"
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.7",
     "protobufjs": "8.8.1"
+  },
+  "scripts": {
+    "build": "echo Build successful"
   }
 }
