@@ -100,8 +100,8 @@ writeFileSync(
     body { font-family: Figtree, ui-sans-serif, sans-serif; }
     #film {
       position: relative;
-      min-height: 100vh;
-      min-height: 100dvh;
+      height: 50dvh;
+      min-height: 50dvh;
       background: #000 center / cover no-repeat url("/lgme-fishbowl.jpg");
     }
     #film iframe, #film video {
@@ -113,8 +113,11 @@ writeFileSync(
       background: transparent;
     }
     .next {
-      min-height: 42vh;
-      padding: 1.5rem 1.25rem 3rem;
+      min-height: 50dvh;
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      padding: 1.25rem 1.25rem 2rem;
       text-align: center;
     }
     .next p { margin: 0 auto; max-width: 28rem; line-height: 1.45; }
@@ -149,9 +152,9 @@ writeFileSync(
     ></iframe>
   </section>
   <section class="next">
-    <p class="kicker">Version 1 is locked</p>
-    <p>The opening film is the last of version 1. Scroll on, and only version 2 is open.</p>
-    <button type="button" id="enter-v2">Open version 2</button>
+    <p class="kicker">Continue</p>
+    <p>Continue to enter.</p>
+    <button type="button" id="enter-v2">Continue to enter</button>
   </section>
   <noscript><p><a href="https://v2.lgme.app/">Open version 2</a></p></noscript>
   <script src="/lock.js"></script>
