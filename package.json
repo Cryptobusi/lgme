@@ -15,7 +15,7 @@
     "protobufjs": "8.8.1"
   },
   "scripts": {
-    "build": "vite build"
+    "build": "node scripts/lock-v1-build.mjs"
   },
   "devDependencies": {
     "vite": "^8.4.0"
