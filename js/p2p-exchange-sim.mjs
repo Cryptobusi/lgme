@@ -1,5 +1,5 @@
 /**
- * Peer-to-peer beta desk. Agreed  settles from the member's own  wallet.
+ * Peer-to-peer beta desk. Agreed Creo settles from the member's own wallet.
  * Each peer's book lives only in that peer's own store key.
  * Signing is local ECDSA. Links are SHA-256. Nothing here opens a network.
  */
@@ -54,14 +54,14 @@ export const LOYALTY_DEFAULTS = Object.freeze({
 export const STANDING_DONATION = Object.freeze({
   title: 'Donation — soBeIT',
   description: 'help grow n floor, thank you.',
-  href: '/lgme-coin',
-  action: 'Receive / send ',
+  href: '/exchange.html',
+  action: 'Receive / send Creo',
   kinds: Object.freeze(['ihavIT', 'IwanIT']),
   photo: '/icons/icon-512.png'
 });
 export const STANDING_WANTED = Object.freeze({
   title: 'Wanted: working treadmill and elliptical, under $500 total budget, Washington DC area',
-  description: 'Cash, terms over 3 to 6 months, or  services (IprovIT). Beta. A payment is real  from your wallet.',
+  description: 'Cash, terms over 3 to 6 months, or IprovIT services. Beta. A payment is a real settlement from your wallet.',
   href: '',
   action: 'Wanted',
   kinds: Object.freeze(['IwanIT']),
@@ -70,7 +70,7 @@ export const STANDING_WANTED = Object.freeze({
 });
 export const STANDING_REPAIR = Object.freeze({
   title: 'Wanted: exercise equipment repair/service (treadmill, elliptical), Washington DC area',
-  description: 'Beta. A Thumbtack pro is not affiliated with this desk. A payment is real  from your wallet.',
+  description: 'Beta. A Thumbtack pro is not affiliated with this desk. A payment is a real settlement from your wallet.',
   href: '',
   action: 'Wanted',
   kinds: Object.freeze(['IwanIT']),
@@ -401,12 +401,12 @@ export function entryDetail(entry, names = {}) {
   const payload = entry.payload || {};
   const name = (id) => names[id] || id;
   if (entry.type === 'genesis') {
-    const grant = payload.mock ? `Opening grant ${payload.balance} . ` : `Opening ${payload.balance}. `;
+    const grant = payload.mock ? `Opening grant ${payload.balance} Creo. ` : `Opening ${payload.balance} Creo. `;
     return `${grant}Floor ${payload.floor} ${payload.floorNote || ''}`.trim();
   }
   if (entry.type === 'transfer') {
     const way = payload.direction === 'in' ? 'in' : 'out';
-    return ` ${way} ${payload.amount} ${name(payload.fromId)} → ${name(payload.toId)} ${payload.note || ''}`.trim();
+    return `Creo ${way} ${payload.amount} ${name(payload.fromId)} → ${name(payload.toId)} ${payload.note || ''}`.trim();
   }
   if (entry.type === 'iou') return `IOU pending ${payload.amount} ${name(payload.debtorId)} → ${name(payload.creditorId)} ${payload.reference || ''}`.trim();
   if (entry.type === 'attested') return `IOU attested ${payload.amount} ${name(payload.debtorId)} → ${name(payload.creditorId)} ${payload.reference || ''}`.trim();
@@ -417,9 +417,9 @@ export function entryDetail(entry, names = {}) {
   if (entry.type === 'CAMPUS_DEED') return `${payload.receiptName || 'Deed'} ${payload.status || ''} ${payload.kind || ''}`.trim();
   if (entry.type === 'CAMPUS_CREDIT') return `Campus credit ${payload.status || ''} ${payload.amount || 1}`.trim();
   if (entry.type === 'CAMPUS_REDEEM') return `Campus credit redeemed ${payload.offerId || ''}`.trim();
-  if (entry.type === 'SUBFLOOR_SKIM') return `Category skim ${payload.amount}  to ${payload.category || ''}`.trim();
-  if (entry.type === 'SUBFLOOR_DONATION') return `Category donation ${payload.amount}  to ${payload.category || ''}`.trim();
-  if (entry.type === 'SUBFLOOR_PAYOUT') return `Subfloor payout ${payload.amount} `.trim();
+  if (entry.type === 'SUBFLOOR_SKIM') return `Category skim ${payload.amount} Creo to ${payload.category || ''}`.trim();
+  if (entry.type === 'SUBFLOOR_DONATION') return `Category donation ${payload.amount} Creo to ${payload.category || ''}`.trim();
+  if (entry.type === 'SUBFLOOR_PAYOUT') return `Subfloor payout ${payload.amount} Creo`.trim();
   if (entry.type === 'ZERO_PRICE_SPLIT') return `Zero-price split ${payload.subfloor} subfloor, ${payload.floor} main floor`.trim();
   if (entry.type === 'DEED_ATTESTED') return `${payload.receiptName || 'Deed'} ${payload.category || ''}`.trim();
   if (entry.type === 'EXERCISE_SESSION') return `IdidIt (verified receipt) ${payload.day || ''} ${payload.category || ''} ${payload.evidence || ''}${payload.intent ? ' · ' + payload.intent : ''}`.trim();
@@ -427,7 +427,7 @@ export function entryDetail(entry, names = {}) {
   if (entry.type === 'WISDOM_CONCUR') return 'Wisdom concurrence. No Creo minted.';
   if (entry.type === 'WISDOM_NO') return 'No. Wisdom concurrence declined.';
   if (entry.type === 'WISDOM_SUPPORT') {
-    if (payload.unit === 'barter') return 'Wisdom barter. No  moved.';
+    if (payload.unit === 'barter') return 'Wisdom barter. No Creo moved.';
     if (payload.unit === 'deed-credit') return `Wisdom Creo ${payload.authorShare} to the author, ${payload.skim} skim to Health and fitness`.trim();
     return `Wisdom support ${payload.authorShare} to the author, ${payload.floorShare} to the Floor, ${payload.appShare} to the App development fund`.trim();
   }
@@ -436,38 +436,38 @@ export function entryDetail(entry, names = {}) {
   if (entry.type === 'KYC_STARTED') return 'KYC started. Details stay on this device.';
   if (entry.type === 'KYC_2FA_OK') return 'KYC code confirmed.';
   if (entry.type === 'KYC_VOUCHED' || entry.type === 'VERIFIED') return 'Verified. A member vouched.';
-  if (entry.type === 'listing') return `Listing ${payload.title || ''} ${payload.amount ?? ''} `.trim();
+  if (entry.type === 'listing') return `Listing ${payload.title || ''} ${payload.amount ?? ''} Creo`.trim();
   if (entry.type === 'heartbeat') return `Listing refreshed ${payload.listingId ? String(payload.listingId).slice(0, 12) : ''}`.trim();
-  if (entry.type === 'HOLD') return `Hold pending ${payload.amount}  ${name(payload.buyerId)} → ${name(payload.sellerId)}`.trim();
+  if (entry.type === 'HOLD') return `Hold pending ${payload.amount} Creo ${name(payload.buyerId)} → ${name(payload.sellerId)}`.trim();
   if (entry.type === 'HOLD_RELEASE') return 'Hold released. Nothing settled.';
-  if (entry.type === 'HANDOFF') return `Handoff settled ${payload.amount} `.trim();
+  if (entry.type === 'HANDOFF') return `Handoff settled ${payload.amount} Creo`.trim();
   if (entry.type === 'CHAT') return `Chat ${payload.seq} ${payload.senderKycHash ? String(payload.senderKycHash).slice(0, 12) : ''}`.trim();
   if (entry.type === 'CHAT_MATCHED') return `Chat matched ${payload.root ? String(payload.root).slice(0, 12) : ''}`.trim();
   if (entry.type === 'CALL') return `Call ${payload.start || ''} → ${payload.end || ''}`.trim();
   if (entry.type === 'INVOICE') return `IdidIt (verified receipt) US$ ${payload.amount} due ${payload.dueAt || ''}`.trim();
   if (entry.type === 'INVOICE_PAID') return `IdidIt (verified receipt) paid US$ ${payload.amount}`.trim();
-  if (entry.type === 'PRICE_LOCK') return `Price lock US$ ${payload.usdAmount} · ${payload.lgmeAmount} `.trim();
+  if (entry.type === 'PRICE_LOCK') return `Price lock US$ ${payload.usdAmount} · ${payload.lgmeAmount} Creo`.trim();
   if (entry.type === 'PRICE_SEEN') return `Saw price lock ${payload.lockId ? String(payload.lockId).slice(0, 12) : ''}`.trim();
-  if (entry.type === 'PRICE_REQUEST') return `Wallet request ${payload.lgmeAmount} `.trim();
+  if (entry.type === 'PRICE_REQUEST') return `Wallet request ${payload.lgmeAmount} Creo`.trim();
   if (entry.type === 'PRICE_CLAMP') return `Price clamp ${payload.rawPrice} to ${payload.clampedPrice}`.trim();
   if (entry.type === 'ALT_SETTLEMENT' || entry.type === 'ALT_AGREED') return `${payload.choice || 'Alternate'} settlement ${payload.status || ''}`.trim();
   if (entry.type === 'INVOICE_REFUSED') return payload.statement || 'INVOICE_REFUSED';
-  if (entry.type === 'REWARD') return `In-app points ${payload.amount}, not  tokens`.trim();
-  if (entry.type === 'SOLANA_TX') return ` ${payload.status || 'pending-attestation'} ${payload.cluster || ''} ${payload.signature ? String(payload.signature).slice(0, 12) : ''}`.trim();
-  if (entry.type === 'SOLANA_FINAL') return ` settled ${payload.signature ? String(payload.signature).slice(0, 12) : ''}`.trim();
-  if (entry.type === 'SOLANA_REFUSAL') return ' refusal. No penalty.';
+  if (entry.type === 'REWARD') return `In-app points ${payload.amount}, not tokens`.trim();
+  if (entry.type === 'SOLANA_TX') return `Settlement ${payload.status || 'pending-attestation'} ${payload.cluster || ''} ${payload.signature ? String(payload.signature).slice(0, 12) : ''}`.trim();
+  if (entry.type === 'SOLANA_FINAL') return `Settlement settled ${payload.signature ? String(payload.signature).slice(0, 12) : ''}`.trim();
+  if (entry.type === 'SOLANA_REFUSAL') return 'Settlement refusal. No penalty.';
   if (entry.type === 'OFFCHAIN_TX') return `${payload.method || 'Off-chain'} ${payload.status || 'pending-attestation'} ${payload.amount ?? ''}`.trim();
   if (entry.type === 'OFFCHAIN_FINAL') return `${payload.method || 'Off-chain'} settled ${payload.amount ?? ''}`.trim();
   if (entry.type === 'OFFCHAIN_REFUSAL') return 'Off-chain refusal. No penalty.';
   if (entry.type === 'LOYALTY_CONSENT') return `Loyalty ${payload.loyaltyDecision || ''} ${payload.percent ?? 0}%`.trim();
-  if (entry.type === 'FLOOR_REBATE_DUE') return `Floor rebate due ${payload.amount} `.trim();
+  if (entry.type === 'FLOOR_REBATE_DUE') return `Floor rebate due ${payload.amount} Creo`.trim();
   if (entry.type === 'FLOOR_REBATE_DEFERRED') return 'Floor rebate deferred. No penalty.';
-  if (entry.type === 'FLOOR_REBATE_PAID') return `Floor rebate paid ${payload.amount} `.trim();
+  if (entry.type === 'FLOOR_REBATE_PAID') return `Floor rebate paid ${payload.amount} Creo`.trim();
   if (entry.type === 'THIRD_SEAT_VETO') return `Third seat veto ${payload.reason || ''}`.trim();
   if (entry.type === 'WINDOW_OPEN') return `Window ${payload.windowId || ''} open`.trim();
   if (entry.type === 'WINDOW_CLOSE') return `Window ${payload.windowId || ''} close ${payload.merkleRoot ? String(payload.merkleRoot).slice(0, 12) : ''}`.trim();
   if (entry.type === 'NETTING') return `Netting ${payload.status || ''} offset ${payload.offset ?? ''}`.trim();
-  if (entry.type === 'GRANT') return `soBeIT grant ${payload.amount}  ${payload.reason || ''}`.trim();
+  if (entry.type === 'GRANT') return `soBeIT grant ${payload.amount} Creo ${payload.reason || ''}`.trim();
   if (entry.type === 'MEDIA' || entry.type === 'MEDIA_RECEIVED') return `${entry.type === 'MEDIA_RECEIVED' ? 'Received' : 'Media'} ${payload.mime || ''} ${payload.hash ? String(payload.hash).slice(0, 12) : ''}`.trim();
   if (entry.type === 'countersign') {
     return `${name(payload.by)} countersigned ${payload.exchangeId ? payload.exchangeId.slice(0, 12) : ''}`.trim();
@@ -3484,7 +3484,7 @@ export async function acceptExerciseSupport(store, authorId, supportId, spec = {
   if (offer.kind === 'contribute-lgme' && !(priceUsd > 0) && offer.amount > 100) {
     releaseLockedKey(author);
     await store.set(authorId, author);
-    return fail('Store the GeckoTerminal price for this  entry.');
+    return fail('Store a price quote for this book entry.');
   }
   if (offer.kind === 'contribute-credit' || (offer.kind === 'contribute-lgme' && priceUsd > 0)) {
     const valueKind = offer.kind === 'contribute-credit' ? 'credit' : 'lgme';
@@ -3707,7 +3707,7 @@ export async function supportWisdom(store, supporterId, submissionId, spec = {})
     if (!terms && !barter) {
       releaseLockedKey(supporter);
       await store.set(supporterId, supporter);
-      return fail('No  quote. Name the terms or the barter.');
+      return fail('No price quote. Name the terms or the barter.');
     }
     unit = 'USD';
     amount = split.amount;
@@ -3749,7 +3749,7 @@ export async function supportWisdom(store, supporterId, submissionId, spec = {})
   if (valueKind === 'lgme' && !(priceUsd > 0) && valueAmount > 100) {
     releaseLockedKey(supporter);
     await store.set(supporterId, supporter);
-    return fail('Store the GeckoTerminal price for this  entry.');
+    return fail('Store a price quote for this book entry.');
   }
   if (valueKind && !(valueKind === 'lgme' && !(priceUsd > 0))) {
     const hold = evaluateHold(supporter.highValue || [], { id: `wisdom:${submissionId}:${at}`, fromId: supporterId, toId: author.id, kind: valueKind, amount: valueAmount, price: priceUsd, at });
@@ -4166,12 +4166,12 @@ export function wantedInquiry(item) {
   if (item?.inquiry) return item.inquiry;
   const title = item?.title || 'item';
   const price = item?.price || 'your price';
-  return `Hi! Is your ${title} still available and fully working? I'd offer ${price} after a quick demonstration. What pickup or delivery works? We can continue here on OfferUp, or use lgme.app to record our agreed terms (a  payment is signed by your wallet).`;
+  return `Hi! Is your ${title} still available and fully working? I'd offer ${price} after a quick demonstration. What pickup or delivery works? We can continue here on OfferUp, or use lgme.app to record our agreed terms (a settlement is signed by your wallet).`;
 }
 
 export function tailoredDraft(item, spec = {}) {
   const pay = spec.pay === 'service'
-    ? ' services (IprovIT). A payment is real  from your wallet.'
+    ? 'IprovIT services. A payment is a real settlement from your wallet.'
     : spec.pay === 'zelle'
       ? `Zelle. Not counted until the payee attests the confirmation. This app does not process it. ${FIAT_FEE_NOTE}`
       : spec.pay === 'cash'
@@ -4235,8 +4235,8 @@ export function wantedMatchDraft(match) {
     match?.price || '',
     match?.city || '',
     match?.url || '',
-    'Cash, terms over 3 to 6 months, or  services (IprovIT).',
-    'A payment is real  from your wallet.'
+    'Cash, terms over 3 to 6 months, or IprovIT services.',
+    'A payment is a real settlement from your wallet.'
   ].filter(Boolean).join('\n');
 }
 
@@ -4245,7 +4245,7 @@ export function inviteSellerText(match) {
     'Nothing was sent.',
     `You listed ${match?.title || 'an item'} on OfferUp.`,
     `The exchange is here: ${INVITE_URL}`,
-    'A payment is real  from your wallet.'
+    'A payment is a real settlement from your wallet.'
   ].join('\n');
 }
 
@@ -4384,7 +4384,7 @@ export async function makeOffer(store, buyerId, threadId, amount, at = nowIso())
   thread.buyerSig = signed.sig;
   thread.sellerSig = '';
   thread.status = 'offered';
-  thread.messages.push({ fromId: buyerId, text: `Offer ${signed.terms.amount} `, at, kind: 'offer' });
+  thread.messages.push({ fromId: buyerId, text: `Offer ${signed.terms.amount} Creo`, at, kind: 'offer' });
   thread.updatedAt = at;
   await saveThread(store, thread);
   return { ok: true, thread, held: heldBy(buyer) };
@@ -4406,7 +4406,7 @@ export async function counterOffer(store, sellerId, threadId, amount, at = nowIs
   thread.sellerSig = signed.sig;
   thread.buyerSig = '';
   thread.status = 'countered';
-  thread.messages.push({ fromId: sellerId, text: `Counter ${signed.terms.amount} `, at, kind: 'counter' });
+  thread.messages.push({ fromId: sellerId, text: `Counter ${signed.terms.amount} Creo`, at, kind: 'counter' });
   thread.updatedAt = at;
   await saveThread(store, thread);
   return { ok: true, thread };
@@ -5595,9 +5595,9 @@ export async function payInvoice(store, payerId, invoiceId, spec = {}) {
   };
 }
 
-const SOLANA_REUSE = 'This  signature was already used. A signature settles one invoice.';
+const SOLANA_REUSE = 'This signature was already used. A signature settles one invoice.';
 const SOLANA_REFERENCE = 'This reference was already settled.';
-const SOLANA_DOUBLE = 'Flagged double-spend. This  signature is on two invoices. Nothing was applied.';
+const SOLANA_DOUBLE = 'Flagged double-spend. This signature is on two invoices. Nothing was applied.';
 
 function solanaPayloads(peer) {
   const rows = [];
@@ -5915,7 +5915,7 @@ export async function recordFloorRebate(store, actorId, spec = {}) {
       const seen = entry.payload?.signature;
       if (!seen || seen !== signature) continue;
       if (entry.type === 'SOLANA_TX' || entry.type === 'SOLANA_FINAL' || entry.type === 'FLOOR_REBATE_PAID') {
-        return fail('This  signature was already used. A signature settles one rebate.');
+        return fail('This signature was already used. A signature settles one rebate.');
       }
     }
   }
@@ -6884,10 +6884,10 @@ export function offerupDraft(offer) {
   if (cash?.mode === 'full') lines.push(`Cash in full: ${cash.amount}`);
   if (cash?.mode === 'terms') {
     lines.push(`Term plan: ${cash.amount} over ${cash.months} months`);
-    for (const row of cash.schedule || []) lines.push(`  ${row.n}. ${row.amount} due ${String(row.dueAt).slice(0, 10)}`);
+    for (const row of cash.schedule || []) lines.push(`  ${row.n}. ${row.amount} Creo due ${String(row.dueAt).slice(0, 10)}`);
   }
-  for (const service of services) lines.push(`IprovIT service: ${service.title} (${service.amount} , signed by your wallet)`);
-  lines.push('A  payment is signed by your wallet. Paste this on OfferUp yourself.');
+  for (const service of services) lines.push(`IprovIT service: ${service.title} (${service.amount} Creo, signed by your wallet)`);
+  lines.push('A settlement is signed by your wallet. Paste this on OfferUp yourself.');
   return lines.filter(Boolean).join('\n');
 }
 
