@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Temporal Discipline and Distributed Witnessing · Constitutional Accounting</title>
+  <meta name="description" content="Termed Creo, escalating friend-and-expert attestation, and scheduled debt retirement. Textbook section and formal rules for the Sovereign Provenance Protocol and Thirdseat, Revision 2." />
+  <link rel="icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&display=swap" />
+  <style>
+    :root { --bg:#0c100c; --fg:#f4f1e8; --muted:#c5d0c2; --gold:#c6a15b; --line:#2c352b; }
+    body { margin: 0 auto; max-width: 46rem; padding: 1.25rem 1.25rem 4rem; background: var(--bg); color: var(--fg); font-family: Figtree, sans-serif; line-height: 1.55; }
+    h1, h2, h3 { font-family: Newsreader, serif; font-weight: 500; letter-spacing: -0.02em; }
+    h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 0.98; margin: 0.2rem 0 0.6rem; }
+    h2 { font-size: 1.55rem; line-height: 1.15; margin: 2rem 0 0.5rem; border-top: 1px solid var(--line); padding-top: 1.2rem; }
+    h3 { font-size: 1.2rem; margin: 1.4rem 0 0.4rem; }
+    a { color: var(--fg); }
+    a:hover { color: var(--gold); }
+    .kicker { margin: 0; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+    .lede { font-size: 1.05rem; }
+    .muted { color: var(--muted); }
+    .formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.92rem; border-left: 2px solid var(--gold); padding: 0.35rem 0 0.35rem 0.8rem; overflow-x: auto; margin: 0.8rem 0; }
+    ul { padding-left: 1.2rem; }
+    li { margin: 0.45rem 0; }
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0 1.4rem; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--gold); font-weight: 500; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+    nav { margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+    nav a { margin-right: 1rem; color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="/study">Study</a>
+    <a href="/the-third-seat">Third Seat</a>
+    <a href="/technical">Technical</a>
+  </nav>
+  <p class="kicker">Textbook · Thirdseat revision 2 · Sovereign Provenance Protocol</p>
+  <h1>Temporal Discipline and Distributed Witnessing in Constitutional Accounting</h1>
+  <p class="lede">Prepared for the Sovereign Provenance Protocol and Thirdseat. The unit of account stays honest only if entry is witnessed, duration is bounded, and exit is guaranteed.</p>
+
+  <h2>1. Narrative exposition</h2>
+  <p>Every monetary order confronts a single structural dilemma: how to expand the unit of account to meet genuine productive capacity without allowing privileged insiders or collusive cliques to dilute the ledger with unbacked claims. Conventional central banking resolves this dilemma through monopoly control — concentrating the power to create and ration credit inside a small hierarchy of institutions while concealing balance-sheet expansion behind equilibrium models and opaque accounting conventions. Yet decentralizing credit creation without structural brakes merely trades a centralized monopoly for a decentralized free-for-all, in which localized actors issue perpetual promises that never clear against real goods or labor.</p>
+  <p>Constitutional accounting within the Sovereign Provenance Protocol resolves this tension by binding every unit of account — the <strong>Creo</strong> — to three interlocking constraints: <strong>termed duration</strong>, <strong>escalating witness quorums</strong>, and <strong>mandatory debt retirement</strong>.</p>
+  <p>First, <strong>termed Creos</strong> strip the accounting unit of false eternity. Unlike sovereign fiat or perpetual bank deposits, which circulate indefinitely long after the activity that birthed them has vanished, a termed Creo is born with an explicit horizon and a named deed on a visible tape. It represents a bounded commitment to deliver verifiable value within a known window. If the commitment is fulfilled through bilateral or multilateral clearing, the obligation is discharged. If the horizon passes without performance, the failure remains isolated to the named instrument and its signatories rather than silently debasing the common unit.</p>
+  <p>Second, <strong>escalating friend-and-expert attestation</strong> replaces discretionary credit rationing with proportional social and technical proof. Small, everyday exchanges require minimal friction — a single peer witness confirming presence and deed execution. As the scale, duration, or open exposure of an issuance grows, the protocol demands an expanding quorum of independent peers alongside unaffiliated domain experts. Friends attest to character and physical occurrence. Experts attest to valuation and technical feasibility. Because every signature stakes the attestor’s own provenance standing on the outcome, a clique cannot manufacture runaway credit without persuading independent specialists to risk their future standing on a phantom claim.</p>
+  <p>Third, <strong>scheduled debt retirement</strong> ensures that the ledger cleans itself over time. In legacy financial architectures, unpaid or rolled-over debts compound across decades, converting past claims into permanent claims over the living. By enforcing deterministic retirement curves and a hard two-generation sunset across all obligations, constitutional accounting guarantees that money supply remains a living reflection of active human stewardship rather than a monument to ancestral extraction. Taken together, these three rules keep the unit of account honest: entry is gated by verified competence, duration is bounded by real work, and exit is guaranteed by law.</p>
+
+  <h2>2. Formal rules for escalating attestation</h2>
+  <p>To prevent collusive minting without reintroducing a central gatekeeper, attestation thresholds scale non-linearly with issuance magnitude, term horizon, and issuer net exposure, while enforcing graph independence among signers.</p>
+
+  <h3>A. Exposure-adjusted risk score</h3>
+  <p>For any proposed termed Creo <em>c</em> with face value <em>V</em>, duration <em>T</em> in days, and issuer current unretired balance <em>B</em><sub>open</sub> relative to the network median active unit <em>V</em><sub>0</sub>:</p>
+  <p class="formula">R(c) = (V / V₀)<sup>α</sup> · (1 + T / T₀)<sup>β</sup> · (1 + B<sub>open</sub> / C<sub>max</sub>)</p>
+  <ul>
+    <li><strong>α > 1</strong> (for example α = 1.35). A superlinear penalty on large single issuances, so scaling rapidly triggers higher witness quorums.</li>
+    <li><strong>T₀</strong> is the baseline clearing cycle (for example 30 days). <strong>β ≈ 0.5</strong> penalizes long-duration lockups.</li>
+    <li><strong>C<sub>max</sub></strong> is the issuer’s current verified clearing ceiling.</li>
+  </ul>
+
+  <h3>B. Quorum scaling</h3>
+  <p>Required peer witnesses (“friends”) and domain specialists (“experts”) scale monotonically with R(c):</p>
+  <p class="formula">N<sub>friends</sub>(R) = max( 1, ⌈ k<sub>f</sub> · ln(1 + R) ⌉ )</p>
+  <p class="formula">N<sub>experts</sub>(R) = 0 &nbsp; if R ≤ τ₁<br>N<sub>experts</sub>(R) = ⌈ k<sub>e</sub> · (R − τ₁)<sup>γ</sup> ⌉ &nbsp; if R > τ₁</p>
+  <p>k<sub>f</sub> and k<sub>e</sub> are protocol sensitivity constants, both greater than zero. τ₁ is the threshold above which specialist technical verification becomes mandatory. γ, between 0.5 and 1, governs how steeply the expert quorum grows.</p>
+
+  <h3>C. Graph independence and stake weight</h3>
+  <p>Counting raw signatures fails if a tight clique co-signs in a closed loop. Every valid quorum Q = F ∪ E must satisfy three invariants at minting.</p>
+  <p><strong>1. Cluster independence (Sybil brake).</strong> For any two distinct attestors u and v in Q, historical co-attestation overlap stays strictly below a correlation ceiling θ<sub>max</sub>:</p>
+  <p class="formula">|H(u) ∩ H(v)| / |H(u) ∪ H(v)| < θ<sub>max</sub></p>
+  <p>H(u) is the set of past Creos signed by u. Tight cliques disqualify one another from forming a valid quorum.</p>
+  <p><strong>2. Domain match and capacity cap.</strong> Each expert must hold verified domain provenance matching the Creo’s deed category. No attestor’s total active underwritten exposure may exceed available reputational standing S<sub>a</sub>:</p>
+  <p class="formula">Σ<sub>c ∈ Active(a)</sub> (w<sub>a</sub> · V<sub>c</sub>) ≤ S<sub>a</sub></p>
+  <p><strong>3. Asymmetric slashing on default.</strong> If a termed Creo reaches expiry without valid retirement or settlement, standing updates deterministically:</p>
+  <p class="formula">ΔS<sub>issuer</sub> = −λ₁ · V &nbsp;&nbsp;&nbsp; ΔS<sub>attestor</sub> = −λ₂ · V / |Q|</p>
+  <p>Rubber-stamping is self-liquidating for negligent signers.</p>
+
+  <h2>3. Lifecycle</h2>
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>Mechanism</th><th>Structural guarantee</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entry (minting)</td>
+        <td>Escalating friends and experts quorum, Q = F ∪ E</td>
+        <td>Only real, independently verified capacity enters the ledger.</td>
+      </tr>
+      <tr>
+        <td>Circulation (active)</td>
+        <td>Termed Creo: horizon T, named deed, provenance tape</td>
+        <td>Units stay bound to a finite horizon and a concrete deliverable.</td>
+      </tr>
+      <tr>
+        <td>Exit (clearing / sunset)</td>
+        <td>Scheduled debt retirement and a two-generation sunset</td>
+        <td>Active supply tracks living stewardship. Dead debt cannot compound.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted">Design research for constitutional accounting. Not legal advice. Not an offer. Not a mint. Floor stays senior.</p>
+  <p class="muted">
+    Same section on
+    <a href="https://www.egonomicanonymous.live/temporal-discipline">egonomicanonymous.live</a>
+    ·
+    <a href="https://hederica.com/temporal-discipline">hederica.com</a>
+    ·
+    <a href="https://v2.lgme.app/w/temporal-discipline">lgme</a>
+  </p>
+  <script src="/js/site-nav.js"></script>
+</body>
+</html>

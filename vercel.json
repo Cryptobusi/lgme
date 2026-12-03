@@ -11,6 +11,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/temporal-discipline",
+      "destination": "https://v2.lgme.app/w/temporal-discipline",
+      "statusCode": 307
+    },
+    {
+      "source": "/temporal-discipline.html",
+      "destination": "https://v2.lgme.app/w/temporal-discipline",
+      "statusCode": 307
+    },
+    {
       "source": "/quiet-kingdom.html",
       "destination": "https://v2.lgme.app/study/quiet-kingdom",
       "statusCode": 307
