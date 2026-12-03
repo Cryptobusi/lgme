@@ -53,7 +53,9 @@ if (!(row.line < row.reset && row.reset < row.next)) failures.push(`placement ${
 if (row.edge - row.nextRight > 12) failures.push(`not at the right edge ${JSON.stringify(row)}`);
 await page.goto(`${base}/gym#/ididit`, { waitUntil: 'domcontentloaded' });
 await page.locator('#gym-ididit-activity').click();
-if (!(await page.locator('#ai-key-done').isVisible())) failures.push('focus on a phone did not hide the AI screen');
+try {
+  await page.locator('#ai-key-done').waitFor({ state: 'visible', timeout: 2000 });
+} catch { failures.push('focus on a phone did not hide the AI screen'); }
 if (await page.locator('#ai-scroll').isVisible()) failures.push('AI display stayed open over the form');
 if (await page.locator('#ai-top').isVisible()) failures.push('AI header stayed open');
 const shrunk = await page.evaluate(() => {
@@ -67,7 +69,15 @@ const shrunk = await page.evaluate(() => {
   return 'ok';
 });
 if (shrunk !== 'ok') failures.push(`viewport ${shrunk}`);
-if (!(await page.locator('#ai-key-done').isVisible())) failures.push('Done missing while the keyboard is open');
+try {
+  await page.waitForFunction(() => {
+    const dock = document.getElementById('ai-dock');
+    const done = document.getElementById('ai-key-done');
+    const scroll = document.getElementById('ai-scroll');
+    const shown = (el) => !!el && !el.hidden && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+    return dock && shown(done) && !shown(scroll);
+  }, { timeout: 2000 });
+} catch { failures.push('Done missing while the keyboard is open'); }
 if (await page.locator('#ai-scroll').isVisible()) failures.push('AI display visible after both heights shrink');
 const visibleDock = await page.evaluate(() => [...document.querySelectorAll('#ai-dock > *')].filter((node) => getComputedStyle(node).display !== 'none').map((node) => node.id));
 if (visibleDock.join('|') !== 'ai-key-done') failures.push(`dock children ${visibleDock.join('|')}`);
@@ -79,7 +89,14 @@ await page.evaluate(() => {
   document.activeElement?.blur?.();
   window.dispatchEvent(new Event('resize'));
 });
-if (!(await page.locator('#ai-scroll').isVisible())) failures.push('AI display did not return');
+try {
+  await page.waitForFunction(() => {
+    const done = document.getElementById('ai-key-done');
+    const scroll = document.getElementById('ai-scroll');
+    const shown = (el) => !!el && !el.hidden && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+    return shown(scroll) && !shown(done);
+  }, { timeout: 2000 });
+} catch { failures.push('AI display did not return'); }
 if (await page.locator('#ai-key-done').isVisible()) failures.push('Done stayed after the keyboard folded');
 const desk = await browser.newContext({ viewport: { width: 1280, height: 800 }, hasTouch: false, isMobile: false });
 await desk.addInitScript(() => {
