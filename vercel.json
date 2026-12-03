@@ -21,6 +21,16 @@
       "statusCode": 307
     },
     {
+      "source": "/four-readings",
+      "destination": "https://v2.lgme.app/w/four-readings",
+      "statusCode": 307
+    },
+    {
+      "source": "/four-readings.html",
+      "destination": "https://v2.lgme.app/w/four-readings",
+      "statusCode": 307
+    },
+    {
       "source": "/quiet-kingdom.html",
       "destination": "https://v2.lgme.app/study/quiet-kingdom",
       "statusCode": 307
