@@ -13,47 +13,67 @@
     {
       "source": "/temporal-discipline",
       "destination": "https://v2.lgme.app/w/temporal-discipline",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/temporal-discipline.html",
       "destination": "https://v2.lgme.app/w/temporal-discipline",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/four-readings",
       "destination": "https://v2.lgme.app/w/four-readings",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/four-readings.html",
       "destination": "https://v2.lgme.app/w/four-readings",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/law-of-the-sublime",
       "destination": "https://v2.lgme.app/w/law-of-the-sublime",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/law-of-the-sublime.html",
       "destination": "https://v2.lgme.app/w/law-of-the-sublime",
-      "statusCode": 307
+      "statusCode": 308
     },
     {
       "source": "/quiet-kingdom.html",
-      "destination": "https://v2.lgme.app/study/quiet-kingdom",
-      "statusCode": 307
+      "destination": "https://v2.lgme.app/quiet-kingdom",
+      "statusCode": 308
     },
     {
       "source": "/quiet-kingdom",
-      "destination": "https://v2.lgme.app/study/quiet-kingdom",
-      "statusCode": 307
+      "destination": "https://v2.lgme.app/quiet-kingdom",
+      "statusCode": 308
+    },
+    {
+      "source": "/creo.html",
+      "destination": "https://v2.lgme.app/creo",
+      "statusCode": 308
+    },
+    {
+      "source": "/creo",
+      "destination": "https://v2.lgme.app/creo",
+      "statusCode": 308
+    },
+    {
+      "source": "/thirdseat.html",
+      "destination": "https://v2.lgme.app/thirdseat",
+      "statusCode": 308
+    },
+    {
+      "source": "/thirdseat",
+      "destination": "https://v2.lgme.app/thirdseat",
+      "statusCode": 308
     },
     {
       "source": "/((?!lgme-fishbowl\\.(?:jpg|mp4)$)(?!lock\\.js$)(?!sw\\.js$)(?!api/).+)",
-      "destination": "https://v2.lgme.app",
-      "statusCode": 307
+      "destination": "https://v2.lgme.app/$1",
+      "statusCode": 308
     }
   ],
   "headers": [
@@ -91,7 +111,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(self), microphone=(self), geolocation=(self), accelerometer=(self), gyroscope=(self), magnetometer=(self), payment=(), on-device-speech-recognition=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+          "value": "camera=(self), microphone=(self), geolocation=(self), accelerometer=$(self), gyroscope=(self), magnetometer=(self), payment=(), on-device-speech-recognition=(self), publickey-credentials-get=(self), publickey-credentials-create=(self)"
         },
         {
           "key": "X-XSS-Protection",
