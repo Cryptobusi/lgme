@@ -51,6 +51,26 @@
       "statusCode": 307
     },
     {
+      "source": "/creo",
+      "destination": "https://v2.lgme.app/creo",
+      "statusCode": 307
+    },
+    {
+      "source": "/creo.html",
+      "destination": "https://v2.lgme.app/creo",
+      "statusCode": 307
+    },
+    {
+      "source": "/thirdseat",
+      "destination": "https://v2.lgme.app/thirdseat",
+      "statusCode": 307
+    },
+    {
+      "source": "/thirdseat.html",
+      "destination": "https://v2.lgme.app/thirdseat",
+      "statusCode": 307
+    },
+    {
       "source": "/((?!lgme-fishbowl\\.(?:jpg|mp4)$)(?!lock\\.js$)(?!sw\\.js$)(?!api/).+)",
       "destination": "https://v2.lgme.app",
       "statusCode": 307
