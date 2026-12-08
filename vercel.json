@@ -41,6 +41,16 @@
       "statusCode": 307
     },
     {
+      "source": "/public-criteria",
+      "destination": "https://v2.lgme.app/w/public-criteria",
+      "statusCode": 307
+    },
+    {
+      "source": "/public-criteria.html",
+      "destination": "https://v2.lgme.app/w/public-criteria",
+      "statusCode": 307
+    },
+    {
       "source": "/quiet-kingdom.html",
       "destination": "https://v2.lgme.app/study/quiet-kingdom",
       "statusCode": 307
