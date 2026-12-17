@@ -81,7 +81,7 @@
       "statusCode": 307
     },
     {
-      "source": "/((?!lgme-fishbowl\\.(?:jpg|mp4)$)(?!lock\\.js$)(?!sw\\.js$)(?!api/).+)",
+      "source": "/((?!lgme-fishbowl\\.(?:jpg|mp4)$)(?!egonomist(?:\\.html)?$)(?!lock\\.js$)(?!sw\\.js$)(?!api/).+)",
       "destination": "https://v2.lgme.app",
       "statusCode": 307
     }
