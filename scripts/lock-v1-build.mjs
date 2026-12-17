@@ -1,16 +1,25 @@
 /**
  * Temporary publish for lgme.app.
- * Version 1 stays in the repo. This build does not ship it.
+ * Version 1 stays in the repo. This build does not ship it,
+ * except the Egonomist poem, which Egonomic Anonymous still links.
  * Revert this file, package.json "build", and the vercel.json
  * build/output/redirect block to open version 1 again.
  */
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dist = new URL("../dist/", import.meta.url);
 mkdirSync(dist, { recursive: true });
 
 for (const name of ["lgme-fishbowl.jpg", "lgme-fishbowl.mp4"]) {
   if (existsSync(name)) copyFileSync(name, new URL(name, dist));
+}
+
+if (existsSync("egonomist.html")) {
+  const poem = readFileSync("egonomist.html", "utf8").replace(
+    /\n\s*<script src="\/js\/site-nav\.js"><\/script>/,
+    "",
+  );
+  writeFileSync(new URL("egonomist.html", dist), poem);
 }
 
 writeFileSync(
@@ -163,4 +172,4 @@ writeFileSync(
 `,
 );
 
-console.log("version 1 locked. dist is the film, then version 2.");
+console.log("version 1 locked. dist is the film, the poem, then version 2.");
