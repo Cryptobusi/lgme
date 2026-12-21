@@ -575,6 +575,11 @@
     "summary": "Anthology preface, the 12-Step Manifesto, and the 12 Traditions: a structural recovery framework for stepping out of artificial dread and into cooperative agency."
   },
   {
+    "title": "Two-Turn Recursive State Machine & UI Copy Spec",
+    "href": "/two-turn-state-machine",
+    "summary": "How the recursive two-turn cycle maps onto lgme.app sticky-note states: DRAFT, PENDING_WITNESS, CLOSED_ATTESTED, and QUARANTINED, with the UI copy for each."
+  },
+  {
     "title": "The Seam Where Systems Hold",
     "href": "/the-seam-where-systems-hold",
     "summary": "Shorter page for a user-supplied essay on the Third Seat, Floor Seniority, and mutual-credit clearing. The full essay is on egonomicanonymou"

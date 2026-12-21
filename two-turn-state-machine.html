@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#39e36a" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <title>Two-Turn Recursive State Machine &amp; UI Copy Spec &#183; lgme</title>
+  <meta name="description" content="How the recursive two-turn cycle maps onto lgme.app sticky-note states: DRAFT, PENDING_WITNESS, CLOSED_ATTESTED, and QUARANTINED, with the UI copy for each." />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" />
+  <link rel="stylesheet" href="/menu.css" />
+  <style>
+    :root { --bg:#0c100c; --fg:#f4f1e8; --muted:#c5d0c2; --gold:#c6a15b; }
+    body { background:var(--bg); color:var(--fg); font-family:Figtree,sans-serif; font-size:1.05rem; line-height:1.6; max-width:46rem; margin:0 auto; padding:1.5rem 1.25rem 4rem; }
+    .kicker { margin:0; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); }
+    h1,h2,h3 { font-family:Newsreader,serif; font-weight:500; letter-spacing:-0.02em; }
+    h1 { font-size:clamp(2.2rem, 6vw, 3.2rem); line-height:1.05; margin:0.6rem 0 0; }
+    h2 { font-size:1.6rem; line-height:1.15; margin:2rem 0 0.6rem; }
+    h3 { font-size:1.2rem; line-height:1.25; margin:1.4rem 0 0.4rem; }
+    .muted { color:var(--muted); }
+    a { color:var(--fg); }
+    a:hover { color:var(--gold); }
+    ul { margin:0.4rem 0 1rem; padding-left:1.2rem; }
+    li { margin:0.35rem 0; }
+      blockquote { margin:1rem 0; padding:0.2rem 0 0.2rem 1rem; border-left:3px solid var(--gold); font-family:Newsreader,serif; font-size:1.2rem; }
+    ol { margin:0.4rem 0 1rem; padding-left:1.4rem; }
+    ol li { margin:0.5rem 0; }
+      table { width:100%; border-collapse:collapse; margin:1rem 0 1.4rem; font-size:0.92rem; }
+    th, td { text-align:left; padding:0.55rem 0.4rem; border-bottom:1px solid #2c352b; vertical-align:top; }
+    th { color:var(--gold); font-weight:500; font-size:0.78rem; letter-spacing:0.06em; text-transform:uppercase; }
+    code { font-size:0.92em; }
+  </style>
+</head>
+<body>
+<nav class="deskmenu" aria-label="Desk">
+  <a href="/nswo">NSWO</a>
+  <a href="/dominion">Dominion</a>
+  <a href="/story">Story</a>
+  <a href="/study">Study/Prerequisite</a>
+  <a href="/hederica">Hederica</a>
+  <a href="/charter">Charter</a>
+  <a href="/bylaws">Bylaws</a>
+  <a href="/clearing-room">Clearing room</a>
+  <a href="/twelve-steps-and-traditions">12 Steps &amp; 12 Traditions</a>
+  <a href="/two-turn-state-machine">Two-Turn State Machine</a>
+  <a href="/membership">Membership</a>
+  <a href="/#sovereignty">Sovereignty</a>
+  <a href="/#order">The order</a>
+  <a href="/#third-seat">Third seat</a>
+  <a href="/#checks">Checks</a>
+  <a href="/#tape">Tape</a>
+  <a href="/spp">Protocol</a>
+  <a href="/game-theory">Game theory</a>
+  <a href="/technical">Technical</a>
+  <a href="/preparation">Preparation</a>
+  <a href="/">Desk</a>
+</nav>
+  <p class="kicker">lgme.app &#183; Operational app &amp; UI/UX layer</p>
+  <h1>Two-Turn Recursive State Machine &amp; UI Copy Spec</h1>
+  <p class="muted">Translating the recursive two-turn cycle into minimal-tap, one-handed sticky-note state transitions on Hedera Testnet simulation.</p>
+
+  <h2>Formalized State Machine &amp; UI Copy Spec</h2>
+  <p>In lgme.app, the 720 deg parity cycle maps directly onto the pillar note lifecycle (Want, Did, Sell, Wish, Duty) and the QR co-signing flow:</p>
+  <table>
+    <thead><tr><th>Lifecycle Stage</th><th>Spinor / Parity Equivalent</th><th>App State</th><th>User-Facing UI Copy / Visual Cue</th></tr></thead>
+    <tbody>
+      <tr><td>0. Open Canvas</td><td>0 deg (w = 0)</td><td><code>DRAFT</code></td><td>Sticky note open on home screen. Prompt: "Log one act or need."</td></tr>
+      <tr><td>1. First Turn Logged</td><td>360 deg (w = 1, phase -1)</td><td><code>PENDING_WITNESS</code></td><td>Note pinned locally with open/twisted badge. Copy: "Logged. Needs 1 witness to close the turn."</td></tr>
+      <tr><td>2. Second Turn Co-Signed</td><td>720 deg (w = 2, phase +1)</td><td><code>CLOSED_ATTESTED</code></td><td>Peer scans QR. Badge turns flat/closed. 0.02 Creo attestation reward issued (25/day cap). Top-bar red LED counter increments.</td></tr>
+      <tr><td>3. Dispute / Drift</td><td>Interrupted path</td><td><code>QUARANTINED</code></td><td>Veto or mismatch logged. Held off the main clearing path until Thirdseat release.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Drop-in Recursive State Contract (App Logic)</h2>
+  <ul>
+    <li><strong>Daily Floor Seniority:</strong> Health Club notes clear against the 100 Creo/day Health Floor ($100/day outside Health) before residual claims, ensuring the "growing edge" always opens with a protected Floor.</li>
+    <li><strong>No Unilateral Finality:</strong> A user can always create a PENDING_WITNESS note in one tap, but CLOSED_ATTESTED status and Creo issuance strictly require a bilateral signature (actor_sig + witness_sig).</li>
+    <li><strong>Local Simultaneity:</strong> Timestamps settle when the QR handshake occurs in the room, anchored sequentially to the Public Tape without requiring a global centralized price oracle.</li>
+  </ul>
+
+  <p class="muted"><a href="/">Desk</a> &middot; <a href="/study">Study/Prerequisite</a> &middot; <a href="/twelve-steps-and-traditions">12 Steps &amp; 12 Traditions</a> &middot; <a href="/disclosures">Disclosures</a> &middot; Not an offer. Not an investment.</p>
+  <script src="/js/site-nav.js"></script>
+</body>
+</html>
