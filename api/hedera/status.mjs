@@ -24,7 +24,7 @@ export default async function handler(req, res) {
     operatorAlert: balance.alert,
     beforeMainnet: {
       revise: true,
-      reminder: "Revise before mainnet. HCS locks settled Creo lines. It does not lock the next line while operator keys and replay rules stay outside the DAO.",
+      reminder: "Path A · HCS tape. Revise before mainnet: settled Creo lines are locked. The next line is not, until operator keys and replay rules sit with the DAO.",
       checks: [
         "The submit key is not a single operator key.",
         "The topic admin key is gone, or sits on the DAO threshold.",
