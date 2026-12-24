@@ -22,6 +22,17 @@ export default async function handler(req, res) {
     dailyCapHbar: dry.dailyCapHbar,
     rollback: dry.rollback,
     operatorAlert: balance.alert,
+    beforeMainnet: {
+      revise: true,
+      reminder: "Revise before mainnet. HCS locks settled Creo lines. It does not lock the next line while operator keys and replay rules stay outside the DAO.",
+      checks: [
+        "The submit key is not a single operator key.",
+        "The topic admin key is gone, or sits on the DAO threshold.",
+        "Replay rules are a signed, versioned message on the tape. A client refuses a rule change that is not on the tape.",
+        "No off-tape override. An approval cannot rewrite a settled line.",
+        "The balance shown is only what replay of the tape yields."
+      ]
+    },
     mainnetChecks: {
       topic: topic === '0.0.10955014',
       operator: String(env.HEDERA_MAINNET_OPERATOR_ID || '').trim() === MAINNET_OPERATOR,
