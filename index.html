@@ -359,6 +359,7 @@
     .status-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; margin: 0.15rem 0.35rem 0.15rem 0; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid #c6a15b; background: #0c100c; color: #f4f1e8; font: inherit; font-size: 13px; font-weight: 700; }
     .status-chip .dash-dot { position: static; }
     .status-chip strong { color: #f4f1e8; font-size: 13px; }
+    #mainnet-revise-status { margin: 0.35rem 0 0.55rem; max-width: 36rem; font-size: 13px; font-weight: 700; line-height: 1.35; color: #f6d7a8; white-space: normal; }
     .dash-chevron { grid-row: 1 / span 2; grid-column: 3; font-size: 16px; }
     .dash-body { padding: 0 0.5rem 0.45rem; border-top: 1px solid #c6a15b; }
     .dash-body[hidden] { display: none; }
@@ -461,6 +462,7 @@
           <button type="button" class="status-chip" id="incognito-chip" aria-pressed="false"><i class="dash-dot is-go" id="dash-incognito-dot"></i><span>Incognito</span><strong id="dash-incognito-figure">None</strong></button>
           <button type="button" class="status-chip" id="testnet-chip"><i class="dash-dot is-go" id="dash-notice-dot"></i><span>Testnet</span><strong id="dash-notice-figure">Notice</strong></button>
         </p>
+        <p id="mainnet-revise-status" role="status">Revise before mainnet. HCS locks settled Creo lines. It does not lock the next line while operator keys and replay rules stay outside the DAO.</p>
         <section id="home-board" aria-label="At a glance">
           <article class="dash-card" id="dash-creo"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-creo-body"><i class="dash-dot is-wait" id="dash-creo-dot"></i><span class="dash-label">Creo</span><strong class="dash-figure" id="dash-creo-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-creo-body" hidden><p class="dash-label">Debit</p><p id="dash-debit">None yet</p><p class="dash-label">Credit</p><p id="dash-credit">None yet</p><p>Debit = you owe. Credit = you lend. Creo = value you create.</p></div></article>
           <article class="dash-card" id="dash-today"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-today-body"><i class="dash-dot is-wait" id="dash-today-dot"></i><span class="dash-label">Today</span><strong class="dash-figure" id="dash-today-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-today-body" hidden><ul id="dash-today-list"></ul></div></article>
