@@ -1,99 +1,42 @@
 {
-  "framework": null,
-  "buildCommand": "node scripts/lock-v1-build.mjs",
-  "outputDirectory": "dist",
   "crons": [
-    {
-      "path": "/api/hedera/cron",
-      "schedule": "0 4 * * *"
-    }
+    { "path": "/api/hedera/cron", "schedule": "0 4 * * *" }
   ],
   "cleanUrls": true,
   "redirects": [
-    {
-      "source": "/temporal-discipline",
-      "destination": "https://v2.lgme.app/w/temporal-discipline",
-      "statusCode": 307
-    },
-    {
-      "source": "/temporal-discipline.html",
-      "destination": "https://v2.lgme.app/w/temporal-discipline",
-      "statusCode": 307
-    },
-    {
-      "source": "/four-readings",
-      "destination": "https://v2.lgme.app/w/four-readings",
-      "statusCode": 307
-    },
-    {
-      "source": "/four-readings.html",
-      "destination": "https://v2.lgme.app/w/four-readings",
-      "statusCode": 307
-    },
-    {
-      "source": "/law-of-the-sublime",
-      "destination": "https://v2.lgme.app/w/law-of-the-sublime",
-      "statusCode": 307
-    },
-    {
-      "source": "/law-of-the-sublime.html",
-      "destination": "https://v2.lgme.app/w/law-of-the-sublime",
-      "statusCode": 307
-    },
-    {
-      "source": "/public-criteria",
-      "destination": "https://v2.lgme.app/w/public-criteria",
-      "statusCode": 307
-    },
-    {
-      "source": "/public-criteria.html",
-      "destination": "https://v2.lgme.app/w/public-criteria",
-      "statusCode": 307
-    },
-    {
-      "source": "/quiet-kingdom.html",
-      "destination": "https://v2.lgme.app/study/quiet-kingdom",
-      "statusCode": 307
-    },
-    {
-      "source": "/quiet-kingdom",
-      "destination": "https://v2.lgme.app/study/quiet-kingdom",
-      "statusCode": 307
-    },
-    {
-      "source": "/creo",
-      "destination": "https://v2.lgme.app/creo",
-      "statusCode": 307
-    },
-    {
-      "source": "/creo.html",
-      "destination": "https://v2.lgme.app/creo",
-      "statusCode": 307
-    },
-    {
-      "source": "/thirdseat",
-      "destination": "https://v2.lgme.app/thirdseat",
-      "statusCode": 307
-    },
-    {
-      "source": "/thirdseat.html",
-      "destination": "https://v2.lgme.app/thirdseat",
-      "statusCode": 307
-    },
-    {
-      "source": "/((?!lgme-fishbowl\\.(?:jpg|mp4)$)(?!egonomist(?:\\.html)?$)(?!lock\\.js$)(?!sw\\.js$)(?!api/).+)",
-      "destination": "https://v2.lgme.app",
-      "statusCode": 307
-    }
+    { "source": "/p2p-exchange-sim", "destination": "/exchange", "statusCode": 301 },
+    { "source": "/p2p-exchange-sim.html", "destination": "/exchange", "statusCode": 301 },
+    { "source": "/mutual-credit-simulator", "destination": "/mutual-credit", "statusCode": 301 },
+    { "source": "/mutual-credit-simulator.html", "destination": "/mutual-credit", "statusCode": 301 },
+    { "source": "/simulation-explainer", "destination": "/how-it-works", "statusCode": 301 },
+    { "source": "/simulation-explainer.html", "destination": "/how-it-works", "statusCode": 301 },
+    { "source": "/ididit", "destination": "/exchange", "statusCode": 301 },
+    { "source": "/ididit.html", "destination": "/exchange", "statusCode": 301 }
   ],
   "headers": [
     {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
+    },
+    {
+      "source": "/gym-manifest.webmanifest",
+      "headers": [
+        { "key": "Content-Type", "value": "application/manifest+json" }
+      ]
+    },
+    {
       "source": "/sw.js",
       "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
-        }
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    },
+    {
+      "source": "/sw-gym.js",
+      "headers": [
+        { "key": "Service-Worker-Allowed", "value": "/" },
+        { "key": "Cache-Control", "value": "no-cache" }
       ]
     },
     {
