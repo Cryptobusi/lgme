@@ -1,4 +1,6 @@
 {
+  "framework": null,
+  "outputDirectory": ".",
   "crons": [
     { "path": "/api/hedera/cron", "schedule": "0 4 * * *" }
   ],
