@@ -1,235 +1,1488 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Gsanitysettlements · Dual-Ledger Simulator (Dec 2026)</title>
-<meta name="description" content="U.S. Debt vs. Egonomic Creo layer — compact dual-ledger simulator with December 2026 official anchors. Simulation only.">
-<style>
-:root{--bg:#0b0d10;--panel:#13171c;--line:#252b33;--ink:#e8ecf1;--mute:#8b95a3;--red:#ff3b3b;--amber:#f5b041;--green:#3ddc84;--blue:#5aa9ff}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:5;background:rgba(11,13,16,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px}
-h1{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
-h2{font-size:14px;margin:0 0 8px}
-.wrap{max-width:980px;margin:0 auto;padding:12px}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-.led{width:11px;height:11px;border-radius:50%;background:#4a1010;box-shadow:none;flex:none;transition:background .06s,box-shadow .06s}
-.led.on{background:var(--red);box-shadow:0 0 6px var(--red),0 0 14px var(--red)}
-.tick{font-size:22px;font-weight:700;color:var(--red);letter-spacing:.5px;overflow-wrap:anywhere}
-.sub{color:var(--mute);font-size:12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
-.kv{background:#0f1317;border:1px solid var(--line);border-radius:8px;padding:8px}
-.kv b{display:block;font-size:15px}
-.kv span{color:var(--mute);font-size:11px}
-.badge{display:inline-block;font:600 10px/1 ui-monospace,monospace;padding:3px 6px;border-radius:4px;border:1px solid;vertical-align:middle;margin-left:4px}
-.OFFICIAL_ANCHOR{color:var(--green);border-color:#1f6b43}
-.SIMULATION_ONLY{color:var(--amber);border-color:#7a5a1c}
-.UNVERIFIED_FEED{color:#ff8a65;border-color:#7a3a2a}
-.HCS_ANCHORED{color:var(--blue);border-color:#2a4f7a}
-button{cursor:pointer;background:#1b2128;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
-button.on{background:#3a1515;border-color:var(--red);color:#fff}
-button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
-svg{width:100%;height:auto;display:block}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
-th:first-child,td:first-child{text-align:left}
-.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
-.log{max-height:150px;overflow:auto;font-size:12px;background:#0f1317;border-radius:8px;padding:6px}
-.thumb{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:repeat(3,52px);gap:6px;background:rgba(19,23,28,.95);border:1px solid var(--line);border-radius:14px;padding:8px}
-.thumb button{min-height:48px;padding:0;font-size:13px}
-.thumb .wide{grid-column:span 3}
-footer{color:var(--mute);font-size:11px;padding:8px 12px 24px;max-width:980px;margin:0 auto}
-@media(max-width:899px){header{position:static}}
-@media(min-width:900px){.thumb{display:none}body{padding-bottom:0}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>U.S. Debt Clock vs. Egonomic Creo &amp; Gsanitysettlements — Standalone Live Simulator (lgme.app)</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS: Dense Institutional Dark Terminal (Zero External CDNs)
+       ========================================================================= */
+    :root {
+      --bg-base: #070b10;
+      --bg-card: #0f1620;
+      --bg-card-alt: #0b1119;
+      --bg-elevated: #151f2d;
+      --border: #1e2a3a;
+      --border-strong: #2f4056;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --emerald: #10b981;
+      --emerald-soft: #34d399;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+
+      --crimson: #ef4444;
+      --crimson-soft: #f87171;
+      --crimson-dim: rgba(239, 68, 68, 0.15);
+
+      --cyan: #06b6d4;
+      --cyan-soft: #22d3ee;
+      --cyan-dim: rgba(6, 182, 212, 0.14);
+
+      --amber: #f59e0b;
+      --amber-soft: #fbbf24;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.38;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 8% 0%, rgba(16, 185, 129, 0.06), transparent 32%),
+        radial-gradient(circle at 92% 0%, rgba(239, 68, 68, 0.07), transparent 32%);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .c-emerald { color: var(--emerald-soft); }
+    .c-crimson { color: var(--crimson-soft); }
+    .c-cyan { color: var(--cyan-soft); }
+    .c-amber { color: var(--amber-soft); }
+    .c-sec { color: var(--text-secondary); }
+    .c-muted { color: var(--text-muted); }
+
+    .glow-emerald { text-shadow: 0 0 10px rgba(16, 185, 129, 0.38); }
+    .glow-crimson { text-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
+    .glow-cyan { text-shadow: 0 0 10px rgba(6, 182, 212, 0.32); }
+
+    @keyframes pulseLed {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.36; transform: scale(0.84); }
+    }
+
+    .led-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fecaca, var(--crimson) 60%, #7f1d1d);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.95), 0 0 18px rgba(239, 68, 68, 0.45);
+      animation: pulseLed 1.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    .led-dot.paused {
+      background: var(--amber);
+      box-shadow: none;
+      animation: none;
+    }
+
+    /* =========================================================================
+       1. STICKY RIGHT-THUMB MOBILE HEADER
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(7, 11, 16, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .topbar-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(0.84rem, 1.7vw, 1.04rem);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .chip-cyan { background: var(--cyan-dim); border-color: rgba(6, 182, 212, 0.5); color: var(--cyan-soft); }
+    .chip-amber { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.5); color: var(--amber-soft); }
+    .chip-emerald { background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.5); color: var(--emerald-soft); }
+    .chip-crimson { background: var(--crimson-dim); border-color: rgba(239, 68, 68, 0.5); color: var(--crimson-soft); }
+
+    .ctrl-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .preset-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-height: 35px;
+      padding: 4px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { border-color: var(--emerald); color: var(--text-primary); }
+    .preset-btn[aria-pressed="true"] {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: var(--emerald-soft);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.28);
+    }
+
+    .tx-pulse-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 35px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(127, 29, 29, 0.45);
+      border: 1px solid rgba(239, 68, 68, 0.85);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.42), inset 0 0 8px rgba(239, 68, 68, 0.22);
+      white-space: nowrap;
+    }
+    .tx-pulse-lbl { font-size: 0.55rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: #fca5a5; }
+    .tx-pulse-val { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; color: var(--crimson-soft); }
+
+    .btn-group { display: flex; gap: 5px; align-items: center; }
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-height: 35px;
+      padding: 4px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.14s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg-elevated); }
+    .btn:active { transform: scale(0.97); }
+    .btn-play { background: var(--emerald-dim); border-color: rgba(16, 185, 129, 0.55); color: var(--emerald-soft); }
+    .btn-paused { background: var(--amber-dim); border-color: rgba(245, 158, 11, 0.55); color: var(--amber-soft); }
+
+    .sliders-drawer {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    @media (min-width: 900px) { .sliders-drawer { grid-template-columns: repeat(4, 1fr); } }
+    .sliders-drawer.collapsed { display: none; }
+
+    .slider-box {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.61rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    input[type="range"].s-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #1e2a3a;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].s-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #f8fafc;
+      border: 2.5px solid var(--emerald);
+      cursor: pointer;
+    }
+    input[type="range"].s-range.crimson::-webkit-slider-thumb { border-color: var(--crimson); }
+    input[type="range"].s-range.amber::-webkit-slider-thumb { border-color: var(--amber); }
+    input[type="range"].s-range.cyan::-webkit-slider-thumb { border-color: var(--cyan); }
+
+    /* =========================================================================
+       LAYOUT, CARDS, GRIDS & TABLES
+       ========================================================================= */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px 12px 46px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section { display: flex; flex-direction: column; gap: 8px; }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sec-title {
+      margin: 0;
+      font-size: 0.77rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .card-crimson {
+      border-color: rgba(239, 68, 68, 0.42);
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.16), var(--bg-card) 58%);
+    }
+    .card-emerald {
+      border-color: rgba(16, 185, 129, 0.42);
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.18), var(--bg-card) 58%);
+    }
+    .card-cyan { border-color: rgba(6, 182, 212, 0.4); }
+
+    .grid-2, .grid-3, .grid-5 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+      .grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1080px) {
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-5 { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    .lbl {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .hero-val {
+      font-size: clamp(1.22rem, 2.7vw, 1.82rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .val-md {
+      font-size: clamp(0.95rem, 1.6vw, 1.18rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .sub {
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(30, 42, 58, 0.8);
+    }
+    .kv:last-child { border-bottom: none; }
+
+    .svg-full { width: 100%; height: auto; display: block; }
+
+    .chart-wrap { position: relative; width: 100%; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(7, 11, 16, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      color: var(--text-primary);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.68);
+      display: none;
+      z-index: 25;
+      white-space: nowrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+    table.d-table {
+      width: 100%;
+      min-width: 700px;
+      border-collapse: collapse;
+      font-size: 0.71rem;
+    }
+    table.d-table th,
+    table.d-table td {
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.d-table th {
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      background: var(--bg-card-alt);
+    }
+    table.d-table tr:last-child td { border-bottom: none; }
+
+    .spp-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 1080px) { .spp-strip { grid-template-columns: repeat(9, 1fr); } }
+
+    .spp-btn {
+      text-align: left;
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 8px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s ease;
+    }
+    .spp-btn:hover { border-color: var(--cyan); background: var(--bg-elevated); }
+    .spp-btn[aria-selected="true"] {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+    }
+    .spp-num { font-family: var(--font-mono); font-size: 0.57rem; color: var(--text-muted); font-weight: 700; }
+    .spp-name { font-size: 0.72rem; font-weight: 800; line-height: 1.1; }
+    .spp-val { font-family: var(--font-mono); font-size: 0.64rem; color: var(--emerald-soft); font-weight: 700; }
+
+    .refusal-log {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .refusal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 7px;
+      border-radius: 4px;
+      background: rgba(127, 29, 29, 0.22);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    footer {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      padding: 16px 12px 32px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1><span id="led" class="led" aria-label="Creos Tx Pulse"></span>Gsanitysettlements · Dual-Ledger <span class="badge SIMULATION_ONLY">SIMULATION_ONLY</span></h1>
-  <div class="row" style="justify-content:space-between;margin-top:4px">
-    <div><div id="debtTick" class="tick mono">$0</div><div class="sub">U.S. gross debt (Debt to the Penny 2026-12-23 + $98,396/s 90-day avg) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></div></div>
-    <div><div id="creoTick" class="tick mono" style="color:var(--green)">0</div><div class="sub">Creos minted this session · <span id="pulseRate">0</span> tx/min</div></div>
-  </div>
-  <div class="row" style="margin-top:6px">
-    <span class="sub">Creo layer (% GDP):</span>
-    <button data-p="10">1 · 10%</button><button data-p="25">2 · 25%</button><button data-p="49">3 · 49%</button><button data-p="75">4 · 75%</button>
-    <button id="play">Pause</button><button id="reset">Reset</button>
-  </div>
-</header>
 
-<main class="wrap">
-<section id="s1"><h2>1 · Dual Ledger — U.S. Debt vs. Egonomic Creo layer</h2>
-  <div class="grid">
-    <div class="kv"><b class="mono" id="k_pub"></b><span>Held by public (80.9%) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
-    <div class="kv"><b class="mono" id="k_intra"></b><span>Intragovernmental (19.1%) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
-    <div class="kv"><b class="mono" id="k_int"></b><span>FY2026 net interest accrued this session ($1.052T/yr) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
-    <div class="kv"><b class="mono" id="k_creoGdp"></b><span>Creo layer share of GDP preset <i class="badge SIMULATION_ONLY">SIMULATION_ONLY</i></span></div>
-  </div>
-  <svg id="g1" viewBox="0 0 600 120" role="img" aria-label="Debt vs Creo bars"></svg>
-</section>
+  <!-- =========================================================================
+       STICKY RIGHT-THUMB MOBILE HEADER
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-top">
+        <div class="brand">
+          <span id="liveDot" class="led-dot"></span>
+          <div>
+            <h1>U.S. Debt Clock <span class="c-muted">vs.</span> <span class="c-emerald">Egonomic Creo</span> <span class="c-muted">&amp;</span> <span class="c-cyan">Gsanitysettlements</span> <span class="c-muted">— Live Simulator (lgme.app)</span></h1>
+            <div class="brand-sub">Clock: <span id="simClock">--</span> &middot; Keys 1–4 presets &middot; URL sync: <code>?creo=</code> &middot; Zero external CDNs</div>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="chip chip-cyan">OFFICIAL_ANCHOR: DEC 2026</span>
+          <span class="chip chip-amber">UNVERIFIED_FEED &middot; TESTNET SIM</span>
+        </div>
+      </div>
 
-<section id="s2"><h2>2 · Deed Issuance — 0.02 Creo/deed, 25/day cap</h2>
-  <div class="grid">
-    <div class="kv"><b class="mono" id="k_dps"></b><span>Deeds/sec</span></div>
-    <div class="kv"><b class="mono" id="k_cps"></b><span>Creos/sec (0.02 per deed)</span></div>
-    <div class="kv"><b class="mono" id="k_act"></b><span>Active workers (cap 25 deeds/day each)</span></div>
-    <div class="kv"><b class="mono" id="k_term"></b><span>45-day surplus term pool</span></div>
-  </div>
-  <svg id="g2" viewBox="0 0 600 110" role="img" aria-label="Deed cadence sparkline"></svg>
-  <div class="sub">Presets are modeled scenarios <span class="badge UNVERIFIED_FEED">UNVERIFIED_FEED</span> — not live Hedera receipts.</div>
-</section>
+      <div class="ctrl-bar">
+        <div class="preset-group" role="group" aria-label="GDP participation presets">
+          <span class="lbl" style="margin-right:2px;">GDP %:</span>
+          <button type="button" class="preset-btn" data-preset="10" aria-pressed="false">10%</button>
+          <button type="button" class="preset-btn" data-preset="25" aria-pressed="false">25%</button>
+          <button type="button" class="preset-btn" data-preset="49" aria-pressed="true">49%</button>
+          <button type="button" class="preset-btn" data-preset="75" aria-pressed="false">75%</button>
+        </div>
 
-<section id="s3"><h2>3 · Floors — 100 Creos/day Health · $100/day non-Health</h2>
-  <div class="grid">
-    <div class="kv"><b class="mono" id="k_hf"></b><span>Health Floor cost/day (Creos)</span></div>
-    <div class="kv"><b class="mono" id="k_nhf"></b><span>Non-Health Floor cost/day (USD)</span></div>
-    <div class="kv"><b class="mono" id="k_cov"></b><span>medianFloorCoverageRatio</span></div>
-  </div>
-  <svg id="g3" viewBox="0 0 600 90" role="img" aria-label="Floor coverage gauge"></svg>
-</section>
+        <div class="tx-pulse-pill" title="Live deeds/tx per minute scaling above +1/min floor">
+          <span id="pillDot" class="led-dot"></span>
+          <div>
+            <div class="tx-pulse-lbl">Creos Tx Pulse</div>
+            <div id="txPulseReadout" class="tx-pulse-val mono">250,574 tx/min</div>
+          </div>
+        </div>
 
-<section id="s4"><h2>4 · Audit Bot — 9:00 AM run criteria</h2>
-  <div class="grid">
-    <div class="kv"><b class="mono" id="a_cov"></b><span>medianFloorCoverageRatio ≥ 1.00</span></div>
-    <div class="kv"><b class="mono" id="a_leak"></b><span>boundaryLeakagePct ≤ 35%</span></div>
-    <div class="kv"><b class="mono" id="a_decay"></b><span>creditCapDecayPct ≤ 15%</span></div>
-    <div class="kv"><b class="mono" id="a_sla"></b><span>Third Seat hold SLA (7 days)</span></div>
-  </div>
-  <div class="row" style="margin-top:8px">
-    <label class="sub" style="flex:1;min-width:140px">dailyRemainingPct <b id="dv" class="mono"></b><input id="daily" type="range" min="0" max="100" value="78"></label>
-    <label class="sub" style="flex:1;min-width:140px">weeklyRemainingPct <b id="wv" class="mono"></b><input id="weekly" type="range" min="0" max="100" value="68"></label>
-  </div>
-  <div id="botStatus" class="mono" style="margin-top:6px"></div>
-  <svg id="g4" viewBox="0 0 600 70" role="img" aria-label="Audit criteria bars"></svg>
-</section>
+        <div class="btn-group">
+          <button id="btnControls" type="button" class="btn">Controls</button>
+          <button id="btnToggle" type="button" class="btn btn-play">Pause</button>
+          <button id="btnReset" type="button" class="btn">Reset</button>
+        </div>
+      </div>
 
-<section id="s5"><h2>5 · SPP 9-Stage Waterfall</h2>
-  <svg id="g5" viewBox="0 0 600 200" role="img" aria-label="SPP waterfall"></svg>
-  <div class="sub">Stage 4 Tape: only live Hedera Consensus Service deed receipts carry <span class="badge HCS_ANCHORED">HCS_ANCHORED</span>. This simulator emits none.</div>
-</section>
+      <!-- Collapsible Controls Drawer -->
+      <div id="slidersDrawer" class="sliders-drawer">
+        <div class="slider-box">
+          <div class="slider-head"><span>Rollover Rate (%)</span><span id="lblRate" class="mono c-crimson">3.625%</span></div>
+          <input id="sliderRate" class="s-range crimson" type="range" min="1.0" max="7.0" step="0.125" value="3.625" aria-label="Rollover Rate" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>USD Boundary Leakage (%)</span><span id="lblLeakage" class="mono c-amber">20%</span></div>
+          <input id="sliderLeakage" class="s-range amber" type="range" min="5" max="65" step="1" value="20" aria-label="USD Boundary Leakage" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Continuous Cap Decay (%)</span><span id="lblDecay" class="mono c-cyan">1.50%</span></div>
+          <input id="sliderDecay" class="s-range cyan" type="range" min="0" max="10" step="0.25" value="1.5" aria-label="Continuous Cap Decay" />
+        </div>
+        <div class="slider-box">
+          <div class="slider-head"><span>Efficiency Factor (x)</span><span id="lblEff" class="mono c-emerald">1.25x</span></div>
+          <input id="sliderEff" class="s-range" type="range" min="1.0" max="3.65" step="0.05" value="1.25" aria-label="Efficiency Factor" />
+        </div>
+      </div>
+    </div>
+  </header>
 
-<section id="s6"><h2>6 · Refusal Log — permanent settledTapeValue: 0</h2>
-  <svg id="g6" viewBox="0 0 600 60" role="img" aria-label="Refusal count"></svg>
-  <div id="log" class="log mono"></div>
-</section>
+  <main class="container">
 
-<section id="s7"><h2>7 · Global Debt Clock vs. Gsanitysettlements — 2-Generation Sunset <span class="badge SIMULATION_ONLY">SIMULATION_ONLY</span></h2>
-  <div class="row">
-    <label class="sub" style="flex:1;min-width:140px">Horizon <b id="hv" class="mono"></b> yrs<input id="horizon" type="range" min="25" max="75" value="55"></label>
-    <label class="sub" style="flex:1;min-width:140px">Peak participation <b id="pv" class="mono"></b>%<input id="peak" type="range" min="10" max="85" value="85"></label>
-    <label class="sub" style="flex:1;min-width:140px">Legacy debt growth <b id="lv" class="mono"></b>%/yr<input id="legacy" type="range" min="0" max="80" value="42"></label>
-  </div>
-  <div class="sub">Global debt $365.5T (~310% of world GDP), IIF Global Debt Monitor Q2 2026 <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></div>
-  <svg id="g7" viewBox="0 0 600 200" role="img" aria-label="Sunset curves"></svg>
-  <table><thead><tr><th>Sector (IIF Q2 2026)</th><th>Today</th><th>Share</th><th>Peak legacy</th><th>Sunset residual</th></tr></thead><tbody id="sunsetTbl"></tbody></table>
-</section>
+    <!-- =========================================================================
+         SECTION 1: DUAL-LEDGER LIVE TICKER STRIP (65ms Updates)
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title">Section 1 &middot; Dual-Ledger Live Ticker Strip <span class="c-muted">(65ms Updates)</span></h2>
+        <span class="chip chip-cyan">Treasury Debt-to-the-Penny &middot; Dec 23, 2026 (pub. Dec 24)</span>
+      </div>
 
-<section><h2>Official anchors (Dec 2026)</h2>
-  <table><tbody>
-    <tr><td>Treasury Debt to the Penny · record 2026-12-23 (pub. 12-24) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">$40,833,934,536,083 · avg rate 3.625%</td></tr>
-    <tr><td>BEA Q3 2026 Third Estimate (2026-12-23) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">Real GDP 4.3% (Q2 2.2%) · PCE 2.2% · Core 2.6%</td></tr>
-    <tr><td>FY2026 MTS (Sep 2026) / CBO <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">Outlays $7.396T · Net interest $1.052T (14.2%; 3.2% GDP) · Deficit $2.0T</td></tr>
-    <tr><td>IIF Global Debt Monitor Q2 2026 (2026-09-23) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">$365.5T · Gov 110.5 · NFC 105.1 · Fin 84.3 · HH 65.7</td></tr>
-  </tbody></table>
-</section>
-</main>
+      <div class="grid-2">
+        <article class="card card-crimson">
+          <div class="lbl c-crimson">Legacy U.S. Debt Clock (OFFICIAL_ANCHOR)</div>
+          <div id="valGrossDebt" class="hero-val mono c-crimson glow-crimson">$40,833,934,536,083</div>
+          <div class="kv"><span class="c-sec">Public Held (80.9%):</span><span id="valPublicDebt" class="c-cyan">$33,053,726,903,344</span></div>
+          <div class="kv"><span class="c-sec">Intragovernmental (19.1%):</span><span id="valIntragov" class="c-amber">$7,780,207,632,739</span></div>
+          <div class="kv"><span class="c-sec">BEA Q3 2026 Real GDP (3rd Est.):</span><span class="c-cyan">+4.3% (Q2: +2.2%) &middot; PCE +2.2% / Core +2.6%</span></div>
+          <div class="kv"><span class="c-sec">FY2026 MTS/CBO Outlays / Def. / Net Int.:</span><span class="c-crimson">$7.396T &middot; $2.0T &middot; $1.052T (14.2%)</span></div>
+        </article>
 
-<nav class="thumb" aria-label="Thumb controls">
-  <button data-p="10">10</button><button data-p="25">25</button><button data-p="49">49</button>
-  <button data-p="75">75</button><button id="play2">❚❚</button><button id="reset2">↺</button>
-</nav>
-<footer>Simulation only. Creo presets, sunset curves and waterfall values are modeled, not forecasts, and never legally retire U.S. Treasuries. No external scripts or CDNs.</footer>
+        <article class="card card-emerald">
+          <div class="lbl c-emerald">Egonomic Creo Clock (<span id="hdrPct">49%</span> GDP &middot; SIMULATION_ONLY)</div>
+          <div id="valCreoFlow" class="hero-val mono c-emerald glow-emerald">$16,197,539,470,000</div>
+          <div class="kv"><span class="c-sec">Annual / Daily Clearing Flow:</span><span id="valCreoDaily" class="c-emerald">$16.20T/yr &middot; $44.38B/d</span></div>
+          <div class="kv"><span class="c-sec">Deeds / Sec (0.02 Creo; 25/d cap):</span><span id="valDeedsSec" class="c-cyan">4,176.2 deeds/sec</span></div>
+          <div class="kv"><span class="c-sec">Creo Mint / Sec:</span><span id="valMintSec" class="c-emerald">83.52 Creos/sec</span></div>
+          <div class="kv"><span class="c-sec">Interest Paid (Live Session Mint):</span><span id="valMintLive" class="c-cyan">$0.00 (0.00 Creos)</span></div>
+        </article>
+      </div>
 
-<script>
-(function(){
-"use strict";
-var A={debt:40833934536083,pub:33053726903344,intra:7780207632739,perSec:8.5e9/86400,gdp:33056203000000,
- interest:1052e9,workers:163640000,creoPerDeed:0.02,cap:25,deedsPerDay:4.5,term:45,hf:100,nhf:100,refusal:0.015,
- iif:[["Government",110.5,30],["Non-financial corporates",105.1,29],["Financial sector",84.3,23],["Households",65.7,18]]};
-var STAGES=["Floor","Mint","Issue","Tape","Charge","Agent","Thin","Desert","Retire"];
-var $=function(id){return document.getElementById(id)};
-var fmt=function(n,d){return n.toLocaleString("en-US",{maximumFractionDigits:d||0,minimumFractionDigits:d||0})};
-var usd=function(n){var a=Math.abs(n);return a>=1e12?"$"+(n/1e12).toFixed(3)+"T":a>=1e9?"$"+(n/1e9).toFixed(2)+"B":a>=1e6?"$"+(n/1e6).toFixed(2)+"M":"$"+fmt(n)};
-var NS="http://www.w3.org/2000/svg";
-function svg(el,html){el.innerHTML=html}
-var pct=49,playing=true,elapsed=0,last=performance.now(),creos=0,refusals=[],spark=[],deedAcc=0;
-function q(){var r=new URLSearchParams(location.search).get("creo");var n=Number(r);return r!==null&&r!==""&&isFinite(n)&&n>=0&&n<=85?Math.round(n):49}
-pct=q();
-function model(){
- var p=pct/100,act=A.workers*Math.min(.85,p*1.0),dpd=act*A.deedsPerDay,dps=dpd/86400,cps=dps*A.creoPerDeed;
- var retention=Math.min(.92,Math.max(.35,.35+.85*p)),leak=Math.round((1-retention)*1000)/10;
- var decay=Math.max(4,15-10*p);var dailyFlow=A.gdp*p/365;
- var floorNeed=act*(A.nhf)+act*0.2*A.hf*0; var cov=act?Math.min(2.5,(dailyFlow*0.55)/(act*A.nhf)):0;
- return {p:p,act:act,dps:dps,cps:cps,leak:leak,decay:decay,cov:cov,flow:dailyFlow,term:dailyFlow*A.term*0.3,
-  txMin:Math.max(1,Math.round(dps*60/1e4))};
-}
-function setPct(n,push){pct=n;document.querySelectorAll("[data-p]").forEach(function(b){b.classList.toggle("on",+b.dataset.p===n)});
- if(push!==false){var u=new URL(location.href);u.searchParams.set("creo",n);history.replaceState(null,"",u)}static_();}
-function bar(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+h+'" rx="3" fill="'+c+'"/>'}
-function txt(x,y,s,c,a){return '<text x="'+x+'" y="'+y+'" fill="'+(c||"#8b95a3")+'" font-size="11" text-anchor="'+(a||"start")+'">'+s+'</text>'}
-function static_(){
- var m=model();
- $("k_creoGdp").textContent=pct+"% · "+usd(A.gdp*m.p)+"/yr";
- $("k_act").textContent=fmt(m.act);$("k_term").textContent=usd(m.term);
- $("k_hf").textContent=fmt(m.act*0.2*A.hf)+" c";$("k_nhf").textContent=usd(m.act*0.8*A.nhf);
- $("k_cov").textContent=m.cov.toFixed(2)+"×";
- var crit=[["a_cov",m.cov>=1,m.cov.toFixed(2)+"×"],["a_leak",m.leak<=35,m.leak+"%"],["a_decay",m.decay<=15,m.decay.toFixed(1)+"%"]];
- crit.forEach(function(c){var e=$(c[0]);e.textContent=c[2]+(c[1]?" ✓":" ✗");e.className="mono "+(c[1]?"ok":"bad")});
- var tot=A.debt,cl=A.gdp*m.p;
- svg($("g1"),txt(0,14,"U.S. gross debt")+bar(0,20,600,26,"#ff3b3b")+txt(0,66,"Creo layer annual flow ("+pct+"% GDP)")+bar(0,72,600*cl/tot,26,"#3ddc84")+txt(596,90,usd(cl),"#e8ecf1","end"));
- var g=[["Coverage",Math.min(1,m.cov/2),m.cov>=1],["Leakage",m.leak/100,m.leak<=35],["Decay",m.decay/30,m.decay<=15]],h="";
- g.forEach(function(r,i){h+=txt(0,16+i*22,r[0])+bar(80,6+i*22,500,12,"#252b33")+bar(80,6+i*22,500*r[1],12,r[2]?"#3ddc84":"#ff3b3b")});svg($("g4"),h);
- svg($("g3"),bar(0,30,600,20,"#252b33")+bar(0,30,Math.min(600,300*m.cov),20,m.cov>=1?"#3ddc84":"#f5b041")+'<line x1="300" y1="22" x2="300" y2="58" stroke="#e8ecf1" stroke-dasharray="3 3"/>'+txt(300,16,"1.00× floor met","#e8ecf1","middle")+txt(0,78,"0×")+txt(600,78,"2×+","#8b95a3","end"));
- var vals=[m.flow*.18,m.cps*86400,m.term/A.term,m.dps*86400,m.flow*.012,1,m.p?40-30*m.p:90,Math.max(0,m.flow*.25),m.flow*.03],w="";
- STAGES.forEach(function(s,i){var on=pct>0,col=i===3?"#5aa9ff":i===8?"#f5b041":on?"#3ddc84":"#555";var len=on?160+340*(1-i/12):60;
-  w+=txt(0,18+i*21,(i+1)+". "+s,"#e8ecf1")+bar(80,8+i*21,len,13,col)+txt(len+86,18+i*21,i===3?"SIM tape · not HCS":i===8?"SIM_ONLY":on?"PASS":"HOLD")});svg($("g5"),w);
- sunset();
-}
-function sunset(){
- var H=+$("horizon").value,P=+$("peak").value/100,G=+$("legacy").value/1000;$("hv").textContent=H;$("pv").textContent=Math.round(P*100);$("lv").textContent=(G*100).toFixed(1);
- var pts=[],lp=[],max=0,peakY=0,N=60;for(var i=0;i<=N;i++){var t=H*i/N,s=P/(1+Math.exp(-10*(t/H-.5)));var legacy=365.5*Math.pow(1+G,t)*(1-s/P*(t/H));
-  legacy=Math.max(0,legacy*(1-Math.min(1,t/H)*.0)) ;if(t>=H)legacy=0;pts.push([t,s]);lp.push([t,legacy]);if(legacy>max){max=legacy;peakY=t}}
- var X=function(t){return 40+540*t/H},Yd=function(v){return 170-150*v/max},Ys=function(s){return 170-150*s};
- var d1=lp.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Yd(p[1]).toFixed(1)}).join(""),d2=pts.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Ys(p[1]).toFixed(1)}).join("");
- svg($("g7"),'<line x1="40" y1="170" x2="580" y2="170" stroke="#252b33"/><path d="'+d1+'" fill="none" stroke="#ff3b3b" stroke-width="2"/><path d="'+d2+'" fill="none" stroke="#3ddc84" stroke-width="2"/>'+
-  txt(44,14,"Legacy global debt (peak $"+max.toFixed(0)+"T @ yr "+peakY.toFixed(0)+")","#ff3b3b")+txt(576,14,"Participation S-curve → "+Math.round(P*100)+"%","#3ddc84","end")+txt(40,188,"yr 0")+txt(580,188,"yr "+H+" (sunset)","#8b95a3","end"));
- $("sunsetTbl").innerHTML=A.iif.map(function(r){return"<tr><td>"+r[0]+'</td><td class="mono">$'+r[1].toFixed(1)+'T</td><td class="mono">'+r[2]+'%</td><td class="mono">$'+(r[1]*max/365.5).toFixed(1)+'T</td><td class="mono">$0 @ yr '+H+"</td></tr>"}).join("");
-}
-var codes=["SKIPPED_FLOOR","UNHEDGED","OFF_TAPE_PRINT","OVER_CAP_25","LAPSED_45D"],seq=9400;
-function refuse(){seq++;refusals.unshift({code:codes[seq%codes.length],id:"tx-"+seq,settledTapeValue:0});if(refusals.length>40)refusals.pop();
- $("log").innerHTML=refusals.map(function(r){return r.id+" · "+r.code+' · <span class="bad">settledTapeValue: 0</span>'}).join("<br>")}
-["SKIPPED_FLOOR","UNHEDGED","OFF_TAPE_PRINT"].forEach(function(){refuse()});
-var refuseCount=3,ledT=0;
-function frame(){
- var now=performance.now(),dt=(now-last)/1000;last=now;var m=model();
- if(playing){elapsed+=dt;var c=m.cps*dt;creos+=c;deedAcc+=m.dps*dt*A.refusal/1e5;if(deedAcc>=1){deedAcc=0;refuse();refuseCount++}
-  spark.push(m.dps*(0.92+Math.random()*.16));if(spark.length>60)spark.shift();if(pct>0&&Math.random()<.5){$("led").classList.add("on");ledT=now}}
- if(now-ledT>40)$("led").classList.remove("on");
- var debt=A.debt+elapsed*A.perSec;$("debtTick").textContent="$"+fmt(debt);$("creoTick").textContent=fmt(creos,2);$("pulseRate").textContent=fmt(m.txMin*1e4);
- $("k_pub").textContent=usd(A.pub+elapsed*A.perSec*.809);$("k_intra").textContent=usd(A.intra+elapsed*A.perSec*.191);
- $("k_int").textContent="$"+fmt(elapsed*A.interest/31536000);$("k_dps").textContent=fmt(m.dps,1);$("k_cps").textContent=fmt(m.cps,2);
- var sla=Math.max(0,7*86400-elapsed),d=Math.floor(sla/86400),hh=Math.floor(sla%86400/3600),mm=Math.floor(sla%3600/60),ss=Math.floor(sla%60);
- $("a_sla").textContent=d+"d "+[hh,mm,ss].map(function(x){return String(x).padStart(2,"0")}).join(":");
- if(spark.length>1){var mx=Math.max.apply(null,spark)||1;svg($("g2"),'<path d="'+spark.map(function(v,i){return(i?"L":"M")+(i*10)+" "+(100-90*v/mx).toFixed(1)}).join("")+'" fill="none" stroke="#3ddc84" stroke-width="2"/>')}
- svg($("g6"),bar(0,20,Math.min(600,refuseCount*6),18,"#ff3b3b")+txt(0,56,refuseCount+" refusals logged · all settledTapeValue: 0","#e8ecf1"));
- var dr=+$("daily").value,wr=+$("weekly").value;$("dv").textContent=dr+"%";$("wv").textContent=wr+"%";
-}
-function bot(){var dr=+$("daily").value,wr=+$("weekly").value,open=dr>50&&wr>50,snap=JSON.stringify([pct,dr,wr]),diff=snap!==bot.prev;
- var s=!open?"SKIPPED_LOW_HEADROOM":diff?"RUN_ALLOWED":"SKIPPED_NO_DATA_DIFF";$("botStatus").innerHTML='09:00 AM Audit Bot · gate (daily &gt; 50 &amp;&amp; weekly &gt; 50) + data-diff → <b class="'+(s==="RUN_ALLOWED"?"ok":"warn")+'">'+s+"</b>";bot.prev=snap}
-function toggle(){playing=!playing;$("play").textContent=playing?"Pause":"Play";$("play2").textContent=playing?"❚❚":"▶"}
-function reset(){elapsed=0;creos=0;spark=[];refuseCount=3;refusals=[];seq=9400;codes.slice(0,3).forEach(refuse);$("daily").value=78;$("weekly").value=68;$("horizon").value=55;$("peak").value=85;$("legacy").value=42;setPct(49);bot()}
-document.querySelectorAll("[data-p]").forEach(function(b){b.addEventListener("click",function(){setPct(+b.dataset.p)})});
-$("play").onclick=$("play2").onclick=toggle;$("reset").onclick=$("reset2").onclick=reset;
-["horizon","peak","legacy"].forEach(function(id){$(id).addEventListener("input",sunset)});
-["daily","weekly"].forEach(function(id){$(id).addEventListener("input",bot)});
-document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;var k={"1":10,"2":25,"3":49,"4":75}[e.key];if(k){setPct(k)}else if(e.key===" "&&e.target===document.body){e.preventDefault();toggle()}});
-setPct(pct,false);bot();frame();setInterval(frame,65);
-})();
-</script>
+      <div class="card" style="padding:7px 11px;">
+        <div class="lbl" style="margin-bottom:4px;">Debt Stock Split — Public Held (80.9% / $33.05T) vs. Intragovernmental (19.1% / $7.78T)</div>
+        <svg id="debtSplitSvg" class="svg-full" viewBox="0 0 800 28" role="img" aria-label="Public vs Intragovernmental Debt Stacked Bar"></svg>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 2: 10-YEAR U.S. DEBT ROLLOVER TRAJECTORY & LOOP RETENTION
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title">Section 2 &middot; 10-Year U.S. Debt Rollover Trajectory &amp; Loop Retention</h2>
+        <span id="trajDeltaChip" class="chip chip-emerald">Yr 10 Delta: $0.00T</span>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-family:var(--font-mono);font-size:0.63rem;">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <span><span style="display:inline-block;width:12px;height:3px;background:#ef4444;vertical-align:middle;margin-right:4px;"></span>Baseline Rollover ($T)</span>
+            <span><span style="display:inline-block;width:12px;height:3px;background:#10b981;vertical-align:middle;margin-right:4px;"></span>Audited Creo Path ($T) &plusmn; Confidence Band</span>
+          </div>
+          <span class="c-muted">Hover or tap chart for yearly delta</span>
+        </div>
+        <div class="chart-wrap">
+          <svg id="trajectorySvg" class="svg-full" viewBox="0 0 880 250" role="img" aria-label="10-Year U.S. Debt Rollover vs Audited Creo Path"></svg>
+          <div id="trajTooltip" class="tooltip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="lbl" style="margin-bottom:6px;">Effective Loop Retention (%) Across 10%, 25%, 49%, and 75% Presets</div>
+        <svg id="retentionBarSvg" class="svg-full" viewBox="0 0 800 94" role="img" aria-label="Effective Loop Retention Horizontal Bar Chart"></svg>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 3: FOUR-TIER PRODUCER ENTITY BREAKDOWN (SBA/Census/BLS)
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title">Section 3 &middot; Four-Tier Producer Entity Breakdown <span class="c-muted">(SBA / Census / BLS)</span></h2>
+        <span id="entSummaryChip" class="chip chip-cyan">17.83M Entities &middot; 80.18M Workers</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="d-table">
+          <thead>
+            <tr>
+              <th>Producer / Entity Tier</th>
+              <th>U.S. Baseline</th>
+              <th>Active (<span id="tblPctLbl">49%</span>)</th>
+              <th>Flow Share</th>
+              <th>Est. Deeds / Day</th>
+              <th style="min-width:170px;">Proportional Flow Bar</th>
+            </tr>
+          </thead>
+          <tbody id="entityTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 4: AUDIT BOT & MAJORITY-IMPACT SCORECARD
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title c-cyan">Section 4 &middot; Audit Bot &amp; Majority-Impact Scorecard</h2>
+        <button id="btnBotGate" type="button" class="chip chip-emerald" style="cursor:pointer;">TOKEN GATE: D 78% / W 64% &middot; ACTIVE</button>
+      </div>
+
+      <div id="scorecardGrid" class="grid-5"></div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 5: SPP 9-STAGE CANONICAL ORDER WATERFALL & THREE-SEAT MATRIX
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title">Section 5 &middot; SPP 9-Stage Canonical Order Waterfall &amp; Three-Seat Matrix</h2>
+        <span class="chip chip-emerald">Click Any Stage to Inspect</span>
+      </div>
+
+      <div id="sppStrip" class="spp-strip" role="tablist" aria-label="SPP 9-Stage Canonical Order"></div>
+
+      <div class="card" style="border-color:rgba(16,185,129,0.4);">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+          <strong id="sppDetailTitle" class="c-emerald" style="font-size:0.82rem;">2. Floor — Senior Living Coverage</strong>
+          <span id="sppDetailMeta" class="chip chip-amber">Priority: 2/9 &middot; Share: 25%</span>
+        </div>
+        <div id="sppDetailDesc" class="sub" style="color:var(--text-secondary);font-size:0.7rem;margin-top:4px;"></div>
+        <svg id="sppFlowBarSvg" class="svg-full" viewBox="0 0 800 18" style="margin-top:7px;" role="img" aria-label="SPP Waterfall Share"></svg>
+      </div>
+
+      <div class="grid-3">
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="lbl c-amber">Seat 1</div><strong style="font-size:0.88rem;">Floor / Schedule</strong></div>
+            <span class="chip chip-emerald">USCreoagency</span>
+          </div>
+          <div class="kv"><span class="c-sec">Annual Flow:</span><span id="s1Flow" class="c-emerald">$16.20T</span></div>
+          <div class="kv"><span class="c-sec">Health / Base Floor:</span><span class="c-cyan">100c / $100/d</span></div>
+          <div class="kv"><span class="c-sec">45-Day Surplus Pool:</span><span id="s1Surplus45" class="mono">$239.7B</span></div>
+        </article>
+
+        <article class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="lbl c-emerald">Seat 2</div><strong style="font-size:0.88rem;">Deeds / Velocity</strong></div>
+            <span class="chip chip-emerald">lgme.app</span>
+          </div>
+          <div class="kv"><span class="c-sec">Active Workers:</span><span id="s2Workers" class="c-cyan">80.18M</span></div>
+          <div class="kv"><span class="c-sec">Deeds / Sec:</span><span id="s2DeedsSec" class="c-emerald">4,176.2/s</span></div>
+          <div class="kv"><span class="c-sec">Mint Rate (0.02/deed):</span><span id="s2MintSec" class="mono">83.52/s</span></div>
+        </article>
+
+        <article class="card card-cyan">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><div class="lbl c-cyan">Seat 3</div><strong style="font-size:0.88rem;">Audit / Refusal</strong></div>
+            <span class="chip chip-cyan">CreoCounterpart</span>
+          </div>
+          <div class="kv"><span class="c-sec">Mint Authority:</span><span>ZERO (0)</span></div>
+          <div class="kv"><span class="c-sec">Thin Spread Width:</span><span id="s3ThinBps" class="c-amber">38 bps</span></div>
+          <div class="lbl c-crimson" style="font-size:0.57rem;margin-top:6px;">Rolling Refusal Log (settledTapeValue: 0)</div>
+          <ul id="refusalLog" class="refusal-log"></ul>
+        </article>
+      </div>
+
+      <div class="table-wrap">
+        <table class="d-table">
+          <thead>
+            <tr>
+              <th>Commerce Layer</th>
+              <th>Retention Tier</th>
+              <th>Legacy Cash / Debt Rail</th>
+              <th>Creo Layer (0% Carry)</th>
+              <th>USD-Locked Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Local Services / Health / Care</strong></td>
+              <td><span class="chip chip-emerald">HIGH (75–90%)</span></td>
+              <td class="mono c-sec">Card fees, co-pays, late fees</td>
+              <td class="mono c-emerald">Floor-first (100c Health / $100/d)</td>
+              <td>Repeat local trade stays inside the loop.</td>
+            </tr>
+            <tr>
+              <td><strong>Regional Retail / B2B</strong></td>
+              <td><span class="chip chip-cyan">MOD (55–75%)</span></td>
+              <td class="mono c-sec">Net-30 invoices, credit lines</td>
+              <td class="mono c-cyan">QR deeds + 45d surplus clearing</td>
+              <td>National wholesale inputs partially exit to USD.</td>
+            </tr>
+            <tr>
+              <td><strong>Federal Taxes / Bonds / Imports</strong></td>
+              <td><span class="chip chip-crimson">USD-LOCKED (0–10%)</span></td>
+              <td class="mono c-crimson">$40.83T debt &middot; $1.052T interest</td>
+              <td class="mono c-amber">Marginal rollover relief only</td>
+              <td><strong>Never retires Treasuries statutorily</strong>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         SECTION 7: GLOBAL DEBT CLOCK vs. GSANITYSETTLEMENTS (2-GEN SUNSET)
+         ========================================================================= -->
+    <section class="section">
+      <div class="sec-head">
+        <h2 class="sec-title c-cyan">Section 7 &middot; Global Debt Clock <span class="c-muted">vs.</span> <span class="c-emerald">Gsanitysettlements</span> <span class="c-muted">(2-Generation Sunset)</span></h2>
+        <span class="chip chip-amber">IIF Q2 2026 Anchor: $365.5T &middot; SIMULATION_ONLY</span>
+      </div>
+
+      <!-- Interactive Sunset Sliders -->
+      <div class="grid-3">
+        <div class="card">
+          <div class="slider-head"><span>Sunset Horizon (Years / 2 Gen)</span><span id="lblGYears" class="mono c-cyan">55 yrs</span></div>
+          <input id="sliderGYears" class="s-range cyan" type="range" min="25" max="75" step="5" value="55" aria-label="Sunset Horizon Years" />
+          <div class="sub">25 yrs (1 Gen) &ndash; 55 yrs default &ndash; 75 yrs</div>
+        </div>
+        <div class="card">
+          <div class="slider-head"><span>Peak Gsanity Participation (%)</span><span id="lblGPeak" class="mono c-emerald">85%</span></div>
+          <input id="sliderGPeak" class="s-range" type="range" min="25" max="100" step="1" value="85" aria-label="Peak Gsanity Participation" />
+          <div class="sub">Inverse participation displacement ceiling</div>
+        </div>
+        <div class="card">
+          <div class="slider-head"><span>Legacy Net Debt Growth (%/yr)</span><span id="lblGGrowth" class="mono c-crimson">4.2%</span></div>
+          <input id="sliderGGrowth" class="s-range crimson" type="range" min="1.0" max="7.0" step="0.2" value="4.2" aria-label="Legacy Net Debt Growth" />
+          <div class="sub">Compounding baseline without sunset</div>
+        </div>
+      </div>
+
+      <!-- Global Sunset KPI Strip -->
+      <div class="grid-3">
+        <div class="card card-crimson">
+          <div class="lbl c-crimson">Legacy Global Clock at Horizon</div>
+          <div id="gValLegacyEnd" class="val-md mono c-crimson glow-crimson">$0.0T</div>
+          <div class="sub">From $365.5T IIF Q2 2026 anchor</div>
+        </div>
+        <div class="card card-emerald">
+          <div class="lbl c-emerald">Gsanitysettlements Remaining Debt</div>
+          <div id="gValRemainEnd" class="val-md mono c-emerald glow-emerald">$0.0T</div>
+          <div class="sub">Retiring toward zero over 2 generations</div>
+        </div>
+        <div class="card card-cyan">
+          <div class="lbl c-cyan">Total Debt Displaced / Retired</div>
+          <div id="gValDisplaced" class="val-md mono c-cyan glow-cyan">$0.0T</div>
+          <div id="gValPeakNote" class="sub">At 55 yrs &amp; 85% peak participation</div>
+        </div>
+      </div>
+
+      <!-- Inline SVG Inverse-Participation S-Curve & Retirement Chart -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;font-family:var(--font-mono);font-size:0.63rem;">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;">
+            <span><span style="display:inline-block;width:12px;height:3px;background:#ef4444;vertical-align:middle;margin-right:4px;"></span>Legacy Global Debt ($T)</span>
+            <span><span style="display:inline-block;width:12px;height:3px;background:#10b981;vertical-align:middle;margin-right:4px;"></span>Gsanity Remaining Debt ($T)</span>
+            <span><span style="display:inline-block;width:12px;height:3px;background:#06b6d4;vertical-align:middle;margin-right:4px;"></span>Adoption S-Curve (%)</span>
+          </div>
+          <span class="c-muted">Inverse participation sunset (SIMULATION_ONLY)</span>
+        </div>
+        <svg id="globalSunsetSvg" class="svg-full" viewBox="0 0 880 250" role="img" aria-label="Global Debt Clock vs Gsanitysettlements Two-Generation Sunset Chart"></svg>
+      </div>
+
+      <!-- Compact 4-Sector Global Debt Table -->
+      <div class="table-wrap">
+        <table class="d-table">
+          <thead>
+            <tr>
+              <th>Global Sector (IIF Q2 2026)</th>
+              <th>Debt Stock</th>
+              <th>Share</th>
+              <th>Primary Gsanitysettlements Sunset Mechanic</th>
+              <th style="min-width:160px;">Sector Bar</th>
+            </tr>
+          </thead>
+          <tbody id="globalSectorBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    U.S. Debt Clock vs. Egonomic Creo &amp; Gsanitysettlements — Standalone Live Simulator (lgme.app) &middot; Pure HTML/CSS/JS/SVG.<br />
+    <strong>OFFICIAL_ANCHOR</strong>: Dec 23, 2026 Treasury (pub. Dec 24, $40.83T), BEA Q3 2026 3rd Est. (+4.3% real, Q2 +2.2%, PCE +2.2%, Core +2.6%), FY2026 MTS/CBO ($7.396T outlays, $1.052T net interest, $2.0T deficit), IIF Q2 2026 ($365.5T global debt).
+  </footer>
+
+  <!-- =========================================================================
+       PURE VANILLA JS ENGINE (65ms Loop, Inline SVG Generators, ?creo=, Keys 1-4)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      const PRESETS = [10, 25, 49, 75];
+      const REFUSAL_REASONS = ['SKIPPED_FLOOR', 'UNHEDGED', 'OFF_TAPE_PRINT', 'HOLD_LAPSED_7D'];
+
+      const ANCHOR = {
+        startTimeMs: new Date('2026-12-25T09:37:00-05:00').getTime(),
+        secPerYear: 365 * 86400,
+        grossDebt: 40_833_934_536_083,
+        publicDebt: 33_053_726_903_344,
+        intragovDebt: 7_780_207_632_739,
+        debtPerSec: 98_396,
+        nominalGdp: 33_056_203_000_000,
+        primaryDeficitAnnual: 860_000_000_000,
+        workers: 163_640_000,
+        soloFirms: 29_811_495,
+        smallEmployers: 6_374_594,
+        anchorHubs: 12_500,
+        civicNodes: 200_000,
+        deedsPerWorkerDay: 4.5,
+        creoPerDeed: 0.02,
+      };
+
+      const GLOBAL_SECTORS = [
+        { name: 'Government / Sovereign', stockT: 110.5, share: 30.2, col: '#ef4444', mech: 'Non-renewal of primary-deficit rollover; local services shift to Floor clearing.' },
+        { name: 'Non-Financial Corporate', stockT: 105.1, share: 28.8, col: '#f59e0b', mech: 'B2B trade credit & payroll shift to 45-day mutual-credit terms.' },
+        { name: 'Financial Sector', stockT: 84.3, share: 23.1, col: '#06b6d4', mech: 'Interbank leverage shrinks as deposits leave interest-bearing pools.' },
+        { name: 'Households', stockT: 65.7, share: 18.0, col: '#10b981', mech: 'Living Floor (100c Health / $100/d) replaces unsecured bridge credit.' },
+      ];
+
+      const SPP_STAGES = [
+        { name: '1. Ops Costs', pct: 0.12, desc: 'Operating costs and clearing infrastructure settled first on one public schedule before Floor or surplus claims.' },
+        { name: '2. Floor', pct: 0.25, desc: 'Senior living coverage paid next from named surplus (100 Creos/day Health Floor; $100/day non-Health Floor).' },
+        { name: '3. Deeds', pct: 0.14, desc: 'Witnessed QR co-signed deeds (0.02 Creo reward, 25/day cap) appended to the immutable Tape.' },
+        { name: '4. Non-Par', pct: 0.09, desc: 'Upfront risk discount applied to obligations before residual value is titled; no silent 1:1 par assumptions.' },
+        { name: '5. Tape', pct: 0.08, desc: 'Append-only event log ready for Hedera Consensus Service (HCS) cryptographic anchoring.' },
+        { name: '6. Agent', pct: 0.06, desc: 'Agent/Registrar custody reconciling offline queues and 7-day Third Seat hold-lapse SLAs.' },
+        { name: '7. Thin', pct: 0.06, desc: 'Honest uncompressed bid/ask spread width treating thin liquidity as actionable information.' },
+        { name: '8. 45d Split', pct: 0.13, desc: '50/50 surplus split (community projects vs. profit-generating individuals) on 45-day cohort terms.' },
+        { name: '9. Retire', pct: 0.07, desc: 'Final extinguishment upon delivery/redemption; rejected lines stay pinned at settledTapeValue: 0.' },
+      ];
+
+      const state = {
+        paused: false,
+        creoPct: 49,
+        ratePct: 3.625,
+        leakagePct: 20,
+        decayPct: 1.5,
+        effFactor: 1.25,
+        activeStageIdx: 1,
+        botDailyPct: 78,
+        botWeeklyPct: 64,
+        gYears: 55,
+        gPeakPct: 85,
+        gGrowthPct: 4.2,
+        elapsedSec: 0,
+        lastPerf: performance.now(),
+        refusalTotal: 4,
+        refusalSeq: 9422,
+        nextLogAtSec: 0,
+        trajPoints: [],
+        logEntries: [
+          { id: 'tx-9401', reason: 'SKIPPED_FLOOR' },
+          { id: 'tx-9408', reason: 'UNHEDGED' },
+          { id: 'tx-9415', reason: 'OFF_TAPE_PRINT' },
+          { id: 'tx-9422', reason: 'HOLD_LAPSED_7D' },
+        ],
+      };
+
+      const usd0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+      const int0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+      const fmtDec2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const fmtT = (n) => '$' + (n / 1e12).toFixed(2) + 'T';
+      const fmtB = (n) => '$' + (n / 1e9).toFixed(1) + 'B';
+      const fmtM = (n) => (n / 1e6).toFixed(1) + 'M';
+
+      const $ = (id) => document.getElementById(id);
+      const dom = {
+        liveDot: $('liveDot'),
+        pillDot: $('pillDot'),
+        simClock: $('simClock'),
+        presetBtns: Array.from(document.querySelectorAll('.preset-btn')),
+        txPulseReadout: $('txPulseReadout'),
+        btnControls: $('btnControls'),
+        slidersDrawer: $('slidersDrawer'),
+        btnToggle: $('btnToggle'),
+        btnReset: $('btnReset'),
+
+        sliderRate: $('sliderRate'),
+        sliderLeakage: $('sliderLeakage'),
+        sliderDecay: $('sliderDecay'),
+        sliderEff: $('sliderEff'),
+        lblRate: $('lblRate'),
+        lblLeakage: $('lblLeakage'),
+        lblDecay: $('lblDecay'),
+        lblEff: $('lblEff'),
+
+        valGrossDebt: $('valGrossDebt'),
+        valPublicDebt: $('valPublicDebt'),
+        valIntragov: $('valIntragov'),
+        hdrPct: $('hdrPct'),
+        valCreoFlow: $('valCreoFlow'),
+        valCreoDaily: $('valCreoDaily'),
+        valDeedsSec: $('valDeedsSec'),
+        valMintSec: $('valMintSec'),
+        valMintLive: $('valMintLive'),
+        debtSplitSvg: $('debtSplitSvg'),
+
+        trajDeltaChip: $('trajDeltaChip'),
+        trajectorySvg: $('trajectorySvg'),
+        trajTooltip: $('trajTooltip'),
+        retentionBarSvg: $('retentionBarSvg'),
+
+        entSummaryChip: $('entSummaryChip'),
+        tblPctLbl: $('tblPctLbl'),
+        entityTableBody: $('entityTableBody'),
+
+        btnBotGate: $('btnBotGate'),
+        scorecardGrid: $('scorecardGrid'),
+
+        sppStrip: $('sppStrip'),
+        sppDetailTitle: $('sppDetailTitle'),
+        sppDetailMeta: $('sppDetailMeta'),
+        sppDetailDesc: $('sppDetailDesc'),
+        sppFlowBarSvg: $('sppFlowBarSvg'),
+        s1Flow: $('s1Flow'),
+        s1Surplus45: $('s1Surplus45'),
+        s2Workers: $('s2Workers'),
+        s2DeedsSec: $('s2DeedsSec'),
+        s2MintSec: $('s2MintSec'),
+        s3ThinBps: $('s3ThinBps'),
+        refusalLog: $('refusalLog'),
+
+        sliderGYears: $('sliderGYears'),
+        sliderGPeak: $('sliderGPeak'),
+        sliderGGrowth: $('sliderGGrowth'),
+        lblGYears: $('lblGYears'),
+        lblGPeak: $('lblGPeak'),
+        lblGGrowth: $('lblGGrowth'),
+        gValLegacyEnd: $('gValLegacyEnd'),
+        gValRemainEnd: $('gValRemainEnd'),
+        gValDisplaced: $('gValDisplaced'),
+        gValPeakNote: $('gValPeakNote'),
+        globalSunsetSvg: $('globalSunsetSvg'),
+        globalSectorBody: $('globalSectorBody'),
+      };
+
+      function computeModel() {
+        const p = state.creoPct / 100;
+        const rate = state.ratePct / 100;
+        const leakage = state.leakagePct / 100;
+        const retention = Math.max(0, 1 - leakage);
+        const decay = state.decayPct / 100;
+
+        const annualFlow = ANCHOR.nominalGdp * p;
+        const dailyFlow = annualFlow / 365;
+        const flowPerSec = annualFlow / ANCHOR.secPerYear;
+        const surplus45d = annualFlow * (45 / 365) * 0.12;
+
+        const soloActive = Math.round(ANCHOR.soloFirms * p);
+        const smallActive = Math.round(ANCHOR.smallEmployers * p);
+        const hubActive = Math.round(ANCHOR.anchorHubs * Math.min(1, p * 0.95));
+        const civicActive = Math.round(ANCHOR.civicNodes * p);
+        const activeWorkers = ANCHOR.workers * p;
+
+        const deedsPerSec = (activeWorkers * ANCHOR.deedsPerWorkerDay) / 86400;
+        const mintPerSec = deedsPerSec * ANCHOR.creoPerDeed;
+        const thinBps = state.creoPct === 0 ? 148 : Math.max(10, Math.round(95 * Math.pow(1 - p, 1.35)));
+        const floorRatio = state.creoPct === 0 ? 0 : Math.min(3.5, 0.55 + p * 1.4 * retention * (state.effFactor / 1.25));
+
+        const scale = p / 0.49;
+        return {
+          p, rate, leakage, retention, decay,
+          annualFlow, dailyFlow, flowPerSec, surplus45d,
+          soloActive, smallActive, hubActive, civicActive,
+          totalEntities: soloActive + smallActive + hubActive + civicActive,
+          activeWorkers, deedsPerSec, mintPerSec, thinBps, floorRatio,
+          soloDeedsDay: 43_800_000 * scale,
+          smallDeedsDay: 140_400_000 * scale,
+          hubDeedsDay: 102_000_000 * scale,
+          civicDeedsDay: 74_600_000 * scale,
+        };
+      }
+
+      function renderDebtSplit() {
+        dom.debtSplitSvg.innerHTML =
+          `<rect x="0" y="4" width="647" height="20" rx="4" fill="#06b6d4"/>` +
+          `<rect x="649" y="4" width="151" height="20" rx="4" fill="#f59e0b"/>` +
+          `<text x="12" y="18" fill="#070b10" font-family="monospace" font-size="11" font-weight="800">PUBLIC HELD: 80.9% ($33.05T)</text>` +
+          `<text x="657" y="18" fill="#070b10" font-family="monospace" font-size="10" font-weight="800">INTRAGOV: 19.1%</text>`;
+      }
+
+      function renderTrajectory() {
+        const years = 10;
+        const p = state.creoPct / 100;
+        const rBase = state.ratePct / 100;
+        const retention = Math.max(0, 1 - state.leakagePct / 100);
+        const decayFactor = Math.max(0.25, 1 - state.decayPct / 100);
+        const mitigation = Math.min(0.6, p * retention * decayFactor * (state.effFactor / 1.25) * 0.45);
+        const rStab = rBase * (1 - mitigation);
+        const rLow = rBase * (1 - Math.min(0.7, mitigation * 1.22));
+        const rHigh = rBase * (1 - mitigation * 0.72);
+
+        const defBaseT = ANCHOR.primaryDeficitAnnual / 1e12;
+        const defStabT = defBaseT * (1 - Math.min(0.55, p * retention));
+        const startT = ANCHOR.grossDebt / 1e12;
+
+        const debtAt = (t, r, dT) => {
+          if (r <= 0.00001) return startT + dT * t;
+          return startT * Math.pow(1 + r, t) + dT * ((Math.pow(1 + r, t) - 1) / r);
+        };
+
+        const pts = [];
+        let maxT = 0;
+        for (let t = 0; t <= years; t++) {
+          const base = debtAt(t, rBase, defBaseT);
+          const stab = debtAt(t, rStab, defStabT);
+          const lo = debtAt(t, rLow, defStabT * 0.92);
+          const hi = debtAt(t, rHigh, defStabT * 1.08);
+          pts.push({ t, base, stab, lo, hi, delta: base - stab });
+          if (base > maxT) maxT = base;
+        }
+        state.trajPoints = pts;
+
+        const minT = startT * 0.95;
+        const spanT = Math.max(1, maxT - minT);
+
+        const W = 880, H = 250, padL = 56, padR = 86, padT = 18, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xOf = (t) => padL + (t / years) * plotW;
+        const yOf = (v) => padT + plotH - ((v - minT) / spanT) * plotH;
+
+        let svg = '';
+        for (let i = 0; i <= 4; i++) {
+          const v = minT + (spanT * i) / 4;
+          const yy = yOf(v).toFixed(1);
+          svg += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#1e2a3a" stroke-dasharray="4 4"/>`;
+          svg += `<text x="${padL - 8}" y="${Number(yy) + 4}" text-anchor="end" fill="#64748b" font-family="monospace" font-size="11">$${v.toFixed(1)}T</text>`;
+        }
+        for (let t = 0; t <= years; t += 2) {
+          svg += `<text x="${xOf(t).toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="11">Yr ${t}</text>`;
+        }
+
+        const upper = pts.map((d) => `${xOf(d.t).toFixed(1)},${yOf(d.hi).toFixed(1)}`).join(' ');
+        const lower = pts.slice().reverse().map((d) => `${xOf(d.t).toFixed(1)},${yOf(d.lo).toFixed(1)}`).join(' ');
+        svg += `<polygon points="${upper} ${lower}" fill="rgba(16,185,129,0.16)"/>`;
+
+        const basePath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xOf(d.t).toFixed(1)} ${yOf(d.base).toFixed(1)}`).join(' ');
+        const stabPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xOf(d.t).toFixed(1)} ${yOf(d.stab).toFixed(1)}`).join(' ');
+        svg += `<path d="${basePath}" fill="none" stroke="#ef4444" stroke-width="2.8" stroke-dasharray="6 4"/>`;
+        svg += `<path d="${stabPath}" fill="none" stroke="#10b981" stroke-width="3"/>`;
+
+        const last = pts[years];
+        const rx = xOf(years) + 6;
+        svg += `<rect x="${rx}" y="${yOf(last.base) - 10}" width="74" height="19" rx="4" fill="rgba(239,68,68,0.18)" stroke="#ef4444"/>`;
+        svg += `<text x="${rx + 37}" y="${yOf(last.base) + 3}" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="10" font-weight="700">$${last.base.toFixed(1)}T</text>`;
+        svg += `<rect x="${rx}" y="${yOf(last.stab) - 10}" width="74" height="19" rx="4" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>`;
+        svg += `<text x="${rx + 37}" y="${yOf(last.stab) + 3}" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="700">$${last.stab.toFixed(1)}T</text>`;
+
+        const colW = plotW / years;
+        pts.forEach((d) => {
+          const hx = xOf(d.t) - colW / 2;
+          svg += `<rect class="traj-hit" data-yr="${d.t}" x="${Math.max(padL, hx).toFixed(1)}" y="${padT}" width="${colW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>`;
+        });
+
+        dom.trajectorySvg.innerHTML = svg;
+        dom.trajDeltaChip.textContent = `Yr 10 Delta: $${last.delta.toFixed(2)}T`;
+
+        dom.trajectorySvg.querySelectorAll('.traj-hit').forEach((el) => {
+          const showTip = (evt) => {
+            const pt = state.trajPoints[Number(el.dataset.yr)];
+            if (!pt) return;
+            dom.trajTooltip.innerHTML =
+              `<strong>Year ${pt.t}</strong><br/>` +
+              `<span class="c-crimson">Base: $${pt.base.toFixed(2)}T</span><br/>` +
+              `<span class="c-emerald">Creo: $${pt.stab.toFixed(2)}T</span><br/>` +
+              `<span class="c-cyan">Delta: $${pt.delta.toFixed(2)}T</span>`;
+            dom.trajTooltip.style.display = 'block';
+            const rect = dom.trajectorySvg.getBoundingClientRect();
+            const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            dom.trajTooltip.style.left = `${Math.min(72, Math.max(4, ((cx - rect.left) / rect.width) * 100))}%`;
+            dom.trajTooltip.style.top = '10px';
+          };
+          el.addEventListener('mouseenter', showTip);
+          el.addEventListener('mousemove', showTip);
+          el.addEventListener('touchstart', showTip, { passive: true });
+          el.addEventListener('mouseleave', () => { dom.trajTooltip.style.display = 'none'; });
+        });
+      }
+
+      function renderRetentionBars() {
+        const rows = [
+          { pct: 10, ret: 45 },
+          { pct: 25, ret: 63 },
+          { pct: 49, ret: 80 },
+          { pct: 75, ret: 90 },
+        ];
+        dom.retentionBarSvg.innerHTML = rows.map((r, idx) => {
+          const y = 8 + idx * 21;
+          const active = r.pct === state.creoPct;
+          const w = Math.round((r.ret / 100) * 650);
+          return `<text x="6" y="${y + 12}" fill="${active ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700">${r.pct}%</text>` +
+            `<rect x="48" y="${y}" width="650" height="14" rx="3" fill="#0b1119" stroke="#1e2a3a"/>` +
+            `<rect x="48" y="${y}" width="${w}" height="14" rx="3" fill="${active ? '#10b981' : '#334155'}"/>` +
+            `<text x="708" y="${y + 12}" fill="${active ? '#34d399' : '#94a3b8'}" font-family="monospace" font-size="11" font-weight="700">${r.ret}% retained</text>`;
+        }).join('');
+      }
+
+      function renderEntityTable(m) {
+        dom.tblPctLbl.textContent = `${state.creoPct}%`;
+        dom.entSummaryChip.textContent = `${(m.totalEntities / 1e6).toFixed(2)}M Entities · ${(m.activeWorkers / 1e6).toFixed(2)}M Workers`;
+
+        const rows = [
+          { name: 'Nonemployer / Solo Producers', base: '29,811,495', active: int0.format(m.soloActive), share: 12, deeds: fmtM(m.soloDeedsDay), color: '#10b981' },
+          { name: 'Small Employers (<500 emp.)', base: '6,374,594', active: int0.format(m.smallActive), share: 42, deeds: fmtM(m.smallDeedsDay), color: '#06b6d4' },
+          { name: 'Mid-Market Anchor Hubs', base: '12,500 est.', active: int0.format(m.hubActive), share: 30, deeds: fmtM(m.hubDeedsDay), color: '#f59e0b' },
+          { name: 'Municipal / Health / Co-op Nodes', base: '200,000 est.', active: int0.format(m.civicActive), share: 16, deeds: fmtM(m.civicDeedsDay), color: '#34d399' },
+          { name: 'Total Active Workers (BLS)', base: '163,640,000', active: int0.format(Math.round(m.activeWorkers)), share: 100, deeds: fmtM(m.deedsPerSec * 86400), color: '#22d3ee' },
+        ];
+
+        dom.entityTableBody.innerHTML = rows.map((r) => {
+          const bw = Math.max(4, Math.round((r.share / 100) * 150));
+          return `<tr>
+            <td><strong>${r.name}</strong></td>
+            <td class="mono c-sec">${r.base}</td>
+            <td class="mono c-emerald" style="font-weight:700;">${r.active}</td>
+            <td class="mono">${r.share}%</td>
+            <td class="mono c-cyan">${r.deeds}</td>
+            <td>
+              <svg width="160" height="12" viewBox="0 0 160 12" aria-hidden="true">
+                <rect x="0" y="2" width="150" height="8" rx="3" fill="#0b1119" stroke="#1e2a3a"/>
+                <rect x="0" y="2" width="${bw}" height="8" rx="3" fill="${r.color}"/>
+              </svg>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function sparkSvg(pct, color) {
+        const w = Math.max(4, Math.min(100, pct));
+        return `<svg class="svg-full" viewBox="0 0 120 10" style="margin-top:6px;" aria-hidden="true">
+          <rect x="0" y="1" width="120" height="8" rx="3" fill="#0b1119" stroke="#1e2a3a"/>
+          <rect x="0" y="1" width="${(w / 100) * 120}" height="8" rx="3" fill="${color}"/>
+        </svg>`;
+      }
+
+      function renderScorecard(m) {
+        const gateOpen = state.botDailyPct > 50 && state.botWeeklyPct > 50;
+        dom.btnBotGate.textContent = `TOKEN GATE: D ${state.botDailyPct}% / W ${state.botWeeklyPct}% · ${gateOpen ? 'ACTIVE' : 'STANDBY'}`;
+        dom.btnBotGate.className = gateOpen ? 'chip chip-emerald' : 'chip chip-amber';
+
+        const tiles = [
+          { lbl: 'Median Floor Coverage', val: `${m.floorRatio.toFixed(2)}x`, sub: '100c Health · $100/d base', pct: Math.min(100, m.floorRatio * 50), col: m.floorRatio >= 1 ? '#10b981' : '#f59e0b' },
+          { lbl: 'Local Retention %', val: `${(m.retention * 100).toFixed(1)}%`, sub: `USD Leakage: ${state.leakagePct}%`, pct: m.retention * 100, col: '#06b6d4' },
+          { lbl: '7-Day Hold-Lapse SLA', val: '0 lapsed', sub: 'Active: 2 · Avg: 14.2h', pct: 92, col: '#10b981' },
+          { lbl: 'Continuous Cap Decay', val: `${state.decayPct.toFixed(2)}%`, sub: 'Thinning & Retiring', pct: state.decayPct * 10, col: '#f59e0b' },
+          { lbl: 'Permanent Refusal Count', val: int0.format(state.refusalTotal), sub: 'settledTapeValue: 0', pct: Math.min(100, state.refusalTotal * 4), col: '#ef4444' },
+        ];
+
+        dom.scorecardGrid.innerHTML = tiles.map((t) =>
+          `<div class="card card-cyan">
+            <div class="lbl">${t.lbl}</div>
+            <div class="val-md mono" style="color:${t.col};">${t.val}</div>
+            <div class="sub">${t.sub}</div>
+            ${sparkSvg(t.pct, t.col)}
+          </div>`
+        ).join('');
+      }
+
+      function renderSppWaterfall(annualFlow) {
+        dom.sppStrip.innerHTML = SPP_STAGES.map((st, idx) => {
+          const val = (annualFlow * st.pct) / 1e12;
+          const sel = idx === state.activeStageIdx;
+          return `<button type="button" class="spp-btn" role="tab" data-stage="${idx}" aria-selected="${sel}">
+            <span class="spp-num">STAGE ${idx + 1}</span>
+            <span class="spp-name">${st.name.replace(/^\d+\.\s*/, '')}</span>
+            <span class="spp-val">$${val.toFixed(2)}T</span>
+          </button>`;
+        }).join('');
+
+        dom.sppStrip.querySelectorAll('.spp-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeStageIdx = Number(btn.dataset.stage);
+            updateSppDetail();
+            renderSppWaterfall(computeModel().annualFlow);
+          });
+        });
+      }
+
+      function updateSppDetail() {
+        const st = SPP_STAGES[state.activeStageIdx];
+        dom.sppDetailTitle.textContent = `${st.name} — Canonical SPP Stage`;
+        dom.sppDetailMeta.textContent = `Priority: ${state.activeStageIdx + 1}/9 · Share: ${(st.pct * 100).toFixed(0)}%`;
+        dom.sppDetailDesc.textContent = st.desc;
+        const w = Math.min(800, Math.round(st.pct * 800 * 3));
+        dom.sppFlowBarSvg.innerHTML =
+          `<rect x="0" y="3" width="800" height="12" rx="4" fill="#0b1119" stroke="#1e2a3a"/>` +
+          `<rect x="0" y="3" width="${w}" height="12" rx="4" fill="#10b981"/>`;
+      }
+
+      function renderGlobalSunset() {
+        const years = state.gYears;
+        const gRate = state.gGrowthPct / 100;
+        const startT = 365.5;
+
+        const pts = [];
+        let maxT = startT;
+        for (let t = 0; t <= years; t++) {
+          const progress = t / years;
+          const legacyT = startT * Math.pow(1 + gRate, t);
+          const sCurve = 1 / (1 + Math.exp(-8 * (progress - 0.45)));
+          const adoptPct = state.gPeakPct * sCurve;
+          const retireFactor = Math.max(0, 1 - (adoptPct / 100) * Math.pow(progress, 0.72) * 1.18);
+          const remainT = startT * retireFactor;
+          pts.push({ t, legacyT, remainT, adoptPct });
+          if (legacyT > maxT) maxT = legacyT;
+        }
+
+        const last = pts[years];
+        dom.gValLegacyEnd.textContent = `$${last.legacyT.toFixed(1)}T`;
+        dom.gValRemainEnd.textContent = `$${last.remainT.toFixed(1)}T`;
+        dom.gValDisplaced.textContent = `$${(last.legacyT - last.remainT).toFixed(1)}T`;
+        dom.gValPeakNote.textContent = `At ${years} yrs & ${state.gPeakPct}% peak participation`;
+
+        const W = 880, H = 250, padL = 60, padR = 54, padT = 18, padB = 30;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const xOf = (t) => padL + (t / years) * plotW;
+        const yDebt = (v) => padT + plotH - (v / maxT) * plotH;
+        const yPct = (p) => padT + plotH - (p / 100) * plotH;
+
+        let svg = '';
+        for (let i = 0; i <= 4; i++) {
+          const v = (maxT * i) / 4;
+          const yy = yDebt(v).toFixed(1);
+          svg += `<line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="#1e2a3a" stroke-dasharray="4 4"/>`;
+          svg += `<text x="${padL - 8}" y="${Number(yy) + 4}" text-anchor="end" fill="#64748b" font-family="monospace" font-size="10">$${Math.round(v)}T</text>`;
+          const pv = (100 * i) / 4;
+          svg += `<text x="${W - padR + 8}" y="${Number(yy) + 4}" text-anchor="start" fill="#06b6d4" font-family="monospace" font-size="10">${pv}%</text>`;
+        }
+        const step = years <= 35 ? 5 : 10;
+        for (let t = 0; t <= years; t += step) {
+          svg += `<text x="${xOf(t).toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">Yr ${t}</text>`;
+        }
+
+        const legPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xOf(d.t).toFixed(1)} ${yDebt(d.legacyT).toFixed(1)}`).join(' ');
+        const remPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xOf(d.t).toFixed(1)} ${yDebt(d.remainT).toFixed(1)}`).join(' ');
+        const adoptPath = pts.map((d, i) => `${i === 0 ? 'M' : 'L'} ${xOf(d.t).toFixed(1)} ${yPct(d.adoptPct).toFixed(1)}`).join(' ');
+
+        svg += `<path d="${legPath}" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-dasharray="6 4"/>`;
+        svg += `<path d="${remPath}" fill="none" stroke="#10b981" stroke-width="3"/>`;
+        svg += `<path d="${adoptPath}" fill="none" stroke="#06b6d4" stroke-width="2.2"/>`;
+        dom.globalSunsetSvg.innerHTML = svg;
+
+        dom.globalSectorBody.innerHTML = GLOBAL_SECTORS.map((s) => {
+          const w = Math.round((s.share / 35) * 145);
+          return `<tr>
+            <td><strong>${s.name}</strong></td>
+            <td class="mono" style="color:${s.col};font-weight:700;">$${s.stockT.toFixed(1)}T</td>
+            <td class="mono">${s.share.toFixed(1)}%</td>
+            <td class="c-sec">${s.mech}</td>
+            <td>
+              <svg width="155" height="12" viewBox="0 0 155 12" aria-hidden="true">
+                <rect x="0" y="2" width="145" height="8" rx="3" fill="#0b1119" stroke="#1e2a3a"/>
+                <rect x="0" y="2" width="${w}" height="8" rx="3" fill="${s.col}"/>
+              </svg>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function renderRefusalLog() {
+        dom.refusalLog.innerHTML = state.logEntries.map((item) => {
+          const cls = item.reason === 'UNHEDGED' ? 'c-amber' : 'c-crimson';
+          return `<li class="refusal-row"><span class="${cls}">${item.reason}</span><span class="c-muted">${item.id}</span><span>settledTapeValue: 0</span></li>`;
+        }).join('');
+      }
+
+      function renderTick() {
+        const t = state.elapsedSec;
+        const m = computeModel();
+        const pubShare = ANCHOR.publicDebt / (ANCHOR.publicDebt + ANCHOR.intragovDebt);
+        const intraShare = 1 - pubShare;
+
+        dom.simClock.textContent = new Date(ANCHOR.startTimeMs + t * 1000).toLocaleTimeString('en-US', {
+          hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true
+        });
+
+        dom.valGrossDebt.textContent = usd0.format(ANCHOR.grossDebt + t * ANCHOR.debtPerSec);
+        dom.valPublicDebt.textContent = usd0.format(ANCHOR.publicDebt + t * ANCHOR.debtPerSec * pubShare);
+        dom.valIntragov.textContent = usd0.format(ANCHOR.intragovDebt + t * ANCHOR.debtPerSec * intraShare);
+
+        dom.hdrPct.textContent = `${state.creoPct}%`;
+        dom.valCreoFlow.textContent = usd0.format(m.annualFlow + t * m.flowPerSec);
+        dom.valCreoDaily.textContent = `${fmtT(m.annualFlow)}/yr · ${fmtB(m.dailyFlow)}/d`;
+        dom.valDeedsSec.textContent = `${m.deedsPerSec.toFixed(1)} deeds/sec`;
+        dom.valMintSec.textContent = `${m.mintPerSec.toFixed(2)} Creos/sec`;
+        dom.valMintLive.textContent = `$0.00 (${fmtDec2.format(m.mintPerSec * t)} Creos)`;
+
+        const txPerMin = Math.max(1, Math.round(m.deedsPerSec * 60));
+        dom.txPulseReadout.textContent = `${int0.format(txPerMin)} tx/min`;
+
+        dom.s1Flow.textContent = fmtT(m.annualFlow);
+        dom.s1Surplus45.textContent = fmtB(m.surplus45d);
+        dom.s2Workers.textContent = `${(m.activeWorkers / 1e6).toFixed(2)}M`;
+        dom.s2DeedsSec.textContent = `${m.deedsPerSec.toFixed(1)}/s`;
+        dom.s2MintSec.textContent = `${m.mintPerSec.toFixed(2)}/s`;
+        dom.s3ThinBps.textContent = `${m.thinBps} bps`;
+      }
+
+      function syncAll() {
+        const m = computeModel();
+        dom.presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.preset) === state.creoPct)));
+        renderTrajectory();
+        renderRetentionBars();
+        renderEntityTable(m);
+        renderScorecard(m);
+        renderSppWaterfall(m.annualFlow);
+        renderGlobalSunset();
+        renderTick();
+      }
+
+      function setCreoPct(pct, updateUrl) {
+        state.creoPct = Math.max(0, Math.min(85, Math.round(Number(pct))));
+        if (updateUrl) {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('creo', String(state.creoPct));
+            window.history.replaceState(null, '', url.toString());
+          } catch (_) {}
+        }
+        syncAll();
+      }
+
+      dom.presetBtns.forEach((b) => b.addEventListener('click', () => setCreoPct(Number(b.dataset.preset), true)));
+      dom.btnControls.addEventListener('click', () => dom.slidersDrawer.classList.toggle('collapsed'));
+      dom.sliderRate.addEventListener('input', (e) => { state.ratePct = Number(e.target.value); dom.lblRate.textContent = `${state.ratePct.toFixed(3)}%`; syncAll(); });
+      dom.sliderLeakage.addEventListener('input', (e) => { state.leakagePct = Number(e.target.value); dom.lblLeakage.textContent = `${state.leakagePct}%`; syncAll(); });
+      dom.sliderDecay.addEventListener('input', (e) => { state.decayPct = Number(e.target.value); dom.lblDecay.textContent = `${state.decayPct.toFixed(2)}%`; syncAll(); });
+      dom.sliderEff.addEventListener('input', (e) => { state.effFactor = Number(e.target.value); dom.lblEff.textContent = `${state.effFactor.toFixed(2)}x`; syncAll(); });
+
+      dom.sliderGYears.addEventListener('input', (e) => { state.gYears = Number(e.target.value); dom.lblGYears.textContent = `${state.gYears} yrs`; renderGlobalSunset(); });
+      dom.sliderGPeak.addEventListener('input', (e) => { state.gPeakPct = Number(e.target.value); dom.lblGPeak.textContent = `${state.gPeakPct}%`; renderGlobalSunset(); });
+      dom.sliderGGrowth.addEventListener('input', (e) => { state.gGrowthPct = Number(e.target.value); dom.lblGGrowth.textContent = `${state.gGrowthPct.toFixed(1)}%`; renderGlobalSunset(); });
+
+      dom.btnBotGate.addEventListener('click', () => {
+        if (state.botDailyPct > 50) { state.botDailyPct = 42; state.botWeeklyPct = 38; }
+        else { state.botDailyPct = 78; state.botWeeklyPct = 64; }
+        renderScorecard(computeModel());
+      });
+
+      dom.btnToggle.addEventListener('click', () => {
+        state.paused = !state.paused;
+        dom.btnToggle.textContent = state.paused ? 'Play' : 'Pause';
+        dom.btnToggle.className = state.paused ? 'btn btn-paused' : 'btn btn-play';
+        dom.liveDot.classList.toggle('paused', state.paused);
+        dom.pillDot.classList.toggle('paused', state.paused);
+        if (!state.paused) state.lastPerf = performance.now();
+      });
+
+      dom.btnReset.addEventListener('click', () => {
+        state.elapsedSec = 0; state.ratePct = 3.625; state.leakagePct = 20; state.decayPct = 1.5; state.effFactor = 1.25;
+        state.gYears = 55; state.gPeakPct = 85; state.gGrowthPct = 4.2;
+        state.botDailyPct = 78; state.botWeeklyPct = 64; state.activeStageIdx = 1;
+        dom.sliderRate.value = '3.625'; dom.lblRate.textContent = '3.625%';
+        dom.sliderLeakage.value = '20'; dom.lblLeakage.textContent = '20%';
+        dom.sliderDecay.value = '1.5'; dom.lblDecay.textContent = '1.50%';
+        dom.sliderEff.value = '1.25'; dom.lblEff.textContent = '1.25x';
+        dom.sliderGYears.value = '55'; dom.lblGYears.textContent = '55 yrs';
+        dom.sliderGPeak.value = '85'; dom.lblGPeak.textContent = '85%';
+        dom.sliderGGrowth.value = '4.2'; dom.lblGGrowth.textContent = '4.2%';
+        updateSppDetail();
+        setCreoPct(49, true);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < PRESETS.length) setCreoPct(PRESETS[idx], true);
+      });
+
+      function tickLoop() {
+        const now = performance.now();
+        const dt = Math.min(0.25, (now - state.lastPerf) / 1000);
+        state.lastPerf = now;
+        if (!state.paused) {
+          state.elapsedSec += dt;
+          if (state.creoPct > 0 && state.elapsedSec >= state.nextLogAtSec) {
+            state.nextLogAtSec = state.elapsedSec + 2.4;
+            state.refusalSeq += Math.floor(Math.random() * 5) + 1;
+            state.refusalTotal += 1;
+            const reason = REFUSAL_REASONS[state.refusalTotal % REFUSAL_REASONS.length];
+            state.logEntries.unshift({ id: `tx-${state.refusalSeq}`, reason });
+            if (state.logEntries.length > 6) state.logEntries.pop();
+            renderRefusalLog();
+            renderScorecard(computeModel());
+          }
+          renderTick();
+        }
+      }
+
+      window.addEventListener('load', () => {
+        const rawCreo = new URLSearchParams(window.location.search).get('creo');
+        if (rawCreo !== null && rawCreo.trim() !== '') {
+          const qCreo = Number(rawCreo);
+          if (Number.isFinite(qCreo) && qCreo >= 0 && qCreo <= 85) state.creoPct = Math.round(qCreo);
+        }
+        renderDebtSplit();
+        updateSppDetail();
+        renderRefusalLog();
+        syncAll();
+        setInterval(tickLoop, 65);
+      });
+    })();
+  </script>
 </body>
 </html>
