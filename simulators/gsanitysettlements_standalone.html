@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gsanitysettlements · Dual-Ledger Simulator (Dec 2026)</title>
+<meta name="description" content="U.S. Debt vs. Egonomic Creo layer — compact dual-ledger simulator with December 2026 official anchors. Simulation only.">
+<style>
+:root{--bg:#0b0d10;--panel:#13171c;--line:#252b33;--ink:#e8ecf1;--mute:#8b95a3;--red:#ff3b3b;--amber:#f5b041;--green:#3ddc84;--blue:#5aa9ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,16,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px}
+h1{font-size:15px;margin:0;display:flex;align-items:center;gap:8px}
+h2{font-size:14px;margin:0 0 8px}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.led{width:11px;height:11px;border-radius:50%;background:#4a1010;box-shadow:none;flex:none;transition:background .06s,box-shadow .06s}
+.led.on{background:var(--red);box-shadow:0 0 6px var(--red),0 0 14px var(--red)}
+.tick{font-size:22px;font-weight:700;color:var(--red);letter-spacing:.5px;overflow-wrap:anywhere}
+.sub{color:var(--mute);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.kv{background:#0f1317;border:1px solid var(--line);border-radius:8px;padding:8px}
+.kv b{display:block;font-size:15px}
+.kv span{color:var(--mute);font-size:11px}
+.badge{display:inline-block;font:600 10px/1 ui-monospace,monospace;padding:3px 6px;border-radius:4px;border:1px solid;vertical-align:middle;margin-left:4px}
+.OFFICIAL_ANCHOR{color:var(--green);border-color:#1f6b43}
+.SIMULATION_ONLY{color:var(--amber);border-color:#7a5a1c}
+.UNVERIFIED_FEED{color:#ff8a65;border-color:#7a3a2a}
+.HCS_ANCHORED{color:var(--blue);border-color:#2a4f7a}
+button{cursor:pointer;background:#1b2128;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;min-height:40px}
+button.on{background:#3a1515;border-color:var(--red);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+.log{max-height:150px;overflow:auto;font-size:12px;background:#0f1317;border-radius:8px;padding:6px}
+.thumb{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:grid;grid-template-columns:repeat(3,52px);gap:6px;background:rgba(19,23,28,.95);border:1px solid var(--line);border-radius:14px;padding:8px}
+.thumb button{min-height:48px;padding:0;font-size:13px}
+.thumb .wide{grid-column:span 3}
+footer{color:var(--mute);font-size:11px;padding:8px 12px 24px;max-width:980px;margin:0 auto}
+@media(max-width:899px){header{position:static}}
+@media(min-width:900px){.thumb{display:none}body{padding-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span id="led" class="led" aria-label="Creos Tx Pulse"></span>Gsanitysettlements · Dual-Ledger <span class="badge SIMULATION_ONLY">SIMULATION_ONLY</span></h1>
+  <div class="row" style="justify-content:space-between;margin-top:4px">
+    <div><div id="debtTick" class="tick mono">$0</div><div class="sub">U.S. gross debt (Debt to the Penny 2026-12-23 + $98,396/s 90-day avg) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></div></div>
+    <div><div id="creoTick" class="tick mono" style="color:var(--green)">0</div><div class="sub">Creos minted this session · <span id="pulseRate">0</span> tx/min</div></div>
+  </div>
+  <div class="row" style="margin-top:6px">
+    <span class="sub">Creo layer (% GDP):</span>
+    <button data-p="10">1 · 10%</button><button data-p="25">2 · 25%</button><button data-p="49">3 · 49%</button><button data-p="75">4 · 75%</button>
+    <button id="play">Pause</button><button id="reset">Reset</button>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="s1"><h2>1 · Dual Ledger — U.S. Debt vs. Egonomic Creo layer</h2>
+  <div class="grid">
+    <div class="kv"><b class="mono" id="k_pub"></b><span>Held by public (80.9%) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
+    <div class="kv"><b class="mono" id="k_intra"></b><span>Intragovernmental (19.1%) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
+    <div class="kv"><b class="mono" id="k_int"></b><span>FY2026 net interest accrued this session ($1.052T/yr) <i class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</i></span></div>
+    <div class="kv"><b class="mono" id="k_creoGdp"></b><span>Creo layer share of GDP preset <i class="badge SIMULATION_ONLY">SIMULATION_ONLY</i></span></div>
+  </div>
+  <svg id="g1" viewBox="0 0 600 120" role="img" aria-label="Debt vs Creo bars"></svg>
+</section>
+
+<section id="s2"><h2>2 · Deed Issuance — 0.02 Creo/deed, 25/day cap</h2>
+  <div class="grid">
+    <div class="kv"><b class="mono" id="k_dps"></b><span>Deeds/sec</span></div>
+    <div class="kv"><b class="mono" id="k_cps"></b><span>Creos/sec (0.02 per deed)</span></div>
+    <div class="kv"><b class="mono" id="k_act"></b><span>Active workers (cap 25 deeds/day each)</span></div>
+    <div class="kv"><b class="mono" id="k_term"></b><span>45-day surplus term pool</span></div>
+  </div>
+  <svg id="g2" viewBox="0 0 600 110" role="img" aria-label="Deed cadence sparkline"></svg>
+  <div class="sub">Presets are modeled scenarios <span class="badge UNVERIFIED_FEED">UNVERIFIED_FEED</span> — not live Hedera receipts.</div>
+</section>
+
+<section id="s3"><h2>3 · Floors — 100 Creos/day Health · $100/day non-Health</h2>
+  <div class="grid">
+    <div class="kv"><b class="mono" id="k_hf"></b><span>Health Floor cost/day (Creos)</span></div>
+    <div class="kv"><b class="mono" id="k_nhf"></b><span>Non-Health Floor cost/day (USD)</span></div>
+    <div class="kv"><b class="mono" id="k_cov"></b><span>medianFloorCoverageRatio</span></div>
+  </div>
+  <svg id="g3" viewBox="0 0 600 90" role="img" aria-label="Floor coverage gauge"></svg>
+</section>
+
+<section id="s4"><h2>4 · Audit Bot — 9:00 AM run criteria</h2>
+  <div class="grid">
+    <div class="kv"><b class="mono" id="a_cov"></b><span>medianFloorCoverageRatio ≥ 1.00</span></div>
+    <div class="kv"><b class="mono" id="a_leak"></b><span>boundaryLeakagePct ≤ 35%</span></div>
+    <div class="kv"><b class="mono" id="a_decay"></b><span>creditCapDecayPct ≤ 15%</span></div>
+    <div class="kv"><b class="mono" id="a_sla"></b><span>Third Seat hold SLA (7 days)</span></div>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <label class="sub" style="flex:1;min-width:140px">dailyRemainingPct <b id="dv" class="mono"></b><input id="daily" type="range" min="0" max="100" value="78"></label>
+    <label class="sub" style="flex:1;min-width:140px">weeklyRemainingPct <b id="wv" class="mono"></b><input id="weekly" type="range" min="0" max="100" value="68"></label>
+  </div>
+  <div id="botStatus" class="mono" style="margin-top:6px"></div>
+  <svg id="g4" viewBox="0 0 600 70" role="img" aria-label="Audit criteria bars"></svg>
+</section>
+
+<section id="s5"><h2>5 · SPP 9-Stage Waterfall</h2>
+  <svg id="g5" viewBox="0 0 600 200" role="img" aria-label="SPP waterfall"></svg>
+  <div class="sub">Stage 4 Tape: only live Hedera Consensus Service deed receipts carry <span class="badge HCS_ANCHORED">HCS_ANCHORED</span>. This simulator emits none.</div>
+</section>
+
+<section id="s6"><h2>6 · Refusal Log — permanent settledTapeValue: 0</h2>
+  <svg id="g6" viewBox="0 0 600 60" role="img" aria-label="Refusal count"></svg>
+  <div id="log" class="log mono"></div>
+</section>
+
+<section id="s7"><h2>7 · Global Debt Clock vs. Gsanitysettlements — 2-Generation Sunset <span class="badge SIMULATION_ONLY">SIMULATION_ONLY</span></h2>
+  <div class="row">
+    <label class="sub" style="flex:1;min-width:140px">Horizon <b id="hv" class="mono"></b> yrs<input id="horizon" type="range" min="25" max="75" value="55"></label>
+    <label class="sub" style="flex:1;min-width:140px">Peak participation <b id="pv" class="mono"></b>%<input id="peak" type="range" min="10" max="85" value="85"></label>
+    <label class="sub" style="flex:1;min-width:140px">Legacy debt growth <b id="lv" class="mono"></b>%/yr<input id="legacy" type="range" min="0" max="80" value="42"></label>
+  </div>
+  <div class="sub">Global debt $365.5T (~310% of world GDP), IIF Global Debt Monitor Q2 2026 <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></div>
+  <svg id="g7" viewBox="0 0 600 200" role="img" aria-label="Sunset curves"></svg>
+  <table><thead><tr><th>Sector (IIF Q2 2026)</th><th>Today</th><th>Share</th><th>Peak legacy</th><th>Sunset residual</th></tr></thead><tbody id="sunsetTbl"></tbody></table>
+</section>
+
+<section><h2>Official anchors (Dec 2026)</h2>
+  <table><tbody>
+    <tr><td>Treasury Debt to the Penny · record 2026-12-23 (pub. 12-24) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">$40,833,934,536,083 · avg rate 3.625%</td></tr>
+    <tr><td>BEA Q3 2026 Third Estimate (2026-12-23) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">Real GDP 4.3% (Q2 2.2%) · PCE 2.2% · Core 2.6%</td></tr>
+    <tr><td>FY2026 MTS (Sep 2026) / CBO <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">Outlays $7.396T · Net interest $1.052T (14.2%; 3.2% GDP) · Deficit $2.0T</td></tr>
+    <tr><td>IIF Global Debt Monitor Q2 2026 (2026-09-23) <span class="badge OFFICIAL_ANCHOR">OFFICIAL_ANCHOR</span></td><td class="mono">$365.5T · Gov 110.5 · NFC 105.1 · Fin 84.3 · HH 65.7</td></tr>
+  </tbody></table>
+</section>
+</main>
+
+<nav class="thumb" aria-label="Thumb controls">
+  <button data-p="10">10</button><button data-p="25">25</button><button data-p="49">49</button>
+  <button data-p="75">75</button><button id="play2">❚❚</button><button id="reset2">↺</button>
+</nav>
+<footer>Simulation only. Creo presets, sunset curves and waterfall values are modeled, not forecasts, and never legally retire U.S. Treasuries. No external scripts or CDNs.</footer>
+
+<script>
+(function(){
+"use strict";
+var A={debt:40833934536083,pub:33053726903344,intra:7780207632739,perSec:8.5e9/86400,gdp:33056203000000,
+ interest:1052e9,workers:163640000,creoPerDeed:0.02,cap:25,deedsPerDay:4.5,term:45,hf:100,nhf:100,refusal:0.015,
+ iif:[["Government",110.5,30],["Non-financial corporates",105.1,29],["Financial sector",84.3,23],["Households",65.7,18]]};
+var STAGES=["Floor","Mint","Issue","Tape","Charge","Agent","Thin","Desert","Retire"];
+var $=function(id){return document.getElementById(id)};
+var fmt=function(n,d){return n.toLocaleString("en-US",{maximumFractionDigits:d||0,minimumFractionDigits:d||0})};
+var usd=function(n){var a=Math.abs(n);return a>=1e12?"$"+(n/1e12).toFixed(3)+"T":a>=1e9?"$"+(n/1e9).toFixed(2)+"B":a>=1e6?"$"+(n/1e6).toFixed(2)+"M":"$"+fmt(n)};
+var NS="http://www.w3.org/2000/svg";
+function svg(el,html){el.innerHTML=html}
+var pct=49,playing=true,elapsed=0,last=performance.now(),creos=0,refusals=[],spark=[],deedAcc=0;
+function q(){var r=new URLSearchParams(location.search).get("creo");var n=Number(r);return r!==null&&r!==""&&isFinite(n)&&n>=0&&n<=85?Math.round(n):49}
+pct=q();
+function model(){
+ var p=pct/100,act=A.workers*Math.min(.85,p*1.0),dpd=act*A.deedsPerDay,dps=dpd/86400,cps=dps*A.creoPerDeed;
+ var retention=Math.min(.92,Math.max(.35,.35+.85*p)),leak=Math.round((1-retention)*1000)/10;
+ var decay=Math.max(4,15-10*p);var dailyFlow=A.gdp*p/365;
+ var floorNeed=act*(A.nhf)+act*0.2*A.hf*0; var cov=act?Math.min(2.5,(dailyFlow*0.55)/(act*A.nhf)):0;
+ return {p:p,act:act,dps:dps,cps:cps,leak:leak,decay:decay,cov:cov,flow:dailyFlow,term:dailyFlow*A.term*0.3,
+  txMin:Math.max(1,Math.round(dps*60/1e4))};
+}
+function setPct(n,push){pct=n;document.querySelectorAll("[data-p]").forEach(function(b){b.classList.toggle("on",+b.dataset.p===n)});
+ if(push!==false){var u=new URL(location.href);u.searchParams.set("creo",n);history.replaceState(null,"",u)}static_();}
+function bar(x,y,w,h,c){return '<rect x="'+x+'" y="'+y+'" width="'+Math.max(0,w)+'" height="'+h+'" rx="3" fill="'+c+'"/>'}
+function txt(x,y,s,c,a){return '<text x="'+x+'" y="'+y+'" fill="'+(c||"#8b95a3")+'" font-size="11" text-anchor="'+(a||"start")+'">'+s+'</text>'}
+function static_(){
+ var m=model();
+ $("k_creoGdp").textContent=pct+"% · "+usd(A.gdp*m.p)+"/yr";
+ $("k_act").textContent=fmt(m.act);$("k_term").textContent=usd(m.term);
+ $("k_hf").textContent=fmt(m.act*0.2*A.hf)+" c";$("k_nhf").textContent=usd(m.act*0.8*A.nhf);
+ $("k_cov").textContent=m.cov.toFixed(2)+"×";
+ var crit=[["a_cov",m.cov>=1,m.cov.toFixed(2)+"×"],["a_leak",m.leak<=35,m.leak+"%"],["a_decay",m.decay<=15,m.decay.toFixed(1)+"%"]];
+ crit.forEach(function(c){var e=$(c[0]);e.textContent=c[2]+(c[1]?" ✓":" ✗");e.className="mono "+(c[1]?"ok":"bad")});
+ var tot=A.debt,cl=A.gdp*m.p;
+ svg($("g1"),txt(0,14,"U.S. gross debt")+bar(0,20,600,26,"#ff3b3b")+txt(0,66,"Creo layer annual flow ("+pct+"% GDP)")+bar(0,72,600*cl/tot,26,"#3ddc84")+txt(596,90,usd(cl),"#e8ecf1","end"));
+ var g=[["Coverage",Math.min(1,m.cov/2),m.cov>=1],["Leakage",m.leak/100,m.leak<=35],["Decay",m.decay/30,m.decay<=15]],h="";
+ g.forEach(function(r,i){h+=txt(0,16+i*22,r[0])+bar(80,6+i*22,500,12,"#252b33")+bar(80,6+i*22,500*r[1],12,r[2]?"#3ddc84":"#ff3b3b")});svg($("g4"),h);
+ svg($("g3"),bar(0,30,600,20,"#252b33")+bar(0,30,Math.min(600,300*m.cov),20,m.cov>=1?"#3ddc84":"#f5b041")+'<line x1="300" y1="22" x2="300" y2="58" stroke="#e8ecf1" stroke-dasharray="3 3"/>'+txt(300,16,"1.00× floor met","#e8ecf1","middle")+txt(0,78,"0×")+txt(600,78,"2×+","#8b95a3","end"));
+ var vals=[m.flow*.18,m.cps*86400,m.term/A.term,m.dps*86400,m.flow*.012,1,m.p?40-30*m.p:90,Math.max(0,m.flow*.25),m.flow*.03],w="";
+ STAGES.forEach(function(s,i){var on=pct>0,col=i===3?"#5aa9ff":i===8?"#f5b041":on?"#3ddc84":"#555";var len=on?160+340*(1-i/12):60;
+  w+=txt(0,18+i*21,(i+1)+". "+s,"#e8ecf1")+bar(80,8+i*21,len,13,col)+txt(len+86,18+i*21,i===3?"SIM tape · not HCS":i===8?"SIM_ONLY":on?"PASS":"HOLD")});svg($("g5"),w);
+ sunset();
+}
+function sunset(){
+ var H=+$("horizon").value,P=+$("peak").value/100,G=+$("legacy").value/1000;$("hv").textContent=H;$("pv").textContent=Math.round(P*100);$("lv").textContent=(G*100).toFixed(1);
+ var pts=[],lp=[],max=0,peakY=0,N=60;for(var i=0;i<=N;i++){var t=H*i/N,s=P/(1+Math.exp(-10*(t/H-.5)));var legacy=365.5*Math.pow(1+G,t)*(1-s/P*(t/H));
+  legacy=Math.max(0,legacy*(1-Math.min(1,t/H)*.0)) ;if(t>=H)legacy=0;pts.push([t,s]);lp.push([t,legacy]);if(legacy>max){max=legacy;peakY=t}}
+ var X=function(t){return 40+540*t/H},Yd=function(v){return 170-150*v/max},Ys=function(s){return 170-150*s};
+ var d1=lp.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Yd(p[1]).toFixed(1)}).join(""),d2=pts.map(function(p,i){return(i?"L":"M")+X(p[0]).toFixed(1)+" "+Ys(p[1]).toFixed(1)}).join("");
+ svg($("g7"),'<line x1="40" y1="170" x2="580" y2="170" stroke="#252b33"/><path d="'+d1+'" fill="none" stroke="#ff3b3b" stroke-width="2"/><path d="'+d2+'" fill="none" stroke="#3ddc84" stroke-width="2"/>'+
+  txt(44,14,"Legacy global debt (peak $"+max.toFixed(0)+"T @ yr "+peakY.toFixed(0)+")","#ff3b3b")+txt(576,14,"Participation S-curve → "+Math.round(P*100)+"%","#3ddc84","end")+txt(40,188,"yr 0")+txt(580,188,"yr "+H+" (sunset)","#8b95a3","end"));
+ $("sunsetTbl").innerHTML=A.iif.map(function(r){return"<tr><td>"+r[0]+'</td><td class="mono">$'+r[1].toFixed(1)+'T</td><td class="mono">'+r[2]+'%</td><td class="mono">$'+(r[1]*max/365.5).toFixed(1)+'T</td><td class="mono">$0 @ yr '+H+"</td></tr>"}).join("");
+}
+var codes=["SKIPPED_FLOOR","UNHEDGED","OFF_TAPE_PRINT","OVER_CAP_25","LAPSED_45D"],seq=9400;
+function refuse(){seq++;refusals.unshift({code:codes[seq%codes.length],id:"tx-"+seq,settledTapeValue:0});if(refusals.length>40)refusals.pop();
+ $("log").innerHTML=refusals.map(function(r){return r.id+" · "+r.code+' · <span class="bad">settledTapeValue: 0</span>'}).join("<br>")}
+["SKIPPED_FLOOR","UNHEDGED","OFF_TAPE_PRINT"].forEach(function(){refuse()});
+var refuseCount=3,ledT=0;
+function frame(){
+ var now=performance.now(),dt=(now-last)/1000;last=now;var m=model();
+ if(playing){elapsed+=dt;var c=m.cps*dt;creos+=c;deedAcc+=m.dps*dt*A.refusal/1e5;if(deedAcc>=1){deedAcc=0;refuse();refuseCount++}
+  spark.push(m.dps*(0.92+Math.random()*.16));if(spark.length>60)spark.shift();if(pct>0&&Math.random()<.5){$("led").classList.add("on");ledT=now}}
+ if(now-ledT>40)$("led").classList.remove("on");
+ var debt=A.debt+elapsed*A.perSec;$("debtTick").textContent="$"+fmt(debt);$("creoTick").textContent=fmt(creos,2);$("pulseRate").textContent=fmt(m.txMin*1e4);
+ $("k_pub").textContent=usd(A.pub+elapsed*A.perSec*.809);$("k_intra").textContent=usd(A.intra+elapsed*A.perSec*.191);
+ $("k_int").textContent="$"+fmt(elapsed*A.interest/31536000);$("k_dps").textContent=fmt(m.dps,1);$("k_cps").textContent=fmt(m.cps,2);
+ var sla=Math.max(0,7*86400-elapsed),d=Math.floor(sla/86400),hh=Math.floor(sla%86400/3600),mm=Math.floor(sla%3600/60),ss=Math.floor(sla%60);
+ $("a_sla").textContent=d+"d "+[hh,mm,ss].map(function(x){return String(x).padStart(2,"0")}).join(":");
+ if(spark.length>1){var mx=Math.max.apply(null,spark)||1;svg($("g2"),'<path d="'+spark.map(function(v,i){return(i?"L":"M")+(i*10)+" "+(100-90*v/mx).toFixed(1)}).join("")+'" fill="none" stroke="#3ddc84" stroke-width="2"/>')}
+ svg($("g6"),bar(0,20,Math.min(600,refuseCount*6),18,"#ff3b3b")+txt(0,56,refuseCount+" refusals logged · all settledTapeValue: 0","#e8ecf1"));
+ var dr=+$("daily").value,wr=+$("weekly").value;$("dv").textContent=dr+"%";$("wv").textContent=wr+"%";
+}
+function bot(){var dr=+$("daily").value,wr=+$("weekly").value,open=dr>50&&wr>50,snap=JSON.stringify([pct,dr,wr]),diff=snap!==bot.prev;
+ var s=!open?"SKIPPED_LOW_HEADROOM":diff?"RUN_ALLOWED":"SKIPPED_NO_DATA_DIFF";$("botStatus").innerHTML='09:00 AM Audit Bot · gate (daily &gt; 50 &amp;&amp; weekly &gt; 50) + data-diff → <b class="'+(s==="RUN_ALLOWED"?"ok":"warn")+'">'+s+"</b>";bot.prev=snap}
+function toggle(){playing=!playing;$("play").textContent=playing?"Pause":"Play";$("play2").textContent=playing?"❚❚":"▶"}
+function reset(){elapsed=0;creos=0;spark=[];refuseCount=3;refusals=[];seq=9400;codes.slice(0,3).forEach(refuse);$("daily").value=78;$("weekly").value=68;$("horizon").value=55;$("peak").value=85;$("legacy").value=42;setPct(49);bot()}
+document.querySelectorAll("[data-p]").forEach(function(b){b.addEventListener("click",function(){setPct(+b.dataset.p)})});
+$("play").onclick=$("play2").onclick=toggle;$("reset").onclick=$("reset2").onclick=reset;
+["horizon","peak","legacy"].forEach(function(id){$(id).addEventListener("input",sunset)});
+["daily","weekly"].forEach(function(id){$(id).addEventListener("input",bot)});
+document.addEventListener("keydown",function(e){if(e.target.tagName==="INPUT"&&e.target.type!=="range")return;var k={"1":10,"2":25,"3":49,"4":75}[e.key];if(k){setPct(k)}else if(e.key===" "&&e.target===document.body){e.preventDefault();toggle()}});
+setPct(pct,false);bot();frame();setInterval(frame,65);
+})();
+</script>
+</body>
+</html>
