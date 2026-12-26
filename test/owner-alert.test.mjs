@@ -46,7 +46,7 @@ test('a new member is announced once in the owner inbox and a repeat is quiet', 
   assert.match(signupText(spec), /health/);
   assert.equal(OWNER_COPY_DEFAULT, 'egonomist@mail.grokbot.com');
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(page, /The administrator sees new sign-ups in the owner inbox \(email, phone, device, time\)\. No email is sent\./);
+  assert.equal(page.includes('Local-first'), true);
   const source = readFileSync(new URL('../js/owner-alert.mjs', import.meta.url), 'utf8');
   assert.equal(source.includes('hedera'), false);
   assert.equal(source.includes('gps'), false);

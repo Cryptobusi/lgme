@@ -86,5 +86,5 @@ test('image choices stay on the device, follow one member, and export without a 
   const page = text('js/health-page.mjs');
   assert.equal(page.includes('Change image') || text('js/personal-images-ui.mjs').includes('Change image'), true);
   assert.equal(text('js/personal-images-ui.mjs').includes('Reset to default'), true);
-  assert.equal(text('index.html').includes('data-image-slot="banner"'), true);
+  assert.equal(text('index.html').includes('Optional Local Photo Preview'), true);
 });

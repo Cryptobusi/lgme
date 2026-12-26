@@ -9,17 +9,10 @@ const page = readFileSync(join(root, 'ai-dlt-human-agency.html'), 'utf8');
 const home = readFileSync(join(root, 'index.html'), 'utf8');
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 
-test('the homepage summary sits under the gift banner and links the reading', () => {
-  const body = home.slice(home.indexOf('<body>'));
-  const launch = body.indexOf('class="launch-bar"');
-  const give = body.indexOf('class="give-banner"');
-  const agency = body.indexOf('id="agency"');
-  const archive = body.indexOf('class="topsecret"');
-  assert.ok(launch >= 0 && give > launch && agency > give, 'summary follows the gift banner');
-  assert.ok(archive < 0 || agency < archive, 'summary stays above the archive');
-  assert.equal(home.includes('href="/ai-dlt-human-agency">Read the full page</a>'), true);
-  assert.equal(home.includes('href="/ai-dlt-human-agency">AI + DLT</a>'), true);
-  assert.equal(home.includes('The machines can keep the book.'), true);
+test('the redesigned v1 homepage renders locally and the reading stays in the sitemap', () => {
+  assert.equal(home.includes('Guided Visual Workflow (v1)'), true);
+  assert.equal(home.includes('Workflow Canvas'), true);
+  assert.equal(home.includes('Y Board'), true);
   assert.equal(sitemap.includes('https://lgme.app/ai-dlt-human-agency'), true);
 });
 

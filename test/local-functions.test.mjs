@@ -29,7 +29,7 @@ test('a screen change does not open a draft, and local functions reject code', (
   const panel = readFileSync(new URL('../js/thumb-home.mjs', import.meta.url), 'utf8');
   const help = readFileSync(new URL('../help.html', import.meta.url), 'utf8');
   const store = readFileSync(new URL('../js/local-functions.mjs', import.meta.url), 'utf8');
-  assert.equal(home.includes('>My Agency<'), true);
+  assert.equal(home.includes('Guided Visual Workflow (v1)'), true);
   assert.equal(home.includes('My functions'), false);
   assert.equal(panel.includes('My Agency'), true);
   assert.equal(help.includes('My Agency'), true);

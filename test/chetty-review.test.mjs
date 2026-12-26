@@ -29,9 +29,8 @@ test('the Chetty review is a full page, linked, and matched to the live credits'
   assert.equal(campus.includes('id="bridging-circles"'), true);
   assert.equal(campus.includes('Students, retirees, gig workers, and local trades meet in shared circles.'), true);
   assert.equal(campus.includes('href="/chetty-review"'), true);
-  const learn = home.slice(home.indexOf('>Learn</span>'), home.indexOf('>Examine</span>'));
-  assert.equal(learn.includes('href="/chetty-review"'), true);
-  assert.equal(home.includes('href="/chetty-review">Read more</a>'), true);
+  assert.equal(home.includes('Guided Visual Workflow (v1)'), true);
+  assert.equal(home.includes('href="/spp-framework"'), true);
   assert.equal(ego.includes('href="/chetty-review"'), true);
   assert.equal(text('sitemap.xml').includes('https://lgme.app/chetty-review'), true);
   assert.equal(text('sw.js').includes('lgme-v270'), true);

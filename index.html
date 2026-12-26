@@ -1,924 +1,3457 @@
 <!doctype html>
-<html lang="en" class="is-one-tab tape">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content" />
-  <meta http-equiv="Permissions-Policy" content="publickey-credentials-get=(self), publickey-credentials-create=(self), microphone=(self)" />
-  <link rel="stylesheet" href="/site-nav.css" />
-  <script src="/js/stable-screen.js"></script>
-  <script src="/js/ui-view.js"></script>
-  <link rel="stylesheet" href="/css/ui-view.css" />
-  <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#39e36a" />
-  <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
-  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  <title>lgme</title>
-  <link id="site-fonts" rel="stylesheet" media="print" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=optional" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='41' font-family='system-ui,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23ffffff'%3Elg%3C/text%3E%3C/svg%3E" />
+  <title>lgme · Guided Visual Workflow (v1)</title>
+  <meta name="description" content="Self-contained local-first 7-step guided visual workflow and Y Board for lgme v1." />
   <style>
+    /* =====================================================================
+       1. Design Tokens & Reset (100% self-contained, no external CSS/CDN)
+       ===================================================================== */
     :root {
-      --bg: #0c100c;
-      --fg: #f4f1e8;
-      --muted: #c5d0c2;
-      --faint: #8ea892;
-      --gold: #c6a15b;
-      --line: #2c352b;
-      --panel: #141a13;
+      --bg: #f1f5f9;
+      --canvas-bg: #f8fafc;
+      --dot-color: #cbd5e1;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-muted: #f1f5f9;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Phase Colors */
+      --p1: #4f46e5; --p1-soft: #eef2ff; --p1-border: #c7d2fe;
+      --p2: #0284c7; --p2-soft: #f0f9ff; --p2-border: #bae6fd;
+      --p3: #7c3aed; --p3-soft: #f5f3ff; --p3-border: #ddd6fe;
+      --p4: #0d9488; --p4-soft: #f0fdfa; --p4-border: #99f6e4;
+      --p5: #d97706; --p5-soft: #fffbeb; --p5-border: #fde68a;
+      --p6: #be123c; --p6-soft: #fff1f2; --p6-border: #fecdd3;
+      --p7: #059669; --p7-soft: #ecfdf5; --p7-border: #a7f3d0;
+
+      --topbar-h: 64px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
-    html { background: var(--bg); color: var(--fg); }
-    :root { --notice-h: 2.4rem; }
-    @media (min-width: 768px) { :root { --notice-h: 4.5rem; } }
-    @media (min-width: 1280px) { :root { --notice-h: 3.25rem; } }
-    #testnet-notice {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 70;
+
+    *, *::before, *::after {
       box-sizing: border-box;
-      height: var(--notice-h);
-      min-height: var(--notice-h);
+    }
+
+    html, body {
       margin: 0;
-      padding: 0 0.6rem;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      max-width: 100vw;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: 14px;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--p1);
+      outline-offset: 2px;
+    }
+
+    /* Strict SVG icon sizing so icons never expand on mobile */
+    svg.icon,
+    .icon-wrap > svg {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      min-height: 16px;
+      max-width: 16px;
+      max-height: 16px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    svg.icon-sm {
+      width: 14px;
+      height: 14px;
+      min-width: 14px;
+      min-height: 14px;
+      max-width: 14px;
+      max-height: 14px;
+      flex-shrink: 0;
+    }
+    svg.icon-lg {
+      width: 20px;
+      height: 20px;
+      min-width: 20px;
+      min-height: 20px;
+      max-width: 20px;
+      max-height: 20px;
+      flex-shrink: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       2. Top Navigation & Progress Bar
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      min-height: var(--topbar-h);
+      width: 100%;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+      min-height: 34px;
+    }
+
+    .view-btn:hover {
+      color: var(--ink);
+    }
+
+    .view-btn.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      min-width: 148px;
+    }
+
+    .progress-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 56px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--p1), var(--p4), var(--p7));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--ink);
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .zoom-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 6px 9px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 34px;
+      min-width: 32px;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      background: #b00020;
-      color: #fff;
-      font-family: Figtree, ui-sans-serif, sans-serif;
-      font-weight: 700;
-      font-size: 0.82rem;
-      line-height: 1.2;
+      border-right: 1px solid var(--border);
+    }
+
+    .zoom-btn:last-child {
+      border-right: 0;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .zoom-readout {
+      font-size: 12px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      color: var(--ink);
+      padding: 0 8px;
+      min-width: 48px;
       text-align: center;
-    }
-    body:has(#testnet-notice) { padding-top: calc(1.5rem + var(--notice-h)); }
-    html.has-site-nav body:has(#testnet-notice) { padding-top: calc(34px + var(--notice-h)); }
-    body:has(#testnet-notice) #site-nav { top: var(--notice-h); }
-    body:has(#testnet-notice) .menu-toggle { top: calc(3.25rem + var(--notice-h)); }
-    html.top-compact { --notice-h: 3.25rem; }
-    html.top-tall { --notice-h: 8rem; }
-    html.notice-slim { --notice-h: 2rem; }
-    html.notice-slim #testnet-notice { white-space: nowrap; }
-    html.notice-slim #notice-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #testnet-notice button { min-height: 32px; min-width: 32px; margin-left: 0.25rem; border: 0; border-radius: 8px; background: #fff; color: #1a1408; font: inherit; font-weight: 700; }
-    #notice-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: Figtree, sans-serif;
-      font-size: 1.05rem;
-      line-height: 1.6;
-      max-width: 46rem;
-      margin: 0 auto;
-      padding: 1.5rem 1.25rem 4rem;
-    }
-    .kicker {
-      margin: 0;
-      font-size: 0.72rem;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-    .launch-bar { position: relative; display: flex; margin: -1.5rem -1.25rem 0.85rem; padding: 0.55rem 1.25rem; }
-    .launch-bar[hidden] { display: none; }
-    .install-launch { appearance: none; font: inherit; font-size: 0.82rem; font-weight: 600; min-height: 44px; padding: 0.35rem 0.85rem; border: 0; border-radius: 999px; background: #F97316; color: #1c1b19; text-decoration: none; display: inline-flex; align-items: center; }
-    .install-launch:hover { color: #1c1b19; }
-    .install-tip { position: absolute; left: 1.25rem; top: calc(100% - 0.35rem); z-index: 8; background: #1c1b19; color: #fff; border: 1px solid #F97316; border-radius: 8px; padding: 0.4rem 0.65rem; font-size: 0.82rem; }
-    .launch-bar { margin-bottom: 0; }
-    .give-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem 0.75rem; margin: 0 -1.25rem 0.85rem; padding: 0.75rem 1.25rem; background: #F97316; color: #1c1b19; font-weight: 700; }
-    .give-banner a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.35rem 0.9rem; border-radius: 999px; background: #1c1b19; color: #fff; text-decoration: none; font-weight: 700; }
-    h1, h2 { font-family: Newsreader, serif; font-weight: 500; letter-spacing: -0.02em; }
-    h1 { font-size: clamp(2.4rem, 7vw, 3.7rem); line-height: 1.02; margin: 0.6rem 0 0; }
-    h2 { font-size: clamp(1.8rem, 4vw, 2.35rem); line-height: 1.12; margin: 0.4rem 0 0.9rem; }
-    p { margin: 0.85rem 0; }
-    .muted { color: var(--muted); }
-    a { color: var(--fg); text-underline-offset: 0.22em; }
-    a:hover { color: var(--gold); }
-    .menu-toggle {
-      position: sticky;
-      top: 3.25rem;
-      z-index: 6;
-      display: flex;
-      align-items: center;
-      width: 100%;
-      min-height: 44px;
-      margin: 0 0 0.4rem;
-      padding: 0.45rem 0;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      font-size: 0.92rem;
-      cursor: pointer;
+      border-right: 1px solid var(--border);
       user-select: none;
     }
-    .menu-toggle:hover .kicker { color: var(--gold); }
-    .menu-toggle .kicker::after { content: " \u25be"; font-size: 0.7em; opacity: 0.7; }
-    .menu-toggle.open .kicker::after { content: " \u25b4"; }
-    nav {
-      position: sticky;
-      top: 48px;
-      z-index: 5;
-      display: none;
-      flex-wrap: wrap;
-      gap: 0.35rem 0.9rem;
-      margin: 0 0 1.4rem;
-      padding: 0.5rem 0 0.8rem;
-      background: var(--bg);
-      border-bottom: 1px solid var(--line);
-      font-size: 0.92rem;
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      min-height: 36px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
     }
-    nav.open { display: flex; }
-    nav a { color: var(--muted); text-decoration: none; padding: 0.35rem 0; }
-    nav a:hover { color: var(--gold); }
-    nav .menu-group { flex: 1 0 100%; margin: 0.55rem 0 0; font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-    .fishbowl {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      margin: 0 0 1.75rem;
-      background: #000;
-      border: 1px solid #3d3424;
-      border-radius: 16px;
-      box-shadow: 0 28px 70px #000a;
+
+    .btn:hover {
+      background: var(--surface-muted);
+      border-color: #94a3b8;
     }
-    section { border-top: 1px solid var(--line); margin-top: 2.75rem; padding-top: 2.25rem; }
-    ol { margin: 0.6rem 0 1rem; padding-left: 1.2rem; }
-    ol li { margin: 0.35rem 0; padding-left: 0.2rem; }
-    ol li::marker { color: var(--gold); }
-    .disclaimer {
-      border-left: 2px solid var(--gold);
-      padding: 0.2rem 0 0.2rem 1rem;
-      margin: 1.25rem 0;
-      color: #e4d3a2;
+
+    .btn:active {
+      transform: translateY(1px);
     }
-    code { font-family: ui-monospace, monospace; font-size: 0.88em; color: var(--fg); background: var(--panel); padding: 0.08em 0.35em; border-radius: 4px; }
-    .ego { display: block; width: min(22rem, 100%); height: auto; aspect-ratio: 768 / 1152; }
-    .coin {
-      display: block;
-      width: min(22rem, 100%);
-      height: auto;
-      margin: 3rem auto 0;
-      background: #000;
-      border: 1px solid #3d3424;
-      border-radius: 16px;
-      box-shadow: 0 28px 70px #000a;
+
+    .btn-primary {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
     }
-    strong { font-weight: 600; color: var(--fg); }
-    ::selection { background: var(--gold); color: var(--bg); }
-    .tools {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: stretch;
-      gap: 0.6rem;
-      margin: 0 0 1.25rem;
+
+    .btn-primary:hover {
+      background: #1e293b;
+      border-color: #1e293b;
     }
-    .pair {
-      display: flex;
-      width: fit-content;
-      margin: 0;
-      border: 1px solid var(--line);
-    }
-    .tools > button,
-    .pair button {
-      appearance: none;
-      background: transparent;
-      color: var(--muted);
-      border: 0;
-      border-right: 1px solid var(--line);
-      font: inherit;
-      font-size: 0.92rem;
-      padding: 0.55rem 0.95rem;
+
+    .btn-tape {
+      background: linear-gradient(135deg, #059669, #047857);
+      border-color: #047857;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+      font-weight: 700;
+      letter-spacing: 0.02em;
       min-height: 44px;
+    }
+
+    .btn-tape:hover {
+      background: linear-gradient(135deg, #047857, #065f46);
+      border-color: #065f46;
+    }
+
+    .btn-tape:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-danger-ghost {
+      color: #b91c1c;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+      min-height: 30px;
+      border-radius: 7px;
+    }
+
+    /* =====================================================================
+       3. Workflow Canvas View — 3-Pane Desktop Layout
+       ===================================================================== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr) 372px;
+      min-height: calc(100vh - var(--topbar-h));
+      width: 100%;
+    }
+
+    /* Left Rail */
+    .left-rail {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--topbar-h));
+      position: sticky;
+      top: var(--topbar-h);
+    }
+
+    .rail-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+    }
+
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .step-item:hover {
+      background: var(--surface-alt);
+      border-color: var(--border-strong);
+    }
+
+    .step-item.is-active {
+      border-color: var(--step-color, var(--p1));
+      background: var(--step-soft, var(--p1-soft));
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--step-color, var(--p1)) 18%, transparent);
+    }
+
+    .step-item.is-done {
+      border-color: var(--p7-border);
+      background: #f6fef9;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      flex-shrink: 0;
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      border: 1.5px solid var(--border-strong);
+      position: relative;
+    }
+
+    .step-item.is-active .step-badge {
+      background: var(--step-color, var(--p1));
+      color: #fff;
+      border-color: var(--step-color, var(--p1));
+    }
+
+    .step-item.is-done .step-badge {
+      background: var(--p7);
+      color: #fff;
+      border-color: var(--p7);
+    }
+
+    .step-item.is-active .step-badge::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 2px solid var(--step-color, var(--p1));
+      opacity: 0;
+      animation: beaconRing 1.9s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .step-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .step-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-status {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .step-item.is-active .step-status {
+      color: var(--step-color, var(--p1));
+    }
+
+    .step-item.is-done .step-status {
+      color: var(--p7);
+    }
+
+    .legend-card, .cap-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .legend-list {
+      display: grid;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.done { background: var(--p7); }
+    .legend-dot.active {
+      background: var(--p1);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
+      animation: beaconDot 1.6s ease-in-out infinite;
+    }
+    .legend-dot.pending { background: #cbd5e1; border: 1.5px solid #94a3b8; }
+    .legend-diamond {
+      width: 10px;
+      height: 10px;
+      background: var(--p6);
+      transform: rotate(45deg);
+      border-radius: 2px;
+      flex-shrink: 0;
+      margin: 0 0.5px;
+    }
+    .legend-dash {
+      width: 14px;
+      height: 0;
+      border-top: 2px dashed var(--p5);
+      flex-shrink: 0;
+    }
+
+    .cap-stats {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .cap-big {
+      font-size: 18px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+
+    .cap-rate {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--p7);
+      background: var(--p7-soft);
+      border: 1px solid var(--p7-border);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .cap-bar {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .cap-bar-fill {
+      height: 100%;
+      background: var(--p7);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .cap-sub {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Central Dotted-Grid Canvas */
+    .canvas-pane {
+      position: relative;
+      background-color: var(--canvas-bg);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 20px 20px;
+      overflow: auto;
+      min-width: 0;
+      min-height: calc(100vh - var(--topbar-h));
+      padding: 18px;
+    }
+
+    .canvas-hint-bar {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      max-width: 100%;
+    }
+
+    .beacon-pill {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--p1);
+      flex-shrink: 0;
+      animation: beaconDot 1.5s ease-in-out infinite;
+    }
+
+    .canvas-sizer {
+      position: relative;
+      margin: 0 auto;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 960px;
+      height: 1040px;
+      transform-origin: top left;
+      transition: transform 0.16s ease-out;
+    }
+
+    .canvas-svg {
+      position: absolute;
+      inset: 0;
+      width: 960px;
+      height: 1040px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Flow Nodes on Dotted Grid */
+    .flow-node {
+      position: absolute;
+      width: 280px;
+      min-height: 92px;
+      left: 340px;
+      z-index: 3;
+      background: var(--surface);
+      border: 2px solid var(--node-border, var(--border-strong));
+      border-top: 5px solid var(--node-color, var(--p1));
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .flow-node:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .flow-node.is-active {
+      border-color: var(--node-color, var(--p1));
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--node-color, var(--p1)) 20%, transparent), var(--shadow-lg);
+      z-index: 6;
+    }
+
+    .flow-node.is-done {
+      border-color: var(--p7);
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 38%);
+    }
+
+    /* Active Pulsing Beacon Badge */
+    .node-beacon {
+      display: none;
+      position: absolute;
+      top: -12px;
+      right: 12px;
+      align-items: center;
+      gap: 5px;
+      background: var(--node-color, var(--p1));
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+
+    .node-beacon::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #ffffff;
+      animation: beaconFlash 1s ease-in-out infinite;
+    }
+
+    .flow-node.is-active .node-beacon {
+      display: inline-flex;
+    }
+
+    .flow-node.is-active::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 18px;
+      border: 2px solid var(--node-color, var(--p1));
+      opacity: 0;
+      animation: nodePulse 2s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .node-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .node-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--node-soft, var(--p1-soft));
+      color: var(--node-color, var(--p1));
+      border: 1px solid var(--node-border, var(--p1-border));
+    }
+
+    .node-state {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .flow-node.is-done .node-state {
+      color: var(--p7);
+    }
+
+    .node-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0 0 3px;
+    }
+
+    .node-desc {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+      line-height: 1.38;
+    }
+
+    /* Decision Gate Styling (Step 6) */
+    .flow-node.is-gate {
+      border-radius: 16px;
+      border-style: dashed;
+      border-width: 2.5px;
+      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
+    }
+
+    .gate-branches {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed #fda4af;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .gate-no { color: #b45309; }
+    .gate-yes { color: #047857; }
+
+    /* Supporting Side Cards on Canvas */
+    .side-card {
+      position: absolute;
+      width: 256px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--card-accent, #64748b);
+      border-radius: 12px;
+      padding: 11px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .side-card-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .side-card ul {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: grid;
+      gap: 3px;
+    }
+
+    .side-card p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .metric-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .metric-val {
+      font-size: 13px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+
+    .metric-lbl {
+      font-size: 10px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    @keyframes beaconRing {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+
+    @keyframes nodePulse {
+      0% { transform: scale(1); opacity: 0.65; }
+      100% { transform: scale(1.045); opacity: 0; }
+    }
+
+    @keyframes beaconDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.86); }
+    }
+
+    @keyframes beaconFlash {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+      max-height: calc(100vh - var(--topbar-h));
+      position: sticky;
+      top: var(--topbar-h);
+    }
+
+    .inspector-header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .inspector-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--p1-soft);
+      color: var(--p1);
+      border: 1px solid var(--p1-border);
+    }
+
+    .step-nav-btns {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .inspector-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+
+    .inspector-plain {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .panel-section {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .saved-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--p7);
+      background: var(--p7-soft);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .pillar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pillar-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      min-height: 30px;
+      transition: all 0.14s ease;
+    }
+
+    .pillar-chip:hover {
+      background: var(--surface-muted);
+    }
+
+    .pillar-chip.is-selected {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .rec-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .rec-card {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .rec-card:hover {
+      border-color: var(--p1);
+      background: var(--p1-soft);
+    }
+
+    .rec-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rec-card-detail {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .field textarea {
+      min-height: 74px;
+      resize: vertical;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      line-height: 1.35;
+    }
+
+    .check-item input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+      accent-color: var(--p7);
+      flex-shrink: 0;
       cursor: pointer;
     }
-    .tools > button {
-      border: 1px solid var(--line);
+
+    .check-item.is-checked span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
     }
-    .pair button:last-child { border-right: 0; }
-    .tools > button:hover,
-    .pair button:hover { color: var(--gold); }
-    .pair button[aria-pressed="true"],
-    .tools > button[aria-expanded="true"] {
-      background: var(--fg);
-      color: var(--bg);
-    }
-    .pair button[aria-pressed="true"]:hover,
-    .tools > button[aria-expanded="true"]:hover { color: var(--bg); }
-    a.enter {
-      display: inline-flex;
+
+    .photo-preview-box {
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 8px;
+      background: var(--surface-alt);
+      display: flex;
       align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0.55rem 1.15rem;
-      background: var(--fg);
-      color: var(--bg);
-      text-decoration: none;
+      gap: 10px;
+    }
+
+    .photo-preview-box img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .photo-meta {
+      min-width: 0;
+      flex: 1;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .photo-name {
       font-weight: 600;
-      border: 1px solid var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    a.enter:hover { background: var(--gold); border-color: var(--gold); color: var(--bg); }
-    .tools > a.study {
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-banner {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--p7-border);
+      background: var(--p7-soft);
+      color: #065f46;
+    }
+
+    .status-banner.is-warn {
+      border-color: #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+    }
+
+    .status-banner.is-err {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+
+    /* Dashboard Summary & History Ledger */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .summary-stat {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .summary-stat strong {
+      display: block;
+      font-size: 15px;
+      font-family: var(--font-mono);
+      color: var(--ink);
+    }
+
+    .summary-stat span {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .history-creo {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: var(--p7);
+      background: var(--p7-soft);
+      border: 1px solid var(--p7-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .empty-state {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      padding: 14px 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface-alt);
+    }
+
+    /* =====================================================================
+       4. Y Board View
+       ===================================================================== */
+    .yboard-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .yboard-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .yboard-hero h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .yboard-hero p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+    }
+
+    .eco-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .eco-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--eco-color, var(--p1));
+      border-radius: 14px;
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .eco-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .eco-domain {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .status-badge {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0.55rem 0.95rem;
-      background: transparent;
-      color: var(--muted);
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-badge.is-live {
+      background: var(--p7-soft);
+      color: #065f46;
+      border: 1px solid var(--p7-border);
+    }
+
+    .status-badge.is-ref {
+      background: var(--p2-soft);
+      color: #075985;
+      border: 1px solid var(--p2-border);
+    }
+
+    .status-badge.is-sim {
+      background: var(--p5-soft);
+      color: #92400e;
+      border: 1px solid var(--p5-border);
+    }
+
+    .eco-desc {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .eco-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .yboard-main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .yb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .yb-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .yb-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .prompt-output {
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      padding: 12px;
+      border-radius: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .filter-chip.is-active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+
+    .post-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .post-card {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .post-author {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .post-cat {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--p1-soft);
+      color: var(--p1);
+      border: 1px solid var(--p1-border);
+    }
+
+    .post-body {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .post-replies {
+      border-left: 2px solid var(--border-strong);
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .reply-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .reply-form input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .schedule-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .schedule-card strong {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .schedule-card p {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .schedule-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .site-foot {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 18px 26px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .site-foot a {
+      color: var(--ink-secondary);
       text-decoration: none;
-      border: 1px solid var(--line);
-      font-size: 0.92rem;
     }
-    .tools > a.study:hover { color: var(--gold); }
-    #glossary { margin-top: 0; border-top: 0; padding-top: 0.2rem; }
-    #glossary[hidden] { display: none; }
-    .map { width: 100%; border-collapse: collapse; margin: 1rem 0 0.4rem; }
-    .map th, .map td { text-align: left; padding: 0.55rem 0.35rem; border-bottom: 1px solid var(--line); vertical-align: baseline; }
-    .map th { color: var(--fg); font-weight: 600; }
-    .map td:first-child, .map th:first-child { width: 7.5rem; }
-    .map td { color: var(--muted); }
-    table.gloss { width: 100%; border-collapse: collapse; margin: 0.8rem 0 1rem; }
-    table.gloss th, table.gloss td { text-align: left; vertical-align: top; padding: 0.65rem 0.45rem; border-bottom: 1px solid var(--line); }
-    table.gloss th { font-size: 0.78rem; letter-spacing: 0.04em; }
-    @media (max-width: 700px) {
-      table.gloss thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-      table.gloss, table.gloss tbody, table.gloss tr, table.gloss td { display: block; width: auto; }
-      table.gloss tr { margin: 0.75rem 0; padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
-      table.gloss td { border: 0; padding: 0.2rem 0; }
-      table.gloss td::before { content: attr(data-label); display: block; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg); font-weight: 600; }
+
+    .site-foot a:hover {
+      text-decoration: underline;
     }
-    .plates { display: grid; gap: 0.75rem; margin: 1.15rem 0 0.6rem; }
-    .plates a { display: block; }
-    .plates img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: var(--panel); }
-    @media (min-width: 720px) { .plates { grid-template-columns: 1fr 1fr; align-items: start; } }
-    .agency { margin: 0.2rem 0 1.15rem; padding: 0.15rem 0 0.15rem 1rem; border-left: 2px solid var(--gold); }
-    .agency h2 { font-size: clamp(1.55rem, 4.4vw, 2.05rem); line-height: 1.12; margin: 0.3rem 0 0.35rem; }
-    .agency p { margin: 0.45rem 0; }
-    .agency .enter { margin-top: 0.35rem; }
-    .topsecret { border: 4px solid #dc2626; background: #1a0a0a; padding: 1.5rem; margin: 0 0 2rem; text-align: center; }
-    .topsecret h2 { color: #f87171; margin: 0 0 0.5rem; font-size: clamp(1.4rem, 3vw, 2rem); }
-    .topsecret .badge { display: inline-block; background: #dc2626; color: white; font-weight: 700; padding: 0.25rem 0.75rem; font-size: 0.8rem; letter-spacing: 0.2em; margin-bottom: 1rem; }
-    .hero { margin: 0.4rem 0 1.5rem; }
-    .hero-photo { margin: 0 0 1rem; }
-    .hero-photo img { width: 100%; height: auto; max-height: 280px; object-fit: cover; border-radius: 16px; display: block; }
-    .hero h1 { font-size: clamp(2rem, 8vw, 3.2rem); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; margin: 1.1rem 0; }
-    .hero-actions a { min-height: 44px; display: inline-flex; align-items: center; }
-    a.cta { background: #F97316; color: #1c1b19; text-decoration: none; font-weight: 700; padding: 0.55rem 0.95rem; border-radius: 999px; }
-    a.cta:hover { color: #1c1b19; }
-    a.quiet { color: var(--gold); }
-    .split { display: grid; gap: 0.8rem; }
-    @media (min-width: 720px) { .split { grid-template-columns: 1fr 1fr; } }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem 1rem; }
-    .card h2 { font-size: 1.35rem; margin: 0.2rem 0 0.4rem; }
-    .steps { display: grid; gap: 0.7rem; margin: 0.6rem 0; }
-    .steps article { border-top: 1px solid var(--line); padding-top: 0.7rem; }
-    .plain-steps { margin: 0.15rem 0 0.45rem; padding-left: 1.25rem; }
-    .plain-steps li { margin: 0.28rem 0; }
-    .join-explain { display: grid; gap: 0.4rem; margin-top: 0.35rem; }
-    .join-explain[hidden] { display: none; }
-    .join-explain label { font-size: 1rem; }
-    .join-explain input, .join-explain button {
-      font: inherit; min-height: 44px; box-sizing: border-box;
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 24px);
     }
-    .join-explain input {
-      width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--line);
-      border-radius: 8px; background: var(--bg); color: var(--fg);
+
+    /* =====================================================================
+       5. Responsive Stacking (Tablet & Samsung Galaxy S24 Ultra Mobile)
+       ===================================================================== */
+    @media (max-width: 1199px) {
+      .workspace {
+        grid-template-columns: 230px minmax(0, 1fr) 330px;
+      }
+      .eco-grid,
+      .schedule-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
-    .join-explain button {
-      text-align: left; padding: 0.55rem 0.8rem; border: 1px solid var(--line);
-      background: transparent; color: var(--fg); border-radius: 10px; cursor: pointer;
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .left-rail,
+      .inspector {
+        position: static;
+        max-height: none;
+        border-right: 0;
+        border-left: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .canvas-pane {
+        min-height: 460px;
+        max-height: 540px;
+        border-bottom: 1px solid var(--border);
+      }
+      .yboard-main-grid {
+        grid-template-columns: 1fr;
+      }
     }
-    #explain-answer { margin: 0; }
-    .note { font-size: 0.92rem; color: var(--muted); }
-    .onboard { border: 1px solid var(--line); border-radius: 14px; padding: 1rem; margin-top: 1rem; }
-    .onboard h2 { font-size: 1.5rem; }
-    .screen[hidden] { display: none; }
-    .choices { display: grid; gap: 0.5rem; }
-    .choices button, .onboard button {
-      font: inherit; min-height: 44px; text-align: left; padding: 0.55rem 0.8rem;
-      border: 1px solid var(--line); background: transparent; color: var(--fg); border-radius: 10px; cursor: pointer;
+
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .view-switcher {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .view-btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 40px;
+        font-size: 12.5px;
+      }
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .progress-wrap {
+        flex: 1 1 130px;
+        min-width: 0;
+        overflow: hidden;
+        padding: 5px 8px;
+        gap: 6px;
+      }
+      .progress-label {
+        display: none;
+      }
+      .progress-track {
+        min-width: 40px;
+      }
+      .progress-pct {
+        min-width: 32px;
+        font-size: 11.5px;
+      }
+      .zoom-group {
+        display: inline-flex;
+        flex-shrink: 0;
+      }
+      .zoom-btn {
+        padding: 6px 7px;
+        min-height: 36px;
+        min-width: 28px;
+      }
+      .zoom-readout {
+        padding: 0 6px;
+        min-width: 42px;
+        font-size: 11.5px;
+      }
+      .btn-restart-label {
+        display: none;
+      }
+      .left-rail {
+        padding: 12px;
+      }
+      .step-list {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .canvas-pane {
+        padding: 12px;
+        max-height: 480px;
+      }
+      .inspector {
+        padding: 12px;
+      }
+      .field-row-2,
+      .eco-grid,
+      .schedule-grid,
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+      .yboard-wrap {
+        padding: 12px 12px 32px;
+      }
+      .yb-card {
+        padding: 14px;
+      }
     }
-    .onboard a.cta, .onboard button.cta { background: #F97316; color: #1c1b19; font-weight: 700; text-decoration: none; border-color: #F97316; border-radius: 999px; display: inline-flex; align-items: center; }
-    .onboard a.cta:hover, .onboard button.cta:hover { color: #1c1b19; }
-    .choices button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-    .onboard label { display: block; margin: 0.7rem 0 0.25rem; font-size: 0.82rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gold); }
-    .onboard input { width: 100%; box-sizing: border-box; min-height: 44px; font: inherit; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg); }
-    .receipt { border: 1px solid var(--gold); border-radius: 12px; padding: 0.9rem; }
-    .receipt-name { margin: 0; font-weight: 700; letter-spacing: 0.02em; }
-    .badge-ok { display: inline-block; background: #14532d; color: #d1fae5; font-size: 0.78rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; }
-    .later { opacity: 0.65; }
-    .entry-picker { margin: 0 0 1.2rem; padding-top: 0; border-top: 0; }
-    #profile-board, #function-row, #my-functions { grid-column: 1 / -1; }
-    #profile-board { margin: 0 0 0.25rem; padding: 0.2rem 0.4rem; }
-    #profile-name { margin: 0; font-size: 1rem; line-height: 1.15; font-weight: 700; }
-    #profile-activity, #profile-balance, #profile-new, #step-count { margin: 0.05rem 0; font-size: 0.82rem; line-height: 1.15; }
-    #my-credits { margin: 0.1rem 0; }
-    #my-credits summary { min-height: 36px; }
-    @media (max-width: 800px) {
-      body { font-size: 15px; }
-      button, #function-row a, #first-open input { font-size: 15px; min-height: 48px; }
-      #profile-board p, #profile-board h2 { margin: 0.12rem 0; line-height: 1.25; }
-    }
-    html[data-screen="simple"] button, html[data-screen="simple"] #function-row a { font-size: 18px; min-height: 48px; }
-    #first-open label { display: block; margin: 0.55rem 0 0.25rem; }
-    #first-open input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; }
-    #first-open .access-card { display: block; margin: 0.25rem 0; padding: 0.4rem 0.5rem; border: 1px solid #2c352b; border-radius: 12px; }
-    #first-open .access-card[hidden], #step-or[hidden], #totp-setup[hidden] { display: none; }
-    #step-or { text-align: center; margin: 0.4rem 0; }
-    #profile-board button, #function-row a, #confirm-gate button { min-height: 48px; min-width: 48px; font: inherit; font-weight: 700; border-radius: 12px; }
-    #first-open .primary, #function-row a, #confirm-gate .primary { display: flex; width: 100%; align-items: center; justify-content: center; margin-top: 0.55rem; background: #F97316; color: #1c1b19; border: 0; }
-    #function-row a { width: auto; margin-top: 0; }
-    #first-open .secondary, #confirm-gate .secondary { display: flex; width: 100%; align-items: center; justify-content: center; margin-top: 0.45rem; background: transparent; color: #f4f1e8; border: 1px solid #F97316; }
-    #first-open button:active, #function-row a:active, #confirm-gate button:active { transform: scale(0.98); }
-    #first-open button.is-busy { opacity: 0.7; }
-    #access-status.is-ok { color: #86efac; }
-    #access-status.is-error { color: #fca5a5; }
-    #function-row { display: flex; gap: 0.5rem; overflow-x: auto; margin: 0 0 0.6rem; padding: 0.35rem 0.45rem; }
-    #function-row a { flex: 0 0 auto; padding: 0 0.8rem; border-radius: 999px; text-decoration: none; }
-    #first-open[hidden] { display: none; }
-    #first-open { padding-bottom: 42vh; }
-    #access-fingerprint, #fingerprint-setup, #gate-passkey { position: relative; z-index: 2; }
-    #confirm-gate { position: fixed; right: 0.6rem; left: 0.6rem; bottom: calc(40vh + 0.6rem); z-index: 60; max-width: none; padding: 0.7rem; border-radius: 12px; background: #151a15; color: #f4f1e8; }
-    .entry-picker h2 { margin: 0.2rem 0 0.6rem; font-size: 1.35rem; }
-    .entry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
-    .entry-tile { min-height: 96px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); color: var(--fg); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; font-weight: 700; padding: 0.7rem; }
-    .entry-tile svg { width: 36px; height: 36px; }
-    .entry-tile.health { grid-column: 1 / -1; min-height: 4.5rem; background: var(--gold); color: #1a1408; border-color: var(--gold); font-size: 1rem; position: relative; overflow: hidden; padding: 0; background-position: center; background-size: cover; }
-    .entry-tile.health .health-open { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; min-height: 4.5rem; padding: 0.45rem 0.7rem; color: inherit; text-decoration: none; width: 100%; }
-    #home-board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0.35rem 0; font-size: 13px; line-height: 1.35; }
-    .dash-card { border: 1px solid #c6a15b; border-radius: 8px; background: #151a15; color: #f4f1e8; min-width: 0; }
-    .dash-head { display: grid; grid-template-columns: 0.7rem 1fr auto; grid-template-rows: auto auto; column-gap: 0.35rem; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 0.35rem 0.45rem; border: 0; border-radius: 8px; background: transparent; color: inherit; text-align: left; font: inherit; }
-    .dash-dot { grid-row: 1 / span 2; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #c6a15b; }
-    .dash-dot.is-wait { animation: lgme-status-blink 1.5s ease-in-out infinite; }
-    .dash-dot.is-go { background: #22c55e; animation: none; }
-    .dash-dot.is-stop { background: #b00020; animation: none; }
-    .dash-label { grid-column: 2; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #c6a15b; line-height: 1.2; }
-    .dash-figure, .dash-card strong { grid-column: 2; font-size: 17px; line-height: 1.2; font-weight: 700; color: #f4f1e8; }
-    .status-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 32px; margin: 0.15rem 0.35rem 0.15rem 0; padding: 0.1rem 0.55rem; border-radius: 999px; border: 1px solid #c6a15b; background: #0c100c; color: #f4f1e8; font: inherit; font-size: 13px; font-weight: 700; }
-    .status-chip .dash-dot { position: static; }
-    .status-chip strong { color: #f4f1e8; font-size: 13px; }
-    #mainnet-revise-status { margin: 0.35rem 0 0.55rem; max-width: 36rem; font-size: 13px; font-weight: 700; line-height: 1.35; color: #f6d7a8; white-space: normal; }
-    .dash-chevron { grid-row: 1 / span 2; grid-column: 3; font-size: 16px; }
-    .dash-body { padding: 0 0.5rem 0.45rem; border-top: 1px solid #c6a15b; }
-    .dash-body[hidden] { display: none; }
-    .dash-body p, .dash-body li { margin: 0.2rem 0; font-size: 13px; }
-    #home-board a { min-height: 44px; display: inline-flex; align-items: center; }
-    @media (prefers-reduced-motion: reduce) {
-      .dash-dot.is-wait { animation: none; opacity: 0.45; }
-    }
-    .entry-tile.health.has-photo { color: #f4f1e8; background-color: #1a1408; }
-    .entry-tile.health.has-photo::after { content: ""; position: absolute; inset: 0; background: rgba(12, 16, 12, 0.82); pointer-events: none; }
-    .photo-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; padding: 0 0.7rem 0.75rem; }
-    .photo-actions label, .photo-actions button { font: inherit; font-size: 0.85rem; font-weight: 700; min-height: 44px; border-radius: 999px; border: 1px solid #1a1408; background: rgba(244, 241, 232, 0.94); color: #1a1408; padding: 0.35rem 0.8rem; }
-    .photo-status { position: relative; z-index: 1; margin: 0; padding: 0 0.8rem 0.7rem; font-size: 0.85rem; font-weight: 600; text-align: center; }
-    #health-photo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    .entry-tile .tile-open { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.45rem; min-height: 8.5rem; padding: 0.7rem; color: inherit; text-decoration: none; }
-    .entry-tile .badge { display: inline-block; width: auto; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; }
-    .entry-tile .tile-open { position: relative; z-index: 2; color: inherit; text-decoration: none; min-height: 44px; width: 100%; display: flex; align-items: center; justify-content: center; }
-    .entry-tile .tile-soon, .entry-tile .help-develop, .entry-tile .dev-team { position: relative; z-index: 2; }
-    .entry-tile .tile-soon { margin: 0.15rem 0.4rem; font-size: 1rem; font-weight: 600; text-align: center; line-height: 1.3; }
-    .entry-tile .help-develop, .entry-tile .dev-team { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; margin: 0.15rem 0.3rem 0.45rem; padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 1rem; font-weight: 700; text-decoration: none; }
-    .helper-note { font-size: 0.875rem; font-weight: 600; }
-    .entry-tile .help-develop { background: #f4f1e8; color: #1c1b19; }
-    .entry-tile .dev-team { color: #f4f1e8; text-decoration: underline; font-weight: 600; }
-    .tile-name { display: block; font-size: 1.15rem; line-height: 1.2; text-align: center; }
-    .entry-tile.health .tile-note { position: relative; z-index: 1; margin: 0; padding: 0 0.8rem 0.7rem; text-align: center; font-size: 0.92rem; font-weight: 600; }
-    .entry-tile.health .tile-note a { color: inherit; }
-    .beta-line { display: block; margin: 0.15rem 0 0; font-size: 0.72rem; font-weight: 600; letter-spacing: 0; line-height: 1.2; }
-    #install-lgme { margin: 0 0 0.8rem; padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
-    #install-lgme h2 { font-size: 1.2rem; margin: 0 0 0.3rem; }
-    #install-lgme button { min-height: 44px; }
-    .entry-tile.preview { opacity: 0.92; }
-    .entry-tile.has-photo { background-size: cover; background-position: center; color: #f4f1e8; position: relative; overflow: hidden; }
-    .entry-tile.has-photo::after { content: ""; position: absolute; inset: 0; background: rgba(12, 16, 12, 0.82); pointer-events: none; }
-    .entry-tile.has-photo .badge, .entry-tile.has-photo .tile-name, .entry-tile.health .health-open, .entry-tile.health .tile-note, .entry-tile.health .photo-actions, .entry-tile.health .photo-status { position: relative; z-index: 1; }
-    .entry-tile.has-photo .badge, .entry-tile.has-photo .tile-name, .entry-tile.health .tile-note { background: #0c100c; color: #f4f1e8; border-radius: 6px; padding: 0.05rem 0.35rem; }
-    .entry-tile.health .tile-note a { color: #f4f1e8; }
-    #health-tile { background-image: url('/images/photos/stretch-640.webp'); }
-    .entry-tile[data-entry="campus"] { background-image: url('/images/photos/volunteers-640.webp'); }
-    .entry-tile[data-entry="neighbor"] { background-image: url('/images/photos/neighborhood-640.webp'); }
-    .entry-tile[data-entry="hosts"] { background-image: url('/images/photos/shop-street-640.webp'); }
-    .entry-tile[data-entry="circles"] { background-image: url('/images/photos/stretch-640.webp'); }
-    .entry-tile[data-entry="stories"] { background-image: url('/images/photos/jogger-640.webp'); }
-    .entry-tile[data-entry="exchange"] { background-image: url('/images/photos/dumbbells-640.webp'); }
-    #start-helper-note, #helper-note { display: inline-block; max-width: 14rem; min-height: 1.3em; overflow: hidden; white-space: nowrap; vertical-align: bottom; }
-    @media (max-width: 767px) {
-      #health-tile .tile-note:not(:has(#start-health)),
-      #health-tile .photo-actions,
-      #health-photo-status { display: none; }
-      .entry-tile.health, .entry-tile.health .health-open { min-height: 4.5rem; }
-      #start-helper-note { display: none; }
-    }
-    @media (min-width: 768px) and (max-width: 799px) {
-      .entry-tile.health { min-height: 22rem; }
-      #start-helper-note { display: inline-block; min-height: 1.3em; }
-    }
-    @media (min-width: 800px) {
-      .entry-grid { grid-template-columns: repeat(4, 1fr); }
-      .entry-tile.health { grid-column: span 2; }
-    }
-    #demo-root { max-width: 40rem; margin: 0.4rem auto 0; padding: 0; min-height: 0; }
-    html.demo-form #demo-root { min-height: 32rem; }
-    #demo-root h2 { font-family: Newsreader, serif; font-weight: 500; }
-    #demo-root input, #demo-root textarea, #demo-root button { font: inherit; min-height: 44px; }
-    #demo-root input, #demo-root textarea { width: 100%; box-sizing: border-box; padding: 0.45rem 0.6rem; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); }
-    #demo-root button.primary, #demo-root .demo-choice, #demo-actions .demo-choice, #demo-signin { background: #F97316; color: #1c1b19; font-weight: 700; border: 0; border-radius: 12px; padding: 0.8rem; font: inherit; }
-    #demo-actions.demo-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0.3rem; overflow: visible; }
-    #demo-actions .demo-choice { box-sizing: border-box; flex: 1 1 8rem; min-width: 0; max-width: 100%; white-space: normal; text-align: center; }
-    #demo-signin { min-height: 44px; width: 100%; margin: 0.2rem 0 0.6rem; }
-    #help-develop-open { display: inline-flex; align-items: center; min-height: 44px; font: inherit; font-weight: 700; border-radius: 999px; border: 1px solid #c6a15b; color: #f4f1e8; text-decoration: none; padding: 0.4rem 0.9rem; }
-    .lgme-token { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.55rem; margin: 0.45rem 0.7rem 0.2rem; font-size: 0.82rem; }
-    .lgme-token img { width: 28px; height: 28px; flex: 0 0 auto; }
-    .lgme-token a { word-break: break-all; }
-    .lgme-token button { min-height: 32px; font: inherit; border-radius: 999px; border: 1px solid #c6a15b; background: transparent; color: inherit; }
-    .tile-new { position: absolute; bottom: 0.35rem; right: 0.35rem; z-index: 2; min-height: 28px; padding: 0.1rem 0.4rem; border-radius: 999px; border: 0; background: #f4f1e8; color: #1c1b19; font: inherit; font-size: 0.75rem; font-weight: 700; }
-    .demo-help { display: block; font-weight: 500; color: var(--muted); }
-    .demo-badge { margin: 0.25rem; }
-    #demo-saved { margin: 0.4rem 0; font-weight: 700; }
   </style>
-  <script src="/js/notice-boot.js"></script>
-  <link rel="stylesheet" href="/css/open-credits.css" />
 </head>
 <body>
-  <script src="/js/open-credits.js"></script>
-  <button type="button" id="one-more" aria-expanded="false" aria-controls="one-menu">More</button>
-  <div id="one-menu" hidden><a href="/introduction" data-intro="1">Introduction</a></div>
-  <p id="testnet-notice" role="note"><span id="notice-text">Notice: back in testnet for troubleshooting. Keep learning, earning, never boring.</span><button type="button" id="notice-x" aria-label="Hide the notice">x</button></p>
-  <script src="/js/notice-bar.js"></script>
-  <script src="/js/home-entry.js"></script>
-  <script src="/js/site-nav.js"></script>
-  <script type="module" src="/js/tile-fresh.mjs"></script>
-  <script type="module" src="/js/demo-page.mjs"></script>
-  <script type="module" src="/js/thumb-home.mjs"></script>
-  <section class="entry-picker" aria-label="Categories">
-    <div class="entry-grid" id="category-grid">
-      <section id="give-now"><p>Give now</p><span>A short gift keeps the floor. soBeIT. Your wallet signs it. Start small.</span><a href="/lgme-coin#give">Give</a></section>
-      <section id="health-dash" aria-label="Health"><button type="button" class="health-mark" data-key="consent"><i>H</i><b>0</b></button><button type="button" class="health-mark" data-key="creo"><i>C</i><b>0</b></button><button type="button" class="health-mark" data-key="today"><i>T</i><b>0</b></button><button type="button" class="health-mark" data-key="receipt"><i>R</i><b>0</b></button><p id="health-preview" hidden></p></section>
-      <section id="profile-board" aria-label="Profile">
-        <p id="profile-name">Not signed in</p>
-        <p id="status-chips">
-          <button type="button" class="status-chip" id="incognito-chip" aria-pressed="false"><i class="dash-dot is-go" id="dash-incognito-dot"></i><span>Incognito</span><strong id="dash-incognito-figure">None</strong></button>
-          <button type="button" class="status-chip" id="testnet-chip"><i class="dash-dot is-go" id="dash-notice-dot"></i><span>Testnet</span><strong id="dash-notice-figure">Notice</strong></button>
-        </p>
-        <p id="mainnet-revise-status" role="status">Path A · HCS tape. Revise before mainnet: settled Creo lines are locked. The next line is not, until operator keys and replay rules sit with the DAO.</p>
-        <section id="home-board" aria-label="At a glance">
-          <article class="dash-card" id="dash-creo"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-creo-body"><i class="dash-dot is-wait" id="dash-creo-dot"></i><span class="dash-label">Creo</span><strong class="dash-figure" id="dash-creo-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-creo-body" hidden><p class="dash-label">Debit</p><p id="dash-debit">None yet</p><p class="dash-label">Credit</p><p id="dash-credit">None yet</p><p>Debit = you owe. Credit = you lend. Creo = value you create.</p></div></article>
-          <article class="dash-card" id="dash-today"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-today-body"><i class="dash-dot is-wait" id="dash-today-dot"></i><span class="dash-label">Today</span><strong class="dash-figure" id="dash-today-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-today-body" hidden><ul id="dash-today-list"></ul></div></article>
-          <article class="dash-card" id="dash-receipt"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-receipt-body"><i class="dash-dot is-wait" id="dash-receipt-dot"></i><span class="dash-label">Last receipt</span><strong class="dash-figure" id="dash-receipt-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-receipt-body" hidden><p id="dash-receipt-detail">No receipt yet.</p></div></article>
-          <article class="dash-card" id="dash-consent"><button type="button" class="dash-head" aria-expanded="false" aria-controls="dash-consent-body"><i class="dash-dot is-wait" id="dash-consent-dot"></i><span class="dash-label">Health consent</span><strong class="dash-figure" id="dash-consent-figure">None yet</strong><span class="dash-chevron" aria-hidden="true">+</span></button><div class="dash-body" id="dash-consent-body" hidden><p id="dash-consent-detail">Not answered.</p><a href="/gym#/more">Open Health settings</a></div></article>
-        </section>
-        <button type="button" id="screen-reopen" class="secondary">Choose your screen</button>
-        <button type="button" id="credits-total" hidden>Creo 0.00</button>
-        <button type="button" id="messages-open">Messages</button>
-        <section id="message-panel" hidden aria-label="Messages"><h2>Messages</h2><p id="message-empty">No messages yet.</p><ul id="message-list"></ul><label for="message-draft">Write a message</label><textarea id="message-draft" maxlength="400"></textarea><button type="button" id="message-ok">OK</button><p id="message-status" role="status"></p></section>
-        <div id="attest-badges" hidden aria-label="Message dashboard"></div>
-        <details id="my-credits"><summary>My Creo</summary><ul id="creo-glossary"><li>Debit = you owe.</li><li>Credit = you lend.</li><li>Creo = value you create (the IdidIt currency).</li></ul><p id="contrib-preview"> is temporary until the DAO. Example price. Collective Fund and Health Sub-floor split 50/50.</p><p id="my-credits-balance"></p><ul id="my-credits-history"></ul><p id="my-credits-rules"></p></details>
-        <p id="profile-activity">No recent activity</p>
-        <p id="profile-balance">Balance stays on this phone</p>
-        <p id="profile-new">New 0</p>
-        <form id="first-open">
-          <p id="step-count">Step 1 of 3: email or authenticator, then fingerprint, then AI test</p>
-          <section class="access-card" id="step-email"><h2>Sign in on this phone</h2><p id="signup-privacy">The administrator sees new sign-ups in the owner inbox (email, phone, device, time). No email is sent.</p><label for="access-email">Email</label><input id="access-email" type="email" autocomplete="email" maxlength="120"><button type="submit" id="access-send" class="primary">Continue</button></section>
-          <p id="step-or">or</p>
-          <section class="access-card" id="step-totp"><h2>Sign in with Google Authenticator</h2><label for="access-totp">Google Authenticator code</label><input id="access-totp" inputmode="numeric" maxlength="7" autocomplete="one-time-code"><button type="button" id="access-authenticator" class="primary">Sign in</button><button type="button" id="totp-setup-open" class="secondary">Set up authenticator</button><section id="totp-setup" hidden><p>Open Google Authenticator, tap +, scan this QR code or enter the key. The entry will be named lgme.app.</p><p id="totp-key"></p><div id="totp-qr"></div><label for="totp-confirm">Google Authenticator code</label><input id="totp-confirm" inputmode="numeric" maxlength="7" autocomplete="one-time-code"><button type="button" id="totp-finish" class="primary">Finish authenticator setup</button><button type="button" id="totp-reset" class="secondary">Reset authenticator</button></section></section>
-          <p id="step-or-fp">or</p>
-          <section class="access-card" id="step-fingerprint"><h2>Sign in with fingerprint</h2><p id="fingerprint-note" hidden>This phone has no fingerprint or screen lock. Use the authenticator code.</p><button type="button" id="access-fingerprint" class="primary">Sign in with fingerprint</button><p id="fingerprint-scan" class="is-scan" hidden>Touch the sensor to scan</p></section>
-          <section class="access-card" id="step-ai" hidden><h2>Test local AI</h2><p id="access-member"></p><button type="button" id="fingerprint-setup" class="secondary" hidden>Set up fingerprint</button><button type="button" id="ai-test" class="primary">Test local AI</button><p id="ai-test-result" role="status"></p><button type="button" id="access-grant" class="primary" disabled>Open the app</button></section>
-          <p id="access-status" role="status"></p>
-        </form>
-      </section>
-      <div id="my-shortcuts" hidden aria-label="My shortcuts"></div>
-      <p id="shortcut-offer" hidden></p>
-      <div id="function-row" aria-label="Functions">
-        <a href="/gym#/ididit" data-sensitive="1">IdidIt (verified receipt)</a>
-        <a href="/lgme-coin#give">Sobeit</a>
-        <a href="/ihelpit">Inanity</a>
-        <a href="/gym#/more">Settings</a>
-        <a href="/gym#/">IwantIT</a>
-        <a href="/ihavit">IhavIT</a>
-        <a href="/ihelpit">IhelpIT</a>
+  <!-- =================================================================
+       Top Navigation & Progress Bar
+       ================================================================= -->
+  <header class="topbar" role="banner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">lg</div>
+      <div class="brand-text">
+        <span class="brand-title">lgme · Guided Workflow</span>
+        <span class="brand-sub">v1 Legacy Canvas · Local-first</span>
       </div>
-      <details id="my-functions"><summary>My Agency</summary></details>
-      <div class="entry-tile health has-photo" id="health-tile" data-image-slot="tile-health">
-        <a class="health-open" data-entry="health" href="/gym"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.6-7 10-7 10z"/></svg><span class="badge">Beta</span><span class="tile-name">Health</span><span class="beta-line">Health is in beta. Other categories are in development.</span></a>
-        <p class="tile-note">Local AI is available. <a href="/helper">AI helper</a> · <a href="/ai-help">AI help</a></p>
-        <p class="tile-note"><a class="cta" id="start-health" href="/gym#/start">Start Health</a> <span id="start-helper-note" class="helper-note"></span></p>
-        <div class="photo-actions">
-          <label for="health-photo">Set background photo</label>
-          <input id="health-photo" type="file" accept="image/*">
-          <button type="button" id="health-photo-remove" hidden>Remove photo</button>
+    </div>
+
+    <nav class="view-switcher" aria-label="Primary view">
+      <button type="button" class="view-btn is-active" id="tab-canvas" aria-pressed="true">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span>Workflow Canvas</span>
+      </button>
+      <button type="button" class="view-btn" id="tab-yboard" aria-pressed="false">
+        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v8"></path>
+          <path d="M12 10l-7 10"></path>
+          <path d="M12 10l7 10"></path>
+          <circle cx="12" cy="10" r="2"></circle>
+        </svg>
+        <span>Y Board</span>
+      </button>
+    </nav>
+
+    <div class="topbar-controls">
+      <div class="progress-wrap" aria-label="Overall workflow progress">
+        <span class="progress-label">Progress</span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+          <div class="progress-fill" id="progress-fill"></div>
         </div>
-        <p id="health-photo-status" class="photo-status" role="status"></p>
+        <span class="progress-pct" id="progress-pct">0%</span>
       </div>
-      <article class="entry-tile preview has-photo" data-entry="campus" data-image-slot="tile-campus">
-        <a class="tile-open" href="/campus"><span class="badge">In development</span><span class="tile-name">Campus</span></a>
-      </article>
-      <article class="entry-tile preview has-photo" data-entry="neighbor" data-image-slot="tile-neighbor">
-        <a class="tile-open" href="/neighbors"><span class="badge">In development</span><span class="tile-name">Neighbor help</span></a>
-      </article>
-      <article class="entry-tile preview has-photo" data-entry="hosts" data-image-slot="tile-hosts">
-        <a class="tile-open" href="/hosts"><span class="badge">In development</span><span class="tile-name">Hosts</span></a>
-      </article>
-      <article class="entry-tile preview has-photo" data-entry="circles" data-image-slot="tile-circles">
-        <a class="tile-open" href="/circles"><span class="badge">In development</span><span class="tile-name">Circles</span></a>
-      </article>
-      <article class="entry-tile preview has-photo" data-entry="stories" data-image-slot="tile-stories">
-        <a class="tile-open" href="/stories"><span class="badge">In development</span><span class="tile-name">Stories</span></a>
-      </article>
-      <article class="entry-tile has-photo" data-entry="exchange" data-image-slot="tile-exchange">
-        <a class="tile-open" href="/exchange"><span class="badge">In development</span><span class="tile-name">Exchange</span></a>
-      </article>
-      <article class="entry-tile" data-entry="ihelpit">
-        <a class="tile-open" href="/ihelpit"><span class="badge">In development</span><span class="tile-name">IhelpIT</span></a>
-      </article>
-    </div>
-    <p id="help-develop-row"><a id="help-develop-open" href="/develop?category=Campus">Help develop</a></p>
-    <div id="demo-actions" class="demo-choices">
-      <button type="button" class="demo-choice" data-choice="IwantIT">IwantIT</button>
-      <button type="button" class="demo-choice" data-choice="IdidIt (verified receipt)">IdidIt (verified receipt)</button>
-      <button type="button" class="demo-choice" data-choice="IwanIT help develop">IwanIT help develop</button>
-      <button type="button" class="demo-choice" data-choice="Offer">Offer</button>
-      <button type="button" class="demo-choice" data-choice="Browse">Browse</button>
-      <button type="button" class="demo-choice" data-choice="Health">Health</button>
-    </div>
-    <button type="button" class="primary" id="demo-signin">Try the demo / Sign in</button>
-    <div id="demo-root"></div>
-    <p><a href="/milestones">Next milestones</a></p>
-    <section class="card" id="install-lgme">
-      <h2>Install</h2>
-      <p id="install-lgme-text">Install lgme, then open it from the icon. A returning member goes straight to Health.</p>
-      <button type="button" id="install-lgme-button" hidden>Install</button>
-    </section>
-  </section>
-  <script type="module" src="/js/health-tile-photo.mjs"></script>
-  <script type="module" src="/js/personal-images-apply.mjs"></script>
-  <p class="launch-bar"><a class="install-launch" data-install-launch href="/exchange">Install &amp; launch</a> <span id="helper-note" class="helper-note"></span></p>
-  <p class="give-banner" role="note"><span>Real donations &amp; grants accepted</span> <a href="/lgme-coin#give">Give via soBeIT</a> <a href="/lgme-coin#give">How to give</a> <a href="/grants">Grants</a></p>
-  <aside class="agency" id="agency" aria-labelledby="agency-title">
-    <p class="kicker">Reading</p>
-    <h2 id="agency-title">AI + DLT for human agency</h2>
-    <p class="muted">The machines can keep the book. They do not get the seat. This reading pairs a public ledger with AI so a person still sets the limits — and it separates the browser desk you can open now from the floor, the personal agents, and the Hedera receipts that are still a design.</p>
-    <p><a class="enter" href="/ai-dlt-human-agency">Read the full page</a></p>
-  </aside>
-  <p><a href="/chetty-review">Read more</a></p>
-  <p class="lgme-token" id="lgme-token"><img src="/icons/lgme-coin.svg" width="28" height="28" alt="" /><a href="/lgme-coin"> on </a><span> is temporary until the DAO</span><span> pegged to US$</span><span>Coin</span><a href="https://solscan.io/token/7kqfsEWpiuf3wKJbXkUWpV7RrxpGEbrSTKraRMrppump">7kqfsEWpiuf3wKJbXkUWpV7RrxpGEbrSTKraRMrppump</a><button type="button" data-copy="7kqfsEWpiuf3wKJbXkUWpV7RrxpGEbrSTKraRMrppump">Copy coin</button><span>Wallet @EgonAnon</span><a href="https://solscan.io/account/6SYznXBadAVkWeAGYKqVDRbiXv5EN1gbJKnf1eT5okLY">6SYznXBadAVkWeAGYKqVDRbiXv5EN1gbJKnf1eT5okLY</a><button type="button" data-copy="6SYznXBadAVkWeAGYKqVDRbiXv5EN1gbJKnf1eT5okLY">Copy wallet</button></p>
-  <div class="menu-toggle" id="menu-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="main-nav">
-    <span class="kicker">Menu</span>
-  </div>
-  <nav id="main-nav">
-    <span class="menu-group">Use</span>
-    <a href="/exchange">Exchange</a>
-    <a href="/help">Help</a>
-    <a href="/credits">Photo credits</a>
-    <a href="/glossary">Glossary</a>
-    <a href="/plain-english">Plain English</a>
-    <a href="/health-club">Health club</a>
-    <a href="/gym">Gym beta</a>
-    <a href="/versions">Versions</a>
-    <a href="/gym/covenant">Member Covenant</a>
-    <a href="/wisdom">Wisdom</a>
-    <span class="menu-group">Other pilots, view only</span>
-    <a href="/campus">Campus</a>
-    <a href="/good-deeds">Good deeds</a>
-    <a href="/marketing">Marketing &amp; Adoption</a>
-    <a href="/how-it-works">How it works</a>
-    <a href="/mutual-credit">Mutual credit</a>
-    <a href="/tap-entry">One-Tap Entry</a>
-    <span class="menu-group">Learn</span>
-    <a href="/chetty-review">American Dream review</a>
-    <a href="/study">Study/Prerequisite</a>
-    <a href="/technical">Technical</a>
-    <a href="/whitepaper">Whitepaper</a>
-    <a href="/prompt-mediated-agency">Prompt-Mediated Agency</a>
-    <a href="/sop">SOP</a>
-    <a href="/gem" data-set-view="gem">Gem</a>
-    <a href="/spp-framework">SPP framework</a>
-    <a href="/workflow">Workflow map</a>
-    <a href="/clearing-engine">Clearing engine</a>
-    <a href="/structural-synthesis">Structural synthesis</a>
-    <a href="/third-seat-jurisprudence">Third Seat jurisprudence</a>
-    <a href="/preparation">Preparation</a>
-    <a href="/the-third-seat">Third seat</a>
-    <span class="menu-group">Examine</span>
-    <a href="/examine">Examine</a>
-    <span class="menu-group">About</span>
-    <a href="/manifesto">Manifesto</a>
-    <a href="/architecture">Architecture</a>
-    <a href="/ai-dlt-human-agency">AI + DLT</a>
-    <a href="/nswo">NSWO</a>
-    <a href="/dominion">Dominion</a>
-    <a href="/hederica">Hederica</a>
-    <a href="/charter">Charter</a>
-    <a href="/bylaws">Bylaws</a>
-    <a href="/membership">Membership</a>
-    <a href="#sovereignty">Sovereignty</a>
-    <a href="#schelling">Egonomic restraint</a>
-    <a href="#marcum">Ego balance</a>
-    <a href="#connecting">Connecting</a>
-    <a href="#order">The order</a>
-    <a href="#third-seat">Third seat</a>
-    <a href="#checks">Checks</a>
-    <a href="#tape">Tape</a>
-    <a href="/why-must-we">Why Must We</a>
-    <a href="/synthesis">Synthesis</a>
-    <a href="/archive-that-cannot-walk">Archive That Cannot Walk</a>
-    <a href="/memory-that-walks-recommendations">Memory Recommendations</a>
-    <a href="/human-nature-synthesis">Human Nature</a>
-    <a href="/the-seam-where-systems-hold">The Seam</a>
-    <a href="/temporal-discipline">Temporal Discipline</a>
-    <a href="/four-readings">Four Readings</a>
-    <a href="/law-of-the-sublime">Law of the Sublime</a>
-    <a href="/public-criteria">Public Criteria</a>
-    <a href="/operating-system-of-enclosure">Enclosure</a>
-    <a href="/opportunity">Opportunity</a>
-    <a href="#enrollment">Enrollment pilot</a>
-    <a href="#next">The Next</a>
-    <a href="#future">Future development</a>
-    <a href="/game-theory">Game theory</a>
-    <a href="/pumpup">Pumpup The Floor</a>
-    <a href="/story">Story</a>
-    <a href="/developer-notes">Developer Notes</a>
-    <a href="/homebox">HomeBox Listing</a>
-    <a href="/bigcapital">Bigcapital Accounting</a>
-    <a href="/deployment-manifest">Deployment Manifest</a>
-    <a href="#close">Close</a>
-  </nav>
-  <div class="tools">
-    <a class="enter" href="/exchange">Exchange</a>
-    <a class="study" href="/study">Study</a>
-    <a class="study" href="/technical">Technical</a>
-    <a class="study" href="/whitepaper">Whitepaper</a>
-    <a class="study" href="/prompt-mediated-agency">Prompt-Mediated Agency</a>
-    <a class="study" href="/sop">SOP</a>
-    <a class="study" href="/gem" data-set-view="gem">Gem</a>
-    <a class="study" href="/spp-framework">SPP framework</a>
-    <a class="study" href="/workflow">Workflow map</a>
-    <a class="study" href="/clearing-engine">Clearing engine</a>
-    <a class="study" href="/structural-synthesis">Structural synthesis</a>
-    <a class="study" href="/third-seat-jurisprudence">Third Seat jurisprudence</a>
-    <a class="study" href="/tap-entry">One-Tap Entry</a>
-    <a class="study" href="/preparation">Preparation</a>
-    <button type="button" id="deep-theory" data-deep-theory aria-pressed="false">Deep theory</button>
-    <button type="button" id="glossary-btn" aria-expanded="false" aria-controls="glossary">Glossary</button>
-    <div class="view-switch" role="radiogroup" aria-label="View">
-      <span class="view-switch-kicker">View</span>
-      <a role="radio" href="/" data-ui-view="classic" aria-checked="true">Classic</a>
-      <a role="radio" href="/my-picture-classic" data-ui-view="picture" aria-checked="false">My Picture</a>
-      <a role="radio" href="/my-picture" data-ui-view="app" aria-checked="false">Sovereign App</a>
-      <a role="radio" href="/tap-entry" data-ui-view="tap" aria-checked="false">One-Tap Entry</a>
-      <a role="radio" href="/gem" data-ui-view="gem" aria-checked="false">Gem</a>
-    </div>
-  </div>
-  <header class="hero" id="home-hero">
-    <figure class="hero-photo">
-      <img data-image-slot="banner" src="/images/photos/jogger-640.webp" srcset="/images/photos/jogger-640.webp 640w, /images/photos/jogger-1200.webp 1200w" sizes="(max-width: 800px) 100vw, 720px" width="1200" height="800" alt="A person jogging away along a tree-lined park path" />
-    </figure>
-    <p class="kicker">lgme</p>
-    <h1>Prove what you did. Keep what you earn. Build trust that lasts.</h1>
-    <p>A tamper-evident digital notebook for your community contributions, work exchanges, and agreements, verified by both people, without middlemen or hidden fees.</p>
-    <div class="hero-actions">
-      <a class="cta" href="/gym">Record a Health session</a>
-      <a class="quiet" href="/health-club">See how a health club uses it →</a>
+
+      <div class="zoom-group" id="zoom-controls" role="group" aria-label="Canvas zoom controls">
+        <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+        <span class="zoom-readout" id="zoom-readout" aria-live="polite">100%</span>
+        <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+        <button type="button" class="zoom-btn" id="zoom-fit" title="Fit canvas" aria-label="Fit canvas">Fit</button>
+      </div>
+
+      <button type="button" class="btn btn-danger-ghost" id="btn-restart" title="Restart workflow back to Step 1 while keeping taped history">
+        <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+        </svg>
+        <span class="btn-restart-label">Restart Flow</span>
+      </button>
     </div>
   </header>
-  <section id="problem-fix">
-    <div class="split">
-      <article class="card">
-        <p class="kicker">The problem</p>
-        <h2>The record slips.</h2>
-        <ul>
-          <li>Platforms often take a cut of 10% or more.</li>
-          <li>Informal promises vanish.</li>
-          <li>Centralized records can change.</li>
-        </ul>
-      </article>
-      <article class="card">
-        <p class="kicker">The fix</p>
-        <h2>A light receipt book.</h2>
-        <p>Each record is co-signed by both people and sealed in a daily fingerprint, a Merkle proof you can check on the phone.</p>
-        <p>Keep a backup so you can carry your history to the next device.</p>
-        <p class="note">Nothing on this page is written to a network. Health data is not written.</p>
-      </article>
-    </div>
-    <div class="steps">
-      <article>
-        <p class="kicker">1</p>
-        <h2>Log the Action</h2>
-        <p class="muted">Name the deed, the other person, and the hours. Campus deeds earn Creo, not coins. Earlier coin records on /pumpup are kept.</p>
-      </article>
-      <article id="join-step-2">
-        <p class="kicker">2</p>
-        <h2>Both people say yes</h2>
-        <ol class="plain-steps" id="join-steps">
-          <li>You write what you did.</li>
-          <li>You send the other person a link.</li>
-          <li>They open it and tap yes.</li>
-          <li>The note stays on your phones until you both say yes.</li>
-          <li>Nothing is saved until you both agree.</li>
-        </ol>
-        <div class="join-explain" id="join-explain" hidden>
-          <label for="explain-question">Ask about these steps</label>
-          <input id="explain-question" maxlength="200" autocomplete="off" />
-          <button type="button" id="explain-join">Explain this to me</button>
-          <p id="explain-note" class="helper-note"></p>
-          <p id="explain-answer" role="status"></p>
-        </div>
-      </article>
-      <article>
-        <p class="kicker">3</p>
-        <h2>Carry Your Reputation</h2>
-        <p class="muted">Export a backup of your book, or print the volunteer-hours report for a grant.</p>
-      </article>
-    </div>
-    <div class="split">
-      <article class="card">
-        <h2>No crypto to log</h2>
-        <p class="muted">Deeds and campus Creo do not need a coin. Paying in  needs a wallet.</p>
-      </article>
-      <article class="card">
-        <h2>Tamper-evident time</h2>
-        <p class="muted">Both signatures plus a daily fingerprint you can check on the phone. Health data is not written.</p>
-      </article>
-      <article class="card">
-        <h2>Local clearing</h2>
-        <p class="muted">Campus and co-op Creo clear inside the group. One verified deed is one campus Creo, spent once.</p>
-      </article>
-    </div>
-    <div class="onboard" id="onboarding">
-      <p class="kicker">Five steps</p>
-      <h2>Start a receipt</h2>
-      <p class="dots" id="onboard-dots" aria-live="polite">1 of 5</p>
-      <div class="screen" data-screen="1">
-        <h3>Sign in with a passkey</h3>
-        <p>On the exchange, save a passkey. The phone asks for fingerprint, face, or its PIN. This browser stores only the credential id. It does not hold a key or a seed. The passphrase still locks the book.</p>
-        <p class="later">Google and email: later.</p>
-        <p><button type="button" data-next="2">Continue with this device</button></p>
+
+  <!-- =================================================================
+       VIEW 1: Workflow Canvas (3-Pane Dotted-Grid Layout)
+       ================================================================= -->
+  <main id="view-canvas" class="workspace" aria-label="Workflow Canvas View">
+    <!-- Left Rail: 7-Step Process List & Legends -->
+    <aside class="left-rail" aria-label="7-step process list">
+      <div>
+        <h2 class="rail-heading">
+          <span>7-Step Process</span>
+          <span id="steps-done-count">0/7</span>
+        </h2>
+        <ol class="step-list" id="left-step-list"></ol>
       </div>
-      <div class="screen" data-screen="2" hidden>
-        <h3>Choose a circle</h3>
-        <div class="choices" id="circle-choices">
-          <button type="button" data-circle="Garden/Tool Library">Garden / Tool Library</button>
-          <button type="button" data-circle="Peer Tutoring">Peer Tutoring</button>
-          <button type="button" data-circle="Local Service">Local Service</button>
-          <button type="button" data-circle="Personal Log">Personal Log</button>
+
+      <div class="legend-card" aria-label="Status legends">
+        <h3 class="rail-heading" style="margin-bottom: 8px;">Legend</h3>
+        <div class="legend-list">
+          <div class="legend-row"><span class="legend-dot done"></span><span>Completed phase</span></div>
+          <div class="legend-row"><span class="legend-dot active"></span><span>Active step (pulsing beacon)</span></div>
+          <div class="legend-row"><span class="legend-dot pending"></span><span>Pending step</span></div>
+          <div class="legend-row"><span class="legend-diamond"></span><span>Decision gate (Ready to Tape?)</span></div>
+          <div class="legend-row"><span class="legend-dash"></span><span>Iteration loop (Return to Step 3)</span></div>
         </div>
       </div>
-      <div class="screen" data-screen="3" hidden>
-        <h3>Receipt</h3>
-        <form id="receipt-draft">
-          <label for="deed-what">What</label>
-          <input id="deed-what" name="what" required maxlength="160" placeholder="Tutoring hour, tool loan, cleanup" />
-          <label for="deed-who">With whom</label>
-          <input id="deed-who" name="who" required maxlength="80" placeholder="Their handle" />
-          <label for="deed-photo">Optional photo</label>
-          <input id="deed-photo" name="photo" type="file" accept="image/*" />
-          <p class="note">The photo stays on this phone. It is not uploaded.</p>
-          <p><button class="cta" type="submit" disabled>Record Receipt</button></p>
-          <p class="note">View only for now. A Health session is recorded in the gym.</p>
-        </form>
+
+      <div class="cap-card" aria-label="Daily Creo cap status">
+        <div class="cap-stats">
+          <span class="cap-big" id="rail-cap-count">0 / 25</span>
+          <span class="cap-rate">0.02 Creo / deed</span>
+        </div>
+        <div class="cap-bar">
+          <div class="cap-bar-fill" id="rail-cap-fill"></div>
+        </div>
+        <p class="cap-sub" id="rail-creo-total">0.00 Creo recorded today · Local-only ledger</p>
       </div>
-      <div class="screen" data-screen="4" hidden>
-        <h3>Recipient confirms</h3>
-        <p>Share this link or its QR. They open it and tap Confirm Deed. Nothing is verified until they do.</p>
-        <p><a id="confirm-link" href="/exchange?group=campus#exchange">/exchange?group=campus#exchange</a></p>
-        <div id="confirm-qr"></div>
-        <p class="hero-actions"><a class="cta" id="confirm-deed" href="/exchange?group=campus#exchange">Confirm Deed</a> <button type="button" data-next="5">See the receipt card</button></p>
+    </aside>
+
+    <!-- Central Dotted-Grid Canvas -->
+    <section class="canvas-pane" id="canvas-pane" aria-label="Interactive dotted-grid workflow canvas">
+      <div class="canvas-hint-bar">
+        <span class="beacon-pill" aria-hidden="true"></span>
+        <span>Click any phase node to inspect &amp; edit. <strong id="canvas-active-label">Active: Step 1</strong></span>
       </div>
-      <div class="screen" data-screen="5" hidden>
-        <article class="receipt" id="receipt-card">
-          <p class="receipt-name">IdidIt (verified receipt)</p>
-          <p><span class="badge-ok">Verified by both parties</span></p>
-          <p id="receipt-summary"></p>
-          <p class="note" id="receipt-time">Timestamp appears after both sign.</p>
-          <p class="note">Both signatures sit on the two books. The daily Merkle root is the fingerprint.</p>
-          <p><a href="/exchange?group=campus#exchange">Merkle proof</a></p>
-          <p class="note">This card is the shape of a finished receipt. It is a receipt only after the other person attests. The receipt stays on the phone. A hash can be written to the testnet topic. Health data is not written.</p>
+
+      <div class="canvas-sizer" id="canvas-sizer">
+        <div class="canvas-stage" id="canvas-stage">
+          <!-- Fixed-dimension SVG connector layer -->
+          <svg class="canvas-svg" width="960" height="1040" viewBox="0 0 960 1040" fill="none" aria-hidden="true">
+            <defs>
+              <marker id="arrow-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"></path>
+              </marker>
+              <marker id="arrow-yes" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"></path>
+              </marker>
+              <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"></path>
+              </marker>
+            </defs>
+
+            <!-- Vertical Main Spine Connectors (Nodes at x=340, w=280, center x=480) -->
+            <path d="M 480 120 L 480 154" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
+            <path d="M 480 256 L 480 290" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
+            <path d="M 480 392 L 480 426" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
+            <path d="M 480 528 L 480 562" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
+            <path d="M 480 664 L 480 698" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
+            <path d="M 480 822 L 480 860" stroke="#059669" stroke-width="3" marker-end="url(#arrow-yes)"></path>
+
+            <!-- Iteration Loop: Gate (Step 6) NO -> back to Step 3 -->
+            <path d="M 340 760 L 298 760 Q 280 760 280 742 L 280 358 Q 280 340 298 340 L 334 340" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow-loop)"></path>
+            <rect x="242" y="532" width="76" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"></rect>
+            <text x="280" y="547" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">NO · Revise</text>
+
+            <!-- YES label on Step 6 -> 7 -->
+            <rect x="492" y="830" width="84" height="20" rx="10" fill="#ecfdf5" stroke="#6ee7b7"></rect>
+            <text x="534" y="844" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">YES · Tape</text>
+
+            <!-- Subtle Side-Card Connector Hints -->
+            <path d="M 272 86 L 340 86" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 272 340 L 340 340" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 272 612 L 340 612" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 620 140 L 680 140" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 620 356 L 680 356" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 620 584 L 680 584" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+            <path d="M 620 820 L 680 820" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
+          </svg>
+
+          <!-- Main 7 Phase Nodes injected via JS -->
+          <div id="canvas-nodes"></div>
+
+          <!-- Supporting Side Cards (Left Column, x=16, w=256) -->
+          <article class="side-card" style="left: 16px; top: 28px; --card-accent: #4f46e5;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Stakeholder Reviews</span>
+            </div>
+            <ul>
+              <li>Self-check accuracy before taping</li>
+              <li>Optional peer witness sign-off</li>
+              <li>Third Seat retains final authority</li>
+            </ul>
+          </article>
+
+          <article class="side-card" style="left: 16px; top: 274px; --card-accent: #7c3aed;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Documentation</span>
+            </div>
+            <ul>
+              <li>Per-phase notes saved locally</li>
+              <li>Deliverables checklist per stage</li>
+              <li>Exportable JSON receipt ledger</li>
+            </ul>
+          </article>
+
+          <article class="side-card" style="left: 16px; top: 550px; --card-accent: #d97706;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+              <span>Iteration Loop</span>
+            </div>
+            <p>If Step 6 ("Ready to Tape?") fails a check, follow the dashed amber loop back to Step 3 to refine the prompt, proof tag, or deliverables.</p>
+          </article>
+
+          <!-- Supporting Side Cards (Right Column, x=680, w=260) -->
+          <article class="side-card" style="left: 680px; top: 28px; width: 260px; --card-accent: #be123c;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                <line x1="12" y1="9" x2="12" y2="13"></line>
+                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+              </svg>
+              <span>Critical Dependencies</span>
+            </div>
+            <ul>
+              <li>Activity title must be non-empty</li>
+              <li>Daily cap under 25 taped deeds</li>
+              <li>Browser local storage enabled</li>
+            </ul>
+          </article>
+
+          <article class="side-card" style="left: 680px; top: 274px; width: 260px; --card-accent: #0284c7;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Total Timeline</span>
+            </div>
+            <ul>
+              <li>Steps 1–2 (Intent &amp; Scope): ~1 min</li>
+              <li>Steps 3–4 (Draft &amp; Proof): ~2 min</li>
+              <li>Steps 5–7 (Check &amp; Tape): ~1 min</li>
+            </ul>
+          </article>
+
+          <article class="side-card" style="left: 680px; top: 512px; width: 260px; --card-accent: #0d9488;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+              <span>Recommended Tools</span>
+            </div>
+            <ul>
+              <li>Y Board "ididit" prompt builder</li>
+              <li>Local photo preview attachment</li>
+              <li>Pillar prefill chips (Want–Duty)</li>
+            </ul>
+          </article>
+
+          <article class="side-card" style="left: 680px; top: 748px; width: 260px; --card-accent: #059669;">
+            <div class="side-card-head">
+              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+              <span>Success Metrics</span>
+            </div>
+            <div class="metric-grid">
+              <div class="metric-box">
+                <div class="metric-val">0.02</div>
+                <div class="metric-lbl">Creo / deed</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val">25/day</div>
+                <div class="metric-lbl">Daily cap</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val" id="metric-taped-today">0</div>
+                <div class="metric-lbl">Taped today</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-val" id="metric-completion">0%</div>
+                <div class="metric-lbl">Flow complete</div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Inspector Panel -->
+    <aside class="inspector" aria-label="Step inspector and controls">
+      <div class="inspector-header">
+        <div class="inspector-top-row">
+          <span class="step-pill" id="insp-pill">Step 1 of 7</span>
+          <div class="step-nav-btns">
+            <button type="button" class="btn btn-sm" id="insp-prev" aria-label="Previous step">← Prev</button>
+            <button type="button" class="btn btn-sm" id="insp-next" aria-label="Next step">Next →</button>
+          </div>
+        </div>
+        <h2 class="inspector-title" id="insp-title">Intent &amp; Pillar</h2>
+        <p class="inspector-plain" id="insp-explain"></p>
+      </div>
+
+      <!-- Pillar-Specific AI Prefill Recommendations -->
+      <section class="panel-section" aria-labelledby="rec-heading">
+        <h3 class="section-title" id="rec-heading">
+          <span>AI Prefill Recommendations</span>
+          <span class="saved-tag" id="insp-active-pillar-tag">Did</span>
+        </h3>
+        <div class="pillar-row" id="insp-pillar-chips" role="group" aria-label="Select pillar"></div>
+        <div class="rec-list" id="insp-rec-list"></div>
+      </section>
+
+      <!-- Review & Edit Inputs -->
+      <section class="panel-section" aria-labelledby="edit-heading">
+        <h3 class="section-title" id="edit-heading">
+          <span>Review &amp; Edit Deed</span>
+          <span class="saved-tag" id="save-indicator">Saved locally</span>
+        </h3>
+        <div class="field">
+          <label for="input-title">Activity Title</label>
+          <input type="text" id="input-title" placeholder="e.g., Worked on lgme.app UI/UX for 2 hours" maxlength="140" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label for="input-duration">Duration / Scope</label>
+            <input type="text" id="input-duration" placeholder="e.g., 2 hours" maxlength="40" />
+          </div>
+          <div class="field">
+            <label for="input-proof">Proof Tag</label>
+            <input type="text" id="input-proof" placeholder="e.g., Screenshot / Log" maxlength="60" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="input-witness">Witness / Stakeholder</label>
+          <input type="text" id="input-witness" placeholder="Self-attested or peer alias" maxlength="60" />
+        </div>
+        <div class="field">
+          <label for="input-summary">Description / Evidence Summary</label>
+          <textarea id="input-summary" placeholder="Plain summary of what was done and verified..."></textarea>
+        </div>
+        <div class="field">
+          <label for="input-photo">Optional Local Photo Preview (stays on device)</label>
+          <input type="file" id="input-photo" accept="image/*" />
+          <div class="photo-preview-box" id="insp-photo-box" hidden>
+            <img id="insp-photo-img" alt="Attached local preview" src="" />
+            <div class="photo-meta">
+              <div class="photo-name" id="insp-photo-name"></div>
+              <div>Stored locally in preview</div>
+            </div>
+            <button type="button" class="btn btn-sm" id="insp-photo-clear">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Per-Phase Deliverables Checklist -->
+      <section class="panel-section" aria-labelledby="deliv-heading">
+        <h3 class="section-title" id="deliv-heading">
+          <span>Phase Deliverables</span>
+          <span class="saved-tag" id="deliv-count">0/0</span>
+        </h3>
+        <div class="checklist" id="insp-checklist"></div>
+      </section>
+
+      <!-- Per-Phase Notes -->
+      <section class="panel-section" aria-labelledby="notes-heading">
+        <h3 class="section-title" id="notes-heading">
+          <span>Phase Notes</span>
+          <span class="saved-tag" id="notes-phase-label">Step 1</span>
+        </h3>
+        <div class="field">
+          <label for="input-phase-notes" class="sr-only" style="position:absolute;left:-9999px;">Notes for active phase</label>
+          <textarea id="input-phase-notes" placeholder="Add private notes for this phase. Automatically saved to localStorage..."></textarea>
+        </div>
+      </section>
+
+      <!-- Primary Step & Tape Actions -->
+      <div class="action-stack">
+        <div id="insp-feedback" class="status-banner" hidden role="status"></div>
+        <button type="button" class="btn btn-primary" id="btn-mark-done">Mark Step Complete &amp; Continue →</button>
+        <button type="button" class="btn btn-tape" id="btn-tape-confirm">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>TAPE &amp; CONFIRM (+0.02 Creo)</span>
+        </button>
+      </div>
+
+      <!-- Dashboard Summary & Recent Taped History -->
+      <section class="panel-section" aria-labelledby="history-heading">
+        <h3 class="section-title" id="history-heading">
+          <span>Dashboard Summary &amp; History</span>
+          <button type="button" class="btn btn-sm" id="btn-export-json">Export JSON</button>
+        </h3>
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <strong id="sum-today">0/25</strong>
+            <span>Today Cap</span>
+          </div>
+          <div class="summary-stat">
+            <strong id="sum-creo">0.00</strong>
+            <span>Creo Earned</span>
+          </div>
+          <div class="summary-stat">
+            <strong id="sum-total">0</strong>
+            <span>All Taped</span>
+          </div>
+        </div>
+        <div class="history-list" id="history-list"></div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- =================================================================
+       VIEW 2: Y Board View
+       ================================================================= -->
+  <section id="view-yboard" class="yboard-wrap" hidden aria-label="Y Board View">
+    <div class="yboard-hero">
+      <div>
+        <h1>Y Board · Ecosystem &amp; Assist</h1>
+        <p>Local-first hub connecting <strong>lgme.app</strong>, <strong>egonomicanonymous.live</strong>, and <strong>hederica.com</strong>. Turn a quick activity into a structured Step 4 deed, share inquiries, and track milestone plans—stored privately on your device.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="yb-jump-canvas">← Back to Workflow Canvas</button>
+    </div>
+
+    <!-- Combined Ecosystem Overview -->
+    <div class="eco-grid" aria-label="Combined Ecosystem Overview">
+      <article class="eco-card" style="--eco-color: #059669;">
+        <div class="eco-head">
+          <span class="eco-domain">lgme.app</span>
+          <span class="status-badge is-live">● Active Local</span>
+        </div>
+        <p class="eco-desc">Guided 7-step visual workflow (v1), pillar prefill engine, deliverables checklist, and on-device Creo deed ledger (0.02 Creo / 25 daily cap).</p>
+        <div class="eco-foot">
+          <span id="eco-lgme-stat">0 deeds taped today</span>
+          <span>Local-first v1</span>
+        </div>
+      </article>
+
+      <article class="eco-card" style="--eco-color: #0284c7;">
+        <div class="eco-head">
+          <span class="eco-domain">egonomicanonymous.live</span>
+          <span class="status-badge is-ref">○ Reference Book</span>
+        </div>
+        <p class="eco-desc">Public record framing self-restraint, Third Seat authority, and barrier checks. Linked here as conceptual reference without live network polling.</p>
+        <div class="eco-foot">
+          <span>Status: Local snapshot</span>
+          <span>No external write</span>
+        </div>
+      </article>
+
+      <article class="eco-card" style="--eco-color: #d97706;">
+        <div class="eco-head">
+          <span class="eco-domain">hederica.com</span>
+          <span class="status-badge is-sim">◐ Simulation Ready</span>
+        </div>
+        <p class="eco-desc">Settlement and attestation architecture target. All deeds created in this v1 page remain strictly in localStorage until explicitly exported.</p>
+        <div class="eco-foot">
+          <span>Mode: On-device</span>
+          <span>0.02 Creo cap</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="yboard-main-grid">
+      <!-- AI Assist "ididit" One-Complete Prompt Generator -->
+      <section class="yb-card" aria-labelledby="ididit-heading">
+        <div class="yb-card-head">
+          <h2 class="yb-card-title" id="ididit-heading">
+            <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <span>AI Assist “ididit” Prompt Generator</span>
+          </h2>
+          <span class="saved-tag">One-complete → Step 4</span>
+        </div>
+
+        <div class="field">
+          <label for="yb-activity-input">Describe what you did (plain language)</label>
+          <textarea id="yb-activity-input" placeholder='e.g., "worked on lgme.app development on ui/ux for 2 hours"'></textarea>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="yb-pillar-select">Pillar</label>
+            <select id="yb-pillar-select">
+              <option value="Auto">Auto-detect</option>
+              <option value="Want">Want</option>
+              <option value="Did">Did</option>
+              <option value="Sell">Sell</option>
+              <option value="Wish">Wish</option>
+              <option value="Duty">Duty</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="yb-photo-input">Optional Photo Preview (local only)</label>
+            <input type="file" id="yb-photo-input" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="photo-preview-box" id="yb-photo-box" hidden>
+          <img id="yb-photo-img" alt="Y Board local photo preview" src="" />
+          <div class="photo-meta">
+            <div class="photo-name" id="yb-photo-name"></div>
+            <div>Ready to attach to Step 4</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="yb-photo-clear">Remove</button>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" class="btn btn-primary" id="yb-generate-btn">Generate Structured Prompt</button>
+          <button type="button" class="btn btn-tape" id="yb-send-step4" style="min-height:36px;">Send to Step 4 →</button>
+          <button type="button" class="btn" id="yb-copy-prompt">Copy</button>
+        </div>
+
+        <div class="prompt-output" id="yb-prompt-output">Click "Generate Structured Prompt" to convert your quick note into a Step 4-ready deed record.</div>
+      </section>
+
+      <!-- Community Inquiry & Assist Feed -->
+      <section class="yb-card" aria-labelledby="feed-heading">
+        <div class="yb-card-head">
+          <h2 class="yb-card-title" id="feed-heading">
+            <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Community Inquiry &amp; Assist Feed</span>
+          </h2>
+          <span class="saved-tag">Local Board</span>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="feed-author">Display Alias</label>
+            <input type="text" id="feed-author" placeholder="e.g., Builder" maxlength="32" />
+          </div>
+          <div class="field">
+            <label for="feed-cat">Category</label>
+            <select id="feed-cat">
+              <option value="Inquiry">Inquiry</option>
+              <option value="Assist">Assist</option>
+              <option value="Build Log">Build Log</option>
+              <option value="Review">Review</option>
+              <option value="Milestone">Milestone</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="feed-message">Message</label>
+          <textarea id="feed-message" placeholder="Ask a question, offer help, or log a local milestone..." style="min-height: 60px;"></textarea>
+        </div>
+        <button type="button" class="btn btn-primary" id="feed-post-btn">Post to Local Feed</button>
+
+        <div class="filter-row" id="feed-filters" role="group" aria-label="Filter feed by category"></div>
+        <div class="post-list" id="feed-list"></div>
+      </section>
+    </div>
+
+    <!-- Progress Updates & Plan Schedule Grid -->
+    <section class="yb-card" aria-labelledby="schedule-heading">
+      <div class="yb-card-head">
+        <h2 class="yb-card-title" id="schedule-heading">
+          <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Progress Updates &amp; Plan Schedule</span>
+        </h2>
+        <span class="saved-tag">Roadmap Snapshot</span>
+      </div>
+      <div class="schedule-grid">
+        <article class="schedule-card">
+          <strong>Self-Contained v1 Canvas</strong>
+          <p>3-pane dotted-grid layout with embedded CSS, fixed inline SVG sizing, and pulsing active beacon.</p>
+          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>lgme.app</span></div>
         </article>
-        <p class="hero-actions">
-          <a class="cta" href="/campus#hours-report">Add to Report</a>
-          <a class="cta" href="/exchange?group=campus#exchange">Trade for Campus Creo</a>
-          <button type="button" id="onboard-done" data-next="1">Done</button>
-        </p>
+        <article class="schedule-card">
+          <strong>Local-First Deed Ledger</strong>
+          <p>0.02 Creo rate with 25/day cap counter, deliverables checklist, and JSON export saved in localStorage.</p>
+          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>On-device</span></div>
+        </article>
+        <article class="schedule-card">
+          <strong>Y Board “ididit” Bridge</strong>
+          <p>One-click prompt generator with optional local photo preview routing directly into Step 4.</p>
+          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>Workflow</span></div>
+        </article>
+        <article class="schedule-card">
+          <strong>Mobile Viewport Audit</strong>
+          <p>Responsive stacking validated for Samsung Galaxy S24 Ultra and standard narrow phone screens.</p>
+          <div class="schedule-meta"><span style="color:#d97706;font-weight:700;">◐ In Progress</span><span>QA</span></div>
+        </article>
+        <article class="schedule-card">
+          <strong>Egonomic Book Alignment</strong>
+          <p>Keep Third Seat notes and barrier checks aligned with egonomicanonymous.live documentation.</p>
+          <div class="schedule-meta"><span style="color:#0284c7;font-weight:700;">○ Planned</span><span>Reference</span></div>
+        </article>
+        <article class="schedule-card">
+          <strong>Hederica Settlement Hook</strong>
+          <p>Future opt-in handoff from exported local JSON receipts into testnet/mainnet verification tools.</p>
+          <div class="schedule-meta"><span style="color:#0284c7;font-weight:700;">○ Planned</span><span>hederica.com</span></div>
+        </article>
       </div>
-    </div>
+    </section>
   </section>
-  <section id="glossary" hidden>
-    <p class="kicker">Glossary</p>
-    <h2>Eight words</h2>
-    <p class="muted">Easy read keeps the eight book words. Precise swaps each name for the narrower one, including the order line. The five lines below are the everyday names. <a href="/glossary">Open the glossary page</a>.</p>
-    <table class="gloss">
-      <thead><tr><th>Framework term</th><th>Front-end human primitive</th><th>Practical everyday function</th></tr></thead>
-      <tbody>
-        <tr>
-          <td data-label="Framework term">Tape / Constitutive Record</td>
-          <td data-label="Front-end human primitive">Public Ledger / Verified Receipt</td>
-          <td data-label="Practical everyday function">An immutable proof of completed work everyone can inspect.</td>
-        </tr>
-        <tr>
-          <td data-label="Framework term">Third Seat</td>
-          <td data-label="Front-end human primitive">The person's seat</td>
-          <td data-label="Practical everyday function">The Third Seat is your seat, held by you alone, with equal standing beside the state and the firm. You may decline any exchange at no cost, no unpublished rule can bind you, and any hold on your exchange must give a reason and can be challenged, decided within 7 days or it lapses. Holds the law requires are cited, recorded, and kept no broader or longer than the law demands.</td>
-        </tr>
-        <tr>
-          <td data-label="Framework term">Quiet Print</td>
-          <td data-label="Front-end human primitive">Hidden Issuance / Shadow Dilution</td>
-          <td data-label="Practical everyday function">Creating money or promises off-schedule behind closed doors.</td>
-        </tr>
-        <tr>
-          <td data-label="Framework term">Floor</td>
-          <td data-label="Front-end human primitive">Basic Needs Reserve</td>
-          <td data-label="Practical everyday function">Food, shelter, and essentials secured prior to speculative spending.</td>
-        </tr>
-        <tr>
-          <td data-label="Framework term">Issue / Named Bill</td>
-          <td data-label="Front-end human primitive">Peer Promise / Mutual Credit</td>
-          <td data-label="Practical everyday function">A non-cash IOU directly tied to human effort, not speculative debt.</td>
-        </tr>
-      </tbody>
-    </table>
-    <table class="map">
-      <thead><tr><th>Easy read</th><th>Precise</th><th>Also</th></tr></thead>
-      <tbody>
-        <tr><td>Mint</td><td>Fair launch</td><td>Same schedule for everyone. No private drop</td></tr>
-        <tr><td>Charge</td><td>Risk-adjusted fee</td><td>Same price. No VIP</td></tr>
-        <tr><td>Agent</td><td>Registrar</td><td>The app can explain. It cannot tap pay</td></tr>
-        <tr><td>Thin</td><td>Informational spread</td><td>A wide number is the honest price</td></tr>
-        <tr><td>Desert</td><td>Residual value</td><td>What's left. Even if it's nothing</td></tr>
-      </tbody>
-    </table>
-    <p class="muted">Also said, and not a new step. Provenance is where it came from. A refusal is: you tap no, and the no stays on the record.</p>
-  </section>
-  <section class="topsecret">
-    <span class="badge">ARCHIVE · NOT AN OFFER</span>
-    <h2>Sovereign Provenance Protocol — design research</h2>
-    <p class="muted">The October 2026 seigniorage note is kept. It is not a solicitation, not a token sale, and not the live mission. The live mission is the Hederica charter.</p>
-    <p><a href="/charter" style="color:#f87171; font-weight:600;">Read the charter</a> · <a href="/docs/SPP_Individual_Seigniorage_VC_Brief.md" download style="color:#f87171;">Archived note (MD)</a> · <a href="/spp" style="color:#f87171;">Full archive</a></p>
-  </section>
-  <p class="muted" style="margin-top:1.25rem;"><a href="/why-must-we">Why Must We</a> — duality, unitarity, and the Sovereign Provenance Protocol.</p>
-  <p class="muted"><a href="/sop">SOP</a> — a proposed standard operating procedure for the post-bureaucratic economy. Floor, then mint, issue, tape, charge, registrar, thin, residual. Not a description of what this site already runs. <a href="/docs/lgme_SOP_Post_Bureaucratic_Economy.md" download>Note (MD)</a></p>
-  <p class="muted"><a href="/gem" data-set-view="gem">Gem</a> — a research view for drafting an IDidIt receipt and checking a line against the order. Drafts stay on this device. The tape list reads the testnet attestation topic. Not an offer, and not a mint.</p>
-  <section id="exchange-home">
-    <p class="kicker">#LeGoMiego · $LGME</p>
-    <p><a class="enter" href="/exchange">Exchange</a></p>
-    <p class="muted">The exchange sits under this button. The Third Seat is your seat, held by you alone, with equal standing beside the state and the firm. You may decline any exchange at no cost, no unpublished rule can bind you, and any hold on your exchange must give a reason and can be challenged, decided within 7 days or it lapses. Holds the law requires are cited, recorded, and kept no broader or longer than the law demands. The only check is an X handle. It stays in this browser. Not a new coin, and not the enrollment pilot. Not written to Hedera.</p>
-    <p>Contribution, participation welcome. X Money to <a href="https://x.com/Trancesage">@Trancesage</a>. Send it from the Money tab on X. This page does not hold it.</p>
-    <h2>The system isn’t broken. It’s working exactly as intended.</h2>
-    <p class="muted">Let’s make the economy work for everyone. <a href="https://lgme.app">$LGME</a></p>
-    <div class="plates">
-      <a href="https://x.com/Trancesage/status/2111605929862967314"><img class="ego" src="/unconstrained-ego.jpg" width="768" height="1152" alt="Inequality isn’t a math error. It’s the unconstrained ego." /></a>
-    </div>
-    <p class="muted">Voice of <a href="https://x.com/Trancesage">@Trancesage</a>. The ego is on the plate. The full psychoanalytic breakdown is on <a href="https://www.egonomicanonymous.live/psychology">Psychology</a>.</p>
-  </section>
-  <section id="hederica">
-    <p class="kicker">Hederica</p>
-    <h2>A public book for work the banks never counted.</h2>
-    <p class="muted">The aim is a cooperative, not a charity. Members would record civic work for one another — one member, one vote — instead of running a speculative mint. The blind spot is real. Informal human capital, a neighbor helped, a lesson given, a walkway cleared, never reaches a balance sheet, because the old rails cost more to clear than the act is worth.</p>
-    <p class="muted">Surplus, if any, would return by use, after the floor. It would not be a dividend on a holding. A manager’s wage, if one is ever paid, would be employment set in advance by the members. It would not be a claim on other people’s hours, and this site pays no wage today.</p>
-    <p class="muted">No cooperative is formed. No membership is offered on this page. It is not a 501(c)(3) and not a credit union. An hour here is not cash, not a deposit, not a security, and not a token offered for sale. It does not move money. Nothing on this page is anchored or written to Hedera. <a href="/charter">The charter</a> lists the rules and what counsel still has to file.</p>
-    <h2>1. The core thesis: recording lost, unrecorded value</h2>
-    <p class="muted">In conventional economies, vast amounts of real wealth are permanently lost because the administrative and verification costs exceed the face value of the act:</p>
-    <ul class="muted">
-      <li>Helping an elderly neighbor move groceries</li>
-      <li>Forty-five minutes of unbilled peer chemistry tutoring in a dorm</li>
-      <li>Clearing snow off a community walkway</li>
-      <li>Mentoring a freshman or organizing a campus cleanup</li>
-    </ul>
-    <p class="muted">Because traditional banking rails demand $0.30 + 2.9% per swipe and require contracts, invoices, and accounting departments, these high-value societal contributions vanish from balance sheets.</p>
-    <p class="muted">Campus deeds earn Creo, not coins. Earlier coin records on /pumpup are kept. Not written to Hedera.</p>
-    <p class="muted"><a href="/hederica">Open Hederica</a></p>
-  </section>
-  <img class="fishbowl" src="/lgme-fishbowl.jpg" alt="Fishbowl." />
-  <p class="kicker">lgme · #LeGoMiEgo</p>
-  <h1>They printed the money. We are keeping the book.</h1>
-  <p class="muted">Floor stays senior. Same rules bind state, firm, and person. If it cannot be shown, it is not policy.</p>
-  <p class="muted">In force — Barrier checks recorded. Residual, mint window, Floor change, agent action, and single-seat exception all closed under prior naming, default-closed, Floor seniority, constitutive tape, and seat symmetry.</p>
-  <p class="muted">L2 in force — Amendment path cannot be shortened in the same act. One full public cycle and a second independent reading required. An attempt to waive writes nothing.</p>
-  <section id="sovereignty">
-    <p class="kicker">Sovereignty</p>
-    <h2>Final and absolute authority</h2>
-    <p class="muted">Sovereignty simply means final and absolute authority. Therefore, those who have it are not subject to any outside authority on Earth.</p>
-    <p class="muted">The Declaration of Independence was the ultimate expression of the sovereignty of the people. This is exactly what Thomas Jefferson was expressing when he wrote, “Governments are instituted among Men, deriving their just powers from the consent of the governed.”</p>
-    <p class="muted">The people have the ultimate authority. The government is an agent of the people. The sovereign people can therefore “alter or abolish” the government as they see fit and institute a new government, “laying its foundation on such principles and organizing its powers in such form, as to them shall seem most likely to effect their Safety and Happiness.”</p>
-    <p class="muted">In the book the Third Seat is your seat, held by you alone. Same rules bind all three. Sovereignty is the refusal of any line that skipped the order or cannot be shown.</p>
-    <p class="muted"><a href="https://github.com/Cryptobusi/lgme/blob/main/docs/Sovereignty_Jefferson.md">Full note →</a></p>
-  </section>
-  <section id="tape">
-    <p><strong>Not written to Hedera.</strong></p>
-    <p class="kicker">Tape</p>
-    <h2>Examples</h2>
-    <p class="muted">The friendly site is the front end. These topic IDs are examples. Not written to Hedera.</p>
-    <p class="muted">Whitepaper: example 0.0.10917616<br>Commentary: example 0.0.10917607<br>Barrier checks: example 0.0.10917585<br>Status snapshot (12 Oct): example 0.0.10917624<br>Enrollment pilot rules: example 0.0.10917853<br>Enrollment design note: example 0.0.10917981<br>Enrollment example: example 0.0.10918058<br>First Person Credentials evaluation: example 0.0.10918126<br>True Quadratic Cost: example 0.0.10918175<br>Attested utility telemetry schema: example 0.0.10918220<br>Accounting fixes implementation outline: example 0.0.10918378<br>Epoch parameters: example 0.0.10918419<br>Second test comparison: example 0.0.10918510<br>Status for next follow-up (13 Oct v2): example 0.0.10918678<br>Epoch boundaries &amp; score decay: example 0.0.10917935<br>Contract accounting fixes: example 0.0.10917944<br>Attested utility inputs: example 0.0.10918021<br>Accounting fixes reference: example 0.0.10918033<br>Status snapshot (13 Oct): example 0.0.10918042</p>
-    <p class="muted">Example list, 16 October 2026. Easy read is the default. Precise changes the eight names. The glossary keeps both columns.</p>
-    <p class="muted"><a href="/docs/Status_Snapshot_2026-10-16.md" download>Status snapshot (16 Oct 2026) →</a> · <a href="/docs/Status_for_Next_Followup_2026-10-15.md" download>Status for next follow-up (15 Oct) →</a> · <a href="/docs/Status_Snapshot_2026-10-15.md" download>Status snapshot (15 Oct 2026) →</a> · <a href="/docs/Status_for_Next_Followup_2026-10-13_v2.md" download>Status for next follow-up (13 Oct v2) →</a> · <a href="/docs/Status_Snapshot_2026-10-13.md" download>Status snapshot (13 Oct 2026) →</a> · <a href="https://github.com/Cryptobusi/lgme/blob/main/docs/Tape_and_Inscription_Plan.md">Example plan →</a> · <a href="/docs/Tape_and_Inscription_Plan.md" download>Download plan (MD)</a></p>
-  </section>
-  <p class="muted"><a href="/">Desk</a> · <a href="/gym/covenant">Member Covenant</a> · <a href="/disclosures">Disclosures</a> · <a href="/disclaimer">Disclaimer (Live beta v.5)</a> · <a href="/privacy">Privacy</a> · <a href="/gym/health-data">Health data notice</a> · <a href="/gym/breach-plan">Report a problem</a> · Not an offer. Not an investment.</p>
-  <script src="/js/vendor/qrcode.js"></script>
-  <script src="/js/home-menu.js"></script>
-  <script type="module" src="/js/plain-view.mjs"></script>
-  <script type="module" src="/js/home-onboarding.mjs"></script>
-  <script type="module" src="/js/install-launch.mjs"></script>
-  <script type="module" src="/js/pwa-install.mjs"></script>
+
+  <footer class="site-foot">
+    <span>lgme v1 · Local-first guided workflow (all notes, checklists, posts &amp; taped history stay on this device).</span>
+    <span>
+      <a href="/privacy">Privacy</a> ·
+      <a href="/spp-framework">SPP framework</a> ·
+      <a href="/workflow">Workflow map</a>
+    </span>
+  </footer>
+
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -------------------------------------------------------------------
+         Constants & Workflow Schema
+         ------------------------------------------------------------------- */
+      const STORAGE_KEY = "lgme_v1_guided_workflow_state_v1";
+      const CREO_PER_DEED = 0.02;
+      const DAILY_CAP = 25;
+      const PILLARS = ["Want", "Did", "Sell", "Wish", "Duty"];
+      const FEED_CATEGORIES = ["All", "Inquiry", "Assist", "Build Log", "Review", "Milestone"];
+
+      const PHASES = [
+        {
+          id: 1,
+          short: "Intent & Pillar",
+          title: "1. Intent & Pillar",
+          desc: "Select a pillar (Want, Did, Sell, Wish, Duty) and name the deed.",
+          plain: "Start here: choose which pillar best matches your action and give it a clear, human-readable title. No wallet or account is needed—everything stays private on your device.",
+          color: "#4f46e5",
+          soft: "#eef2ff",
+          border: "#c7d2fe",
+          y: 28,
+          isGate: false,
+          deliverables: [
+            "Pick one active pillar (Want, Did, Sell, Wish, or Duty)",
+            "Enter a specific Activity Title",
+            "Confirm intent matches a real action or request"
+          ]
+        },
+        {
+          id: 2,
+          short: "Scope & Baseline",
+          title: "2. Scope & Baseline",
+          desc: "Define realistic duration, outcome, and clear boundaries.",
+          plain: "Set clear expectations: note how long the activity took (or will take) and write a concise summary so any reader immediately understands what is included.",
+          color: "#0284c7",
+          soft: "#f0f9ff",
+          border: "#bae6fd",
+          y: 162,
+          isGate: false,
+          deliverables: [
+            "Set duration or scope estimate",
+            "Write a 1–2 sentence description",
+            "Check that no sensitive personal data is included"
+          ]
+        },
+        {
+          id: 3,
+          short: "AI Prefill & Draft",
+          title: "3. AI Prefill & Draft",
+          desc: "Apply pillar recommendations or import from Y Board “ididit”.",
+          plain: "Save clicks with one-tap pillar recommendations right in this panel—or jump to the Y Board to turn a quick sentence into a structured prompt sent directly to Step 4.",
+          color: "#7c3aed",
+          soft: "#f5f3ff",
+          border: "#ddd6fe",
+          y: 296,
+          isGate: false,
+          deliverables: [
+            "Review or apply a pillar prefill recommendation",
+            "Ensure title and summary read cleanly",
+            "Refine details if returning from the Decision Gate"
+          ]
+        },
+        {
+          id: 4,
+          short: "Proof & Artifact",
+          title: "4. Proof & Artifact",
+          desc: "Add proof tag, optional local photo preview, and phase notes.",
+          plain: "Attach lightweight evidence so your record holds up later. Name the proof type (e.g., UI screenshot, build log, session summary) and optionally pick a local photo preview.",
+          color: "#0d9488",
+          soft: "#f0fdfa",
+          border: "#99f6e4",
+          y: 430,
+          isGate: false,
+          deliverables: [
+            "Fill in Proof Tag (log, screenshot, receipt, etc.)",
+            "Attach optional local photo preview (stays on device)",
+            "Save any context notes for this phase"
+          ]
+        },
+        {
+          id: 5,
+          short: "Stakeholder Check",
+          title: "5. Stakeholder Check",
+          desc: "Self-review accuracy and optionally note a peer witness.",
+          plain: "Before sealing the record, pause for a quick Third Seat review: is the claim honest, proportionate, and clear? Optionally add a peer alias if someone witnessed it.",
+          color: "#d97706",
+          soft: "#fffbeb",
+          border: "#fde68a",
+          y: 564,
+          isGate: false,
+          deliverables: [
+            "Verify title, pillar, and duration are accurate",
+            "Record witness alias (or mark Self-attested)",
+            "Confirm daily cap still has open slots"
+          ]
+        },
+        {
+          id: 6,
+          short: "Ready to Tape?",
+          title: "6. Ready to Tape?",
+          desc: "Decision gate: verify completeness before committing.",
+          plain: "Decision gate! If your title, scope, and proof tag look solid, take the YES path to Step 7 and press TAPE & CONFIRM. If something feels incomplete, loop back to Step 3 to revise.",
+          color: "#be123c",
+          soft: "#fff1f2",
+          border: "#fecdd3",
+          y: 698,
+          isGate: true,
+          deliverables: [
+            "Title is non-empty and specific",
+            "Proof tag or summary clearly supports the deed",
+            "Ready to commit locally (0.02 Creo)"
+          ]
+        },
+        {
+          id: 7,
+          short: "Tape & Confirm",
+          title: "7. Tape & Confirm",
+          desc: "Commit deed locally (+0.02 Creo, 25/day cap) to history.",
+          plain: "Final step! Click TAPE & CONFIRM below to record this deed locally in your Dashboard Summary & Recent Taped History ledger at 0.02 Creo (up to 25 deeds per day).",
+          color: "#059669",
+          soft: "#ecfdf5",
+          border: "#a7f3d0",
+          y: 860,
+          isGate: false,
+          deliverables: [
+            "Press TAPE & CONFIRM to log the deed",
+            "Verify +0.02 Creo appears in Today summary",
+            "Export JSON anytime for offline backup"
+          ]
+        }
+      ];
+
+      const PILLAR_RECS = {
+        Want: [
+          {
+            title: "Request Mobile UX Review",
+            duration: "30 mins",
+            proof: "Screen recording / checklist",
+            summary: "Asking for feedback on legibility, touch targets, and layout stacking on phone viewports."
+          },
+          {
+            title: "Seek Study Group Partner",
+            duration: "1 hour",
+            proof: "Shared agenda note",
+            summary: "Looking to walk through the 7-step workflow and compare local documentation habits."
+          }
+        ],
+        Did: [
+          {
+            title: "lgme.app UI/UX Workflow Session",
+            duration: "2 hours",
+            proof: "Local preview screenshot",
+            summary: "Refined responsive 3-pane dotted-grid workflow, SVG icon sizing, and local persistence."
+          },
+          {
+            title: "Ergatta 2,500m Tempo Row",
+            duration: "25 mins",
+            proof: "Session log & cadence",
+            summary: "Completed steady zone-3 rowing block with warm-up and cool-down mobility check."
+          }
+        ],
+        Sell: [
+          {
+            title: "Offer 1:1 Frontend Polish Session",
+            duration: "1 hour",
+            proof: "Session notes & diff",
+            summary: "Available to help simplify CSS layouts and improve mobile responsiveness without external CDNs."
+          },
+          {
+            title: "Peer Form Check & Pacing",
+            duration: "45 mins",
+            proof: "Co-signed recap note",
+            summary: "Structured feedback session covering setup, cadence, and safety cues."
+          }
+        ],
+        Wish: [
+          {
+            title: "One-Tap Offline Backup Export",
+            duration: "Design idea",
+            proof: "Feature note",
+            summary: "Wish to support encrypted local snapshots for easy migration between personal devices."
+          },
+          {
+            title: "Weekly Community Summary Digest",
+            duration: "Concept",
+            proof: "Y Board proposal",
+            summary: "A calm weekly roll-up highlighting completed milestones across the ecosystem."
+          }
+        ],
+        Duty: [
+          {
+            title: "Morning Mobility & Core Routine",
+            duration: "20 mins",
+            proof: "Daily check-in log",
+            summary: "Consistent daily movement habit covering thoracic openers, planks, and hip stability."
+          },
+          {
+            title: "Daily Build & Link Hygiene Check",
+            duration: "15 mins",
+            proof: "Verification log",
+            summary: "Reviewed local build status, confirmed zero broken imports, and archived clean notes."
+          }
+        ]
+      };
+
+      const DEFAULT_POSTS = [
+        {
+          id: "seed-1",
+          author: "Builder (Local Example)",
+          category: "Build Log",
+          text: "Redesigned the v1 page into a self-contained 7-step dotted-grid canvas with mobile stacking.",
+          ts: "Local starter",
+          replies: [
+            { author: "Reviewer", text: "Fixed SVG icon dimensions look clean on S24 Ultra viewports.", ts: "Local starter" }
+          ]
+        },
+        {
+          id: "seed-2",
+          author: "Member (Local Example)",
+          category: "Inquiry",
+          text: "What is the fastest way to turn a 2-hour build session into a taped record?",
+          ts: "Local starter",
+          replies: [
+            { author: "Guide", text: "Use the AI Assist ididit box on the left and click Send to Step 4.", ts: "Local starter" }
+          ]
+        },
+        {
+          id: "seed-3",
+          author: "Maintainer (Local Example)",
+          category: "Milestone",
+          text: "All notes, checklists, posts, and taped history stay strictly in localStorage with zero external CDNs.",
+          ts: "Local starter",
+          replies: []
+        }
+      ];
+
+      function getTodayKey() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function createDefaultState() {
+        return {
+          activeView: "canvas",
+          activeStep: 1,
+          completedSteps: [],
+          zoom: 1,
+          draft: {
+            pillar: "Did",
+            title: "",
+            duration: "",
+            proof: "",
+            witness: "Self-attested",
+            summary: "",
+            photoName: "",
+            photoData: ""
+          },
+          phaseNotes: {},
+          deliverables: {},
+          history: [],
+          yboard: {
+            activity: "",
+            pillar: "Auto",
+            promptText: "",
+            photoName: "",
+            photoData: "",
+            filter: "All",
+            posts: DEFAULT_POSTS.slice()
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const def = createDefaultState();
+          return {
+            ...def,
+            ...parsed,
+            draft: { ...def.draft, ...(parsed.draft || {}) },
+            phaseNotes: parsed.phaseNotes && typeof parsed.phaseNotes === "object" ? parsed.phaseNotes : {},
+            deliverables: parsed.deliverables && typeof parsed.deliverables === "object" ? parsed.deliverables : {},
+            completedSteps: Array.isArray(parsed.completedSteps) ? parsed.completedSteps : [],
+            history: Array.isArray(parsed.history) ? parsed.history : [],
+            yboard: {
+              ...def.yboard,
+              ...(parsed.yboard || {}),
+              posts: Array.isArray(parsed?.yboard?.posts) ? parsed.yboard.posts : def.yboard.posts
+            }
+          };
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function saveState(quiet) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // If photo data exceeded localStorage quota, save without photo data
+          try {
+            const copy = JSON.parse(JSON.stringify(state));
+            copy.draft.photoData = "";
+            copy.yboard.photoData = "";
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+            if (!quiet) showToast("Storage full: saved without image data.");
+          } catch {
+            if (!quiet) showToast("Unable to write to localStorage.");
+          }
+        }
+        const ind = document.getElementById("save-indicator");
+        if (ind) {
+          ind.textContent = "Saved locally";
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        if (!el) return;
+        el.textContent = message;
+        el.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.hidden = true;
+        }, 2800);
+      }
+
+      function getTodayEntries() {
+        const today = getTodayKey();
+        return state.history.filter((item) => item.dateKey === today);
+      }
+
+      function getProgressPercent() {
+        const doneCount = new Set(state.completedSteps).size;
+        return Math.round((doneCount / PHASES.length) * 100);
+      }
+
+      function getActivePhase() {
+        return PHASES.find((p) => p.id === state.activeStep) || PHASES[0];
+      }
+
+      /* -------------------------------------------------------------------
+         Render Functions
+         ------------------------------------------------------------------- */
+      function renderView() {
+        const isCanvas = state.activeView !== "yboard";
+        document.getElementById("view-canvas").hidden = !isCanvas;
+        document.getElementById("view-yboard").hidden = isCanvas;
+        document.getElementById("zoom-controls").hidden = !isCanvas;
+
+        const tabCanvas = document.getElementById("tab-canvas");
+        const tabYboard = document.getElementById("tab-yboard");
+        tabCanvas.classList.toggle("is-active", isCanvas);
+        tabYboard.classList.toggle("is-active", !isCanvas);
+        tabCanvas.setAttribute("aria-pressed", String(isCanvas));
+        tabYboard.setAttribute("aria-pressed", String(!isCanvas));
+      }
+
+      function renderProgressAndCap() {
+        const pct = getProgressPercent();
+        const doneCount = new Set(state.completedSteps).size;
+
+        document.getElementById("progress-fill").style.width = `${pct}%`;
+        document.getElementById("progress-pct").textContent = `${pct}%`;
+        document.getElementById("progress-bar-role").setAttribute("aria-valuenow", String(pct));
+        document.getElementById("steps-done-count").textContent = `${doneCount}/${PHASES.length}`;
+        document.getElementById("metric-completion").textContent = `${pct}%`;
+
+        const todayEntries = getTodayEntries();
+        const todayCount = todayEntries.length;
+        const creoToday = (todayCount * CREO_PER_DEED).toFixed(2);
+        const capPct = Math.min(100, Math.round((todayCount / DAILY_CAP) * 100));
+
+        document.getElementById("rail-cap-count").textContent = `${todayCount} / ${DAILY_CAP}`;
+        document.getElementById("rail-cap-fill").style.width = `${capPct}%`;
+        document.getElementById("rail-creo-total").textContent = `${creoToday} Creo recorded today · Local-only ledger`;
+        document.getElementById("metric-taped-today").textContent = String(todayCount);
+        document.getElementById("sum-today").textContent = `${todayCount}/${DAILY_CAP}`;
+        document.getElementById("sum-creo").textContent = (state.history.length * CREO_PER_DEED).toFixed(2);
+        document.getElementById("sum-total").textContent = String(state.history.length);
+        document.getElementById("eco-lgme-stat").textContent = `${todayCount} deed${todayCount === 1 ? "" : "s"} taped today (${creoToday} Creo)`;
+
+        const tapeBtn = document.getElementById("btn-tape-confirm");
+        if (todayCount >= DAILY_CAP) {
+          tapeBtn.disabled = true;
+          tapeBtn.querySelector("span").textContent = "Daily Cap Reached (25/25)";
+        } else {
+          tapeBtn.disabled = false;
+          tapeBtn.querySelector("span").textContent = `TAPE & CONFIRM (+${CREO_PER_DEED.toFixed(2)} Creo)`;
+        }
+      }
+
+      function renderLeftRail() {
+        const list = document.getElementById("left-step-list");
+        const doneSet = new Set(state.completedSteps);
+        list.innerHTML = PHASES.map((phase) => {
+          const isActive = state.activeStep === phase.id;
+          const isDone = doneSet.has(phase.id);
+          const statusText = isDone ? "Completed" : isActive ? "Active" : "Pending";
+          const classes = ["step-item"];
+          if (isActive) classes.push("is-active");
+          if (isDone) classes.push("is-done");
+
+          const badgeContent = isDone
+            ? `<svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+            : String(phase.id);
+
+          return `
+            <li>
+              <button type="button" class="${classes.join(" ")}" data-select-step="${phase.id}" style="--step-color:${phase.color};--step-soft:${phase.soft};">
+                <span class="step-badge">${badgeContent}</span>
+                <span class="step-meta">
+                  <span class="step-title">${escapeHtml(phase.title)}</span>
+                  <span class="step-status">${statusText}</span>
+                </span>
+              </button>
+            </li>
+          `;
+        }).join("");
+      }
+
+      function renderCanvasNodes() {
+        const container = document.getElementById("canvas-nodes");
+        const doneSet = new Set(state.completedSteps);
+
+        container.innerHTML = PHASES.map((phase) => {
+          const isActive = state.activeStep === phase.id;
+          const isDone = doneSet.has(phase.id);
+          const classes = ["flow-node"];
+          if (phase.isGate) classes.push("is-gate");
+          if (isActive) classes.push("is-active");
+          if (isDone) classes.push("is-done");
+
+          const stateLabel = isDone ? "✓ Done" : isActive ? "In focus" : "Pending";
+          const gateExtra = phase.isGate
+            ? `<div class="gate-branches"><span class="gate-no">← NO: Loop to Step 3</span><span class="gate-yes">YES: Tape →</span></div>`
+            : "";
+
+          return `
+            <button
+              type="button"
+              class="${classes.join(" ")}"
+              data-select-step="${phase.id}"
+              style="top:${phase.y}px;--node-color:${phase.color};--node-soft:${phase.soft};--node-border:${phase.border};"
+              aria-current="${isActive ? "step" : "false"}"
+            >
+              <span class="node-beacon">Active</span>
+              <div class="node-head">
+                <span class="node-phase-pill">Phase ${phase.id}</span>
+                <span class="node-state">${stateLabel}</span>
+              </div>
+              <div class="node-title">${escapeHtml(phase.short)}</div>
+              <p class="node-desc">${escapeHtml(phase.desc)}</p>
+              ${gateExtra}
+            </button>
+          `;
+        }).join("");
+
+        const active = getActivePhase();
+        document.getElementById("canvas-active-label").textContent = `Active: ${active.title}`;
+      }
+
+      function applyZoom() {
+        const z = Math.max(0.45, Math.min(1.5, Number(state.zoom) || 1));
+        state.zoom = Math.round(z * 100) / 100;
+        const stage = document.getElementById("canvas-stage");
+        const sizer = document.getElementById("canvas-sizer");
+        stage.style.transform = `scale(${state.zoom})`;
+        sizer.style.width = `${Math.round(960 * state.zoom)}px`;
+        sizer.style.height = `${Math.round(1040 * state.zoom)}px`;
+        document.getElementById("zoom-readout").textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function fitCanvasToPane() {
+        const pane = document.getElementById("canvas-pane");
+        const available = Math.max(300, pane.clientWidth - 40);
+        const target = Math.min(1, available / 960);
+        state.zoom = Math.max(0.45, Math.round(target * 20) / 20);
+        applyZoom();
+        saveState(true);
+      }
+
+      function renderInspector() {
+        const phase = getActivePhase();
+        const pill = document.getElementById("insp-pill");
+        pill.textContent = `Step ${phase.id} of ${PHASES.length}`;
+        pill.style.background = phase.soft;
+        pill.style.color = phase.color;
+        pill.style.borderColor = phase.border;
+
+        document.getElementById("insp-title").textContent = phase.title;
+        document.getElementById("insp-explain").textContent = phase.plain;
+        document.getElementById("insp-prev").disabled = phase.id === 1;
+        document.getElementById("insp-next").disabled = phase.id === PHASES.length;
+        document.getElementById("notes-phase-label").textContent = `Step ${phase.id}`;
+
+        // Pillar chips
+        const activePillar = state.draft.pillar || "Did";
+        document.getElementById("insp-active-pillar-tag").textContent = activePillar;
+        document.getElementById("insp-pillar-chips").innerHTML = PILLARS.map((p) => `
+          <button type="button" class="pillar-chip ${p === activePillar ? "is-selected" : ""}" data-pillar="${p}">${p}</button>
+        `).join("");
+
+        // Recommendations
+        const recs = PILLAR_RECS[activePillar] || PILLAR_RECS.Did;
+        document.getElementById("insp-rec-list").innerHTML = recs.map((r, idx) => `
+          <button type="button" class="rec-card" data-rec-idx="${idx}">
+            <span class="rec-card-title">${escapeHtml(r.title)} · ${escapeHtml(r.duration)}</span>
+            <span class="rec-card-detail">${escapeHtml(r.summary)}</span>
+          </button>
+        `).join("");
+
+        // Inputs (only update if not focused to avoid cursor jumps)
+        const setVal = (id, val) => {
+          const el = document.getElementById(id);
+          if (el && document.activeElement !== el) el.value = val || "";
+        };
+        setVal("input-title", state.draft.title);
+        setVal("input-duration", state.draft.duration);
+        setVal("input-proof", state.draft.proof);
+        setVal("input-witness", state.draft.witness);
+        setVal("input-summary", state.draft.summary);
+        setVal("input-phase-notes", state.phaseNotes[String(phase.id)] || "");
+
+        // Photo preview
+        const photoBox = document.getElementById("insp-photo-box");
+        if (state.draft.photoData) {
+          photoBox.hidden = false;
+          document.getElementById("insp-photo-img").src = state.draft.photoData;
+          document.getElementById("insp-photo-name").textContent = state.draft.photoName || "Attached image";
+        } else {
+          photoBox.hidden = true;
+        }
+
+        // Deliverables checklist
+        const key = String(phase.id);
+        const checkedMap = state.deliverables[key] || {};
+        let checkedCount = 0;
+        const checklistHtml = phase.deliverables.map((label, i) => {
+          const isChecked = Boolean(checkedMap[i]);
+          if (isChecked) checkedCount += 1;
+          return `
+            <label class="check-item ${isChecked ? "is-checked" : ""}">
+              <input type="checkbox" data-deliv-step="${phase.id}" data-deliv-idx="${i}" ${isChecked ? "checked" : ""} />
+              <span>${escapeHtml(label)}</span>
+            </label>
+          `;
+        }).join("");
+        document.getElementById("insp-checklist").innerHTML = checklistHtml;
+        document.getElementById("deliv-count").textContent = `${checkedCount}/${phase.deliverables.length}`;
+
+        // Mark Done button label
+        const markBtn = document.getElementById("btn-mark-done");
+        const isDone = state.completedSteps.includes(phase.id);
+        if (phase.id === PHASES.length) {
+          markBtn.textContent = isDone ? "Step 7 Marked Complete" : "Mark Step 7 Complete";
+        } else {
+          markBtn.textContent = isDone
+            ? `Continue to Step ${phase.id + 1} →`
+            : `Mark Step ${phase.id} Complete & Continue →`;
+        }
+      }
+
+      function renderHistory() {
+        const list = document.getElementById("history-list");
+        if (!state.history.length) {
+          list.innerHTML = `<div class="empty-state">No deeds taped yet. Complete your draft and click <strong>TAPE &amp; CONFIRM</strong> to record locally.</div>`;
+          return;
+        }
+        list.innerHTML = state.history.map((entry) => `
+          <article class="history-item">
+            <div class="history-top">
+              <span class="history-title">${escapeHtml(entry.title)}</span>
+              <span class="history-creo">+${Number(entry.creo).toFixed(2)} Creo</span>
+            </div>
+            <div class="history-meta">
+              <span><strong>${escapeHtml(entry.pillar)}</strong></span>
+              <span>· ${escapeHtml(entry.duration || "—")}</span>
+              <span>· ${escapeHtml(entry.timeLabel || entry.dateKey)}</span>
+              ${entry.proof ? `<span>· Proof: ${escapeHtml(entry.proof)}</span>` : ""}
+              ${entry.photoName ? `<span>· Photo: ${escapeHtml(entry.photoName)}</span>` : ""}
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function renderYBoard() {
+        const actEl = document.getElementById("yb-activity-input");
+        if (document.activeElement !== actEl) actEl.value = state.yboard.activity || "";
+        document.getElementById("yb-pillar-select").value = state.yboard.pillar || "Auto";
+
+        const outEl = document.getElementById("yb-prompt-output");
+        outEl.textContent = state.yboard.promptText
+          ? state.yboard.promptText
+          : 'Click "Generate Structured Prompt" to convert your quick note into a Step 4-ready deed record.';
+
+        const photoBox = document.getElementById("yb-photo-box");
+        if (state.yboard.photoData) {
+          photoBox.hidden = false;
+          document.getElementById("yb-photo-img").src = state.yboard.photoData;
+          document.getElementById("yb-photo-name").textContent = state.yboard.photoName || "Local preview";
+        } else {
+          photoBox.hidden = true;
+        }
+
+        // Feed category filters
+        const activeFilter = state.yboard.filter || "All";
+        document.getElementById("feed-filters").innerHTML = FEED_CATEGORIES.map((cat) => `
+          <button type="button" class="filter-chip ${cat === activeFilter ? "is-active" : ""}" data-feed-filter="${cat}">${cat}</button>
+        `).join("");
+
+        // Feed posts
+        const posts = state.yboard.posts.filter((p) => activeFilter === "All" || p.category === activeFilter);
+        const feedList = document.getElementById("feed-list");
+        if (!posts.length) {
+          feedList.innerHTML = `<div class="empty-state">No posts in "${escapeHtml(activeFilter)}" yet.</div>`;
+          return;
+        }
+
+        feedList.innerHTML = posts.map((post) => {
+          const repliesHtml = (post.replies || []).length
+            ? `<div class="post-replies">${post.replies.map((r) => `<div><strong>${escapeHtml(r.author)}:</strong> ${escapeHtml(r.text)}</div>`).join("")}</div>`
+            : "";
+          return `
+            <article class="post-card">
+              <div class="post-head">
+                <span class="post-author">${escapeHtml(post.author)}</span>
+                <span class="post-cat">${escapeHtml(post.category)}</span>
+              </div>
+              <p class="post-body">${escapeHtml(post.text)}</p>
+              ${repliesHtml}
+              <form class="reply-form" data-reply-post="${escapeHtml(post.id)}">
+                <input type="text" placeholder="Write a local reply..." maxlength="240" aria-label="Reply to post" />
+                <button type="submit" class="btn btn-sm">Reply</button>
+              </form>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        renderView();
+        renderProgressAndCap();
+        renderLeftRail();
+        renderCanvasNodes();
+        applyZoom();
+        renderInspector();
+        renderHistory();
+        renderYBoard();
+      }
+
+      /* -------------------------------------------------------------------
+         Actions & Helpers
+         ------------------------------------------------------------------- */
+      function setInspectorFeedback(msg, type) {
+        const box = document.getElementById("insp-feedback");
+        box.textContent = msg;
+        box.className = "status-banner" + (type === "err" ? " is-err" : type === "warn" ? " is-warn" : "");
+        box.hidden = false;
+      }
+
+      function selectStep(stepId) {
+        const id = Math.max(1, Math.min(PHASES.length, Number(stepId) || 1));
+        state.activeStep = id;
+        document.getElementById("insp-feedback").hidden = true;
+        saveState(true);
+        renderLeftRail();
+        renderCanvasNodes();
+        renderInspector();
+      }
+
+      function markStepDoneAndAdvance() {
+        const current = state.activeStep;
+        if (!state.completedSteps.includes(current)) {
+          state.completedSteps.push(current);
+        }
+        if (current < PHASES.length) {
+          state.activeStep = current + 1;
+        }
+        saveState(true);
+        renderProgressAndCap();
+        renderLeftRail();
+        renderCanvasNodes();
+        renderInspector();
+        showToast(current < PHASES.length ? `Step ${current} complete → Step ${state.activeStep}` : "All 7 steps completed! Ready to tape.");
+      }
+
+      function restartFlow() {
+        state.activeStep = 1;
+        state.completedSteps = [];
+        state.deliverables = {};
+        state.phaseNotes = {};
+        state.draft = {
+          pillar: "Did",
+          title: "",
+          duration: "",
+          proof: "",
+          witness: "Self-attested",
+          summary: "",
+          photoName: "",
+          photoData: ""
+        };
+        document.getElementById("insp-feedback").hidden = true;
+        saveState(true);
+        renderAll();
+        showToast("Workflow restarted at Step 1 (taped history preserved).");
+      }
+
+      function handleTapeConfirm() {
+        const todayEntries = getTodayEntries();
+        if (todayEntries.length >= DAILY_CAP) {
+          setInspectorFeedback(`Daily cap reached (${DAILY_CAP}/${DAILY_CAP}). Try again tomorrow.`, "warn");
+          return;
+        }
+        const title = (state.draft.title || "").trim();
+        if (!title) {
+          setInspectorFeedback("Please enter an Activity Title before taping your deed.", "err");
+          document.getElementById("input-title").focus();
+          return;
+        }
+
+        const now = new Date();
+        const entry = {
+          id: `deed-${Date.now()}`,
+          dateKey: getTodayKey(),
+          timeLabel: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          pillar: state.draft.pillar || "Did",
+          title,
+          duration: (state.draft.duration || "").trim(),
+          proof: (state.draft.proof || "").trim() || "Local self-attestation",
+          witness: (state.draft.witness || "").trim() || "Self-attested",
+          summary: (state.draft.summary || "").trim(),
+          photoName: state.draft.photoName || "",
+          creo: CREO_PER_DEED
+        };
+
+        state.history.unshift(entry);
+        for (const p of PHASES) {
+          if (!state.completedSteps.includes(p.id)) state.completedSteps.push(p.id);
+        }
+        state.activeStep = 7;
+        saveState(false);
+        renderProgressAndCap();
+        renderLeftRail();
+        renderCanvasNodes();
+        renderInspector();
+        renderHistory();
+        setInspectorFeedback(`Taped "${title}" (+${CREO_PER_DEED.toFixed(2)} Creo). Recorded in local history.`, "ok");
+        showToast(`Taped! +${CREO_PER_DEED.toFixed(2)} Creo`);
+      }
+
+      function detectPillar(text) {
+        const low = text.toLowerCase();
+        if (/\b(want|need|looking for|request|seek)\b/.test(low)) return "Want";
+        if (/\b(sell|offer|coach|tutor|service|help someone)\b/.test(low)) return "Sell";
+        if (/\b(wish|hope|idea|proposal|future)\b/.test(low)) return "Wish";
+        if (/\b(duty|habit|routine|daily|chore|maintain|exercise)\b/.test(low)) return "Duty";
+        return "Did";
+      }
+
+      function extractDuration(text) {
+        const m = text.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
+        if (!m) return "1 session";
+        return `${m[1]} ${m[2]}`;
+      }
+
+      function buildStructuredPrompt(rawText, chosenPillar) {
+        const clean = rawText.trim() || "Worked on lgme.app UI/UX workflow improvements for 2 hours";
+        const pillar = chosenPillar && chosenPillar !== "Auto" ? chosenPillar : detectPillar(clean);
+        const duration = extractDuration(clean);
+        const title = clean.charAt(0).toUpperCase() + clean.slice(1).slice(0, 100);
+        const proof = state.yboard.photoName
+          ? `Photo attached (${state.yboard.photoName})`
+          : "Local session log / screenshot";
+
+        const promptText = [
+          `[lgme v1 · ididit Deed Prompt]`,
+          `Pillar: ${pillar}`,
+          `Title: ${title}`,
+          `Duration: ${duration}`,
+          `Proof Tag: ${proof}`,
+          `Summary: ${clean}`,
+          `Step 4 Checklist:`,
+          `- Confirm local proof artifact attached or named`,
+          `- Verify witness status (Self-attested or peer alias)`,
+          `- Proceed to Decision Gate (Ready to Tape?) -> +0.02 Creo`
+        ].join("\n");
+
+        return { pillar, duration, title, proof, summary: clean, promptText };
+      }
+
+      function readImageFile(file, onDone) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function () {
+          onDone(file.name, typeof reader.result === "string" ? reader.result : "");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function exportHistoryJson() {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), rateCreo: CREO_PER_DEED, dailyCap: DAILY_CAP, entries: state.history }, null, 2)], {
+          type: "application/json"
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `lgme-v1-taped-history-${getTodayKey()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported taped history JSON.");
+      }
+
+      /* -------------------------------------------------------------------
+         Event Binding
+         ------------------------------------------------------------------- */
+      document.getElementById("tab-canvas").addEventListener("click", () => {
+        state.activeView = "canvas";
+        saveState(true);
+        renderView();
+      });
+
+      document.getElementById("tab-yboard").addEventListener("click", () => {
+        state.activeView = "yboard";
+        saveState(true);
+        renderView();
+        renderYBoard();
+      });
+
+      document.getElementById("yb-jump-canvas").addEventListener("click", () => {
+        state.activeView = "canvas";
+        saveState(true);
+        renderView();
+      });
+
+      document.getElementById("zoom-out").addEventListener("click", () => {
+        state.zoom = Math.max(0.45, Math.round((state.zoom - 0.1) * 100) / 100);
+        applyZoom();
+        saveState(true);
+      });
+
+      document.getElementById("zoom-in").addEventListener("click", () => {
+        state.zoom = Math.min(1.5, Math.round((state.zoom + 0.1) * 100) / 100);
+        applyZoom();
+        saveState(true);
+      });
+
+      document.getElementById("zoom-fit").addEventListener("click", fitCanvasToPane);
+      document.getElementById("btn-restart").addEventListener("click", restartFlow);
+
+      document.getElementById("insp-prev").addEventListener("click", () => selectStep(state.activeStep - 1));
+      document.getElementById("insp-next").addEventListener("click", () => selectStep(state.activeStep + 1));
+      document.getElementById("btn-mark-done").addEventListener("click", markStepDoneAndAdvance);
+      document.getElementById("btn-tape-confirm").addEventListener("click", handleTapeConfirm);
+      document.getElementById("btn-export-json").addEventListener("click", exportHistoryJson);
+
+      // Delegate step clicks from Left Rail & Canvas Nodes
+      document.getElementById("view-canvas").addEventListener("click", (e) => {
+        const stepBtn = e.target.closest("[data-select-step]");
+        if (stepBtn) {
+          selectStep(Number(stepBtn.getAttribute("data-select-step")));
+          return;
+        }
+        const pillarBtn = e.target.closest("[data-pillar]");
+        if (pillarBtn) {
+          state.draft.pillar = pillarBtn.getAttribute("data-pillar");
+          saveState(true);
+          renderInspector();
+          return;
+        }
+        const recBtn = e.target.closest("[data-rec-idx]");
+        if (recBtn) {
+          const idx = Number(recBtn.getAttribute("data-rec-idx"));
+          const recs = PILLAR_RECS[state.draft.pillar] || PILLAR_RECS.Did;
+          const rec = recs[idx];
+          if (rec) {
+            state.draft.title = rec.title;
+            state.draft.duration = rec.duration;
+            state.draft.proof = rec.proof;
+            state.draft.summary = rec.summary;
+            saveState(true);
+            renderInspector();
+            showToast(`Prefilled "${rec.title}"`);
+          }
+        }
+      });
+
+      // Deliverables checklist change
+      document.getElementById("insp-checklist").addEventListener("change", (e) => {
+        const cb = e.target.closest("[data-deliv-step]");
+        if (!cb) return;
+        const step = cb.getAttribute("data-deliv-step");
+        const idx = cb.getAttribute("data-deliv-idx");
+        if (!state.deliverables[step]) state.deliverables[step] = {};
+        state.deliverables[step][idx] = cb.checked;
+        saveState(true);
+        renderInspector();
+      });
+
+      // Live draft input persistence
+      const bindInput = (id, key) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state.draft[key] = e.target.value;
+          saveState(true);
+        });
+      };
+      bindInput("input-title", "title");
+      bindInput("input-duration", "duration");
+      bindInput("input-proof", "proof");
+      bindInput("input-witness", "witness");
+      bindInput("input-summary", "summary");
+
+      document.getElementById("input-phase-notes").addEventListener("input", (e) => {
+        state.phaseNotes[String(state.activeStep)] = e.target.value;
+        saveState(true);
+      });
+
+      document.getElementById("input-photo").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readImageFile(file, (name, data) => {
+          state.draft.photoName = name;
+          state.draft.photoData = data;
+          saveState(false);
+          renderInspector();
+        });
+      });
+
+      document.getElementById("insp-photo-clear").addEventListener("click", () => {
+        state.draft.photoName = "";
+        state.draft.photoData = "";
+        document.getElementById("input-photo").value = "";
+        saveState(true);
+        renderInspector();
+      });
+
+      // Y Board: ididit prompt generator
+      document.getElementById("yb-activity-input").addEventListener("input", (e) => {
+        state.yboard.activity = e.target.value;
+        saveState(true);
+      });
+
+      document.getElementById("yb-pillar-select").addEventListener("change", (e) => {
+        state.yboard.pillar = e.target.value;
+        saveState(true);
+      });
+
+      document.getElementById("yb-photo-input").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        readImageFile(file, (name, data) => {
+          state.yboard.photoName = name;
+          state.yboard.photoData = data;
+          saveState(false);
+          renderYBoard();
+        });
+      });
+
+      document.getElementById("yb-photo-clear").addEventListener("click", () => {
+        state.yboard.photoName = "";
+        state.yboard.photoData = "";
+        document.getElementById("yb-photo-input").value = "";
+        saveState(true);
+        renderYBoard();
+      });
+
+      document.getElementById("yb-generate-btn").addEventListener("click", () => {
+        const built = buildStructuredPrompt(state.yboard.activity, state.yboard.pillar);
+        state.yboard.promptText = built.promptText;
+        saveState(true);
+        renderYBoard();
+        showToast("Structured prompt ready.");
+      });
+
+      document.getElementById("yb-copy-prompt").addEventListener("click", async () => {
+        const text = state.yboard.promptText || "";
+        if (!text) {
+          showToast("Generate a prompt first.");
+          return;
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast("Prompt copied.");
+        } catch {
+          showToast("Copy unavailable in this sandbox.");
+        }
+      });
+
+      document.getElementById("yb-send-step4").addEventListener("click", () => {
+        const built = buildStructuredPrompt(state.yboard.activity, state.yboard.pillar);
+        state.yboard.promptText = built.promptText;
+        state.draft.pillar = built.pillar;
+        state.draft.title = built.title;
+        state.draft.duration = built.duration;
+        state.draft.proof = built.proof;
+        state.draft.summary = built.summary;
+        if (state.yboard.photoData) {
+          state.draft.photoName = state.yboard.photoName;
+          state.draft.photoData = state.yboard.photoData;
+        }
+        // Mark Steps 1-3 complete and jump right to Step 4
+        for (const s of [1, 2, 3]) {
+          if (!state.completedSteps.includes(s)) state.completedSteps.push(s);
+        }
+        state.activeStep = 4;
+        state.activeView = "canvas";
+        saveState(true);
+        renderAll();
+        showToast("Sent to Step 4 · Proof & Artifact.");
+      });
+
+      // Y Board: Community Feed
+      document.getElementById("feed-post-btn").addEventListener("click", () => {
+        const author = (document.getElementById("feed-author").value || "").trim() || "Local Member";
+        const category = document.getElementById("feed-cat").value || "Inquiry";
+        const text = (document.getElementById("feed-message").value || "").trim();
+        if (!text) {
+          showToast("Write a short message before posting.");
+          return;
+        }
+        state.yboard.posts.unshift({
+          id: `post-${Date.now()}`,
+          author,
+          category,
+          text,
+          ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          replies: []
+        });
+        document.getElementById("feed-message").value = "";
+        saveState(true);
+        renderYBoard();
+        showToast("Posted to local Y Board feed.");
+      });
+
+      document.getElementById("feed-filters").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-feed-filter]");
+        if (!btn) return;
+        state.yboard.filter = btn.getAttribute("data-feed-filter");
+        saveState(true);
+        renderYBoard();
+      });
+
+      document.getElementById("feed-list").addEventListener("submit", (e) => {
+        const form = e.target.closest("[data-reply-post]");
+        if (!form) return;
+        e.preventDefault();
+        const postId = form.getAttribute("data-reply-post");
+        const input = form.querySelector("input");
+        const text = (input.value || "").trim();
+        if (!text) return;
+        const post = state.yboard.posts.find((p) => p.id === postId);
+        if (!post) return;
+        if (!Array.isArray(post.replies)) post.replies = [];
+        post.replies.push({
+          author: (document.getElementById("feed-author").value || "").trim() || "You",
+          text,
+          ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+        input.value = "";
+        saveState(true);
+        renderYBoard();
+      });
+
+      /* -------------------------------------------------------------------
+         Initialize
+         ------------------------------------------------------------------- */
+      renderAll();
+      // Auto-fit once when the canvas pane is narrower than the 960px stage (desktop or mobile)
+      const canvasPaneEl = document.getElementById("canvas-pane");
+      if (state.zoom === 1 && canvasPaneEl && canvasPaneEl.clientWidth < 1000) {
+        fitCanvasToPane();
+      }
+    })();
+  </script>
 </body>
 </html>
