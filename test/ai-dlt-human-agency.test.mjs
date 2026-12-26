@@ -10,7 +10,7 @@ const home = readFileSync(join(root, 'index.html'), 'utf8');
 const sitemap = readFileSync(join(root, 'sitemap.xml'), 'utf8');
 
 test('the redesigned v1 homepage renders locally and the reading stays in the sitemap', () => {
-  assert.equal(home.includes('Guided Visual Workflow (v1)'), true);
+  assert.equal(home.includes('lgme.app v1 — Guided Visual Workflow'), true);
   assert.equal(home.includes('Workflow Canvas'), true);
   assert.equal(home.includes('Y Board'), true);
   assert.equal(sitemap.includes('https://lgme.app/ai-dlt-human-agency'), true);

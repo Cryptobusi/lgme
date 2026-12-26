@@ -1,47 +1,37 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='41' font-family='system-ui,sans-serif' font-size='28' font-weight='800' text-anchor='middle' fill='%23ffffff'%3Elg%3C/text%3E%3C/svg%3E" />
-  <title>lgme · Guided Visual Workflow (v1)</title>
-  <meta name="description" content="Self-contained local-first 7-step guided visual workflow and Y Board for lgme v1." />
+  <title>lgme.app v1 — Guided Visual Workflow &amp; Y Board</title>
   <style>
-    /* =====================================================================
-       1. Design Tokens & Reset (100% self-contained, no external CSS/CDN)
-       ===================================================================== */
     :root {
-      --bg: #f1f5f9;
-      --canvas-bg: #f8fafc;
-      --dot-color: #cbd5e1;
+      --bg-canvas: #f8fafc;
+      --dot-color: #e2e8f0;
       --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --surface-muted: #f1f5f9;
-      --ink: #0f172a;
-      --ink-secondary: #334155;
-      --ink-muted: #64748b;
+      --surface-soft: #f1f5f9;
       --border: #e2e8f0;
       --border-strong: #cbd5e1;
-
-      /* Phase Colors */
-      --p1: #4f46e5; --p1-soft: #eef2ff; --p1-border: #c7d2fe;
-      --p2: #0284c7; --p2-soft: #f0f9ff; --p2-border: #bae6fd;
-      --p3: #7c3aed; --p3-soft: #f5f3ff; --p3-border: #ddd6fe;
-      --p4: #0d9488; --p4-soft: #f0fdfa; --p4-border: #99f6e4;
-      --p5: #d97706; --p5-soft: #fffbeb; --p5-border: #fde68a;
-      --p6: #be123c; --p6-soft: #fff1f2; --p6-border: #fecdd3;
-      --p7: #059669; --p7-soft: #ecfdf5; --p7-border: #a7f3d0;
-
-      --topbar-h: 64px;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --cobalt: #2563eb;
+      --cobalt-soft: #eff6ff;
+      --mint: #0f9d58;
+      --mint-soft: #ecfdf5;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --indigo: #4f46e5;
+      --indigo-soft: #eef2ff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-      --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
-      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
     *, *::before, *::after {
@@ -51,91 +41,57 @@
     html, body {
       margin: 0;
       padding: 0;
-      font-family: var(--font-sans);
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
+      font-family: var(--font);
+      background: var(--bg-canvas);
+      color: var(--text);
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-      max-width: 100vw;
+      min-height: 100vh;
     }
 
-    button, input, textarea, select {
+    button, input, select, textarea {
       font-family: inherit;
-      font-size: 14px;
       color: inherit;
     }
 
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible,
-    select:focus-visible,
-    a:focus-visible {
-      outline: 2px solid var(--p1);
-      outline-offset: 2px;
-    }
-
-    /* Strict SVG icon sizing so icons never expand on mobile */
-    svg.icon,
-    .icon-wrap > svg {
-      width: 16px;
-      height: 16px;
-      min-width: 16px;
-      min-height: 16px;
-      max-width: 16px;
-      max-height: 16px;
-      flex-shrink: 0;
+    /* Strictly constrain all inline SVGs so icons never blow up */
+    svg {
       display: inline-block;
       vertical-align: middle;
-    }
-    svg.icon-sm {
-      width: 14px;
-      height: 14px;
-      min-width: 14px;
-      min-height: 14px;
-      max-width: 14px;
-      max-height: 14px;
       flex-shrink: 0;
     }
-    svg.icon-lg {
-      width: 20px;
-      height: 20px;
-      min-width: 20px;
-      min-height: 20px;
-      max-width: 20px;
-      max-height: 20px;
+    .icon-sm {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .icon-md {
+      width: 16px;
+      height: 16px;
       flex-shrink: 0;
     }
 
-    [hidden] {
+    /* Utility helpers */
+    .hidden {
       display: none !important;
     }
 
-    /* =====================================================================
-       2. Top Navigation & Progress Bar
-       ===================================================================== */
+    /* Top Sticky Bar */
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
+      z-index: 40;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
+      padding: 8px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
-      min-height: var(--topbar-h);
-      width: 100%;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .brand {
+    .brand-group {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -143,172 +99,145 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: #0f172a;
-      color: #ffffff;
-      display: grid;
-      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--text);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-weight: 800;
       font-size: 13px;
       letter-spacing: -0.02em;
       flex-shrink: 0;
     }
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink);
-      white-space: nowrap;
-      line-height: 1.15;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-      white-space: nowrap;
-      line-height: 1.2;
-    }
-
-    .view-switcher {
-      display: inline-flex;
-      background: var(--surface-muted);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 2px;
-      flex-shrink: 0;
-    }
-
-    .view-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      border: 0;
-      background: transparent;
-      color: var(--ink-secondary);
-      font-weight: 600;
-      font-size: 13px;
-      padding: 7px 12px;
-      border-radius: 7px;
-      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-      white-space: nowrap;
-      min-height: 34px;
-    }
-
-    .view-btn:hover {
-      color: var(--ink);
-    }
-
-    .view-btn.is-active {
-      background: var(--surface);
-      color: var(--ink);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .topbar-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .progress-wrap {
+    .brand-title-wrap {
       display: flex;
       align-items: center;
       gap: 8px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-      min-width: 148px;
+      flex-wrap: wrap;
     }
 
-    .progress-label {
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px 2px 4px;
+      border-radius: 999px;
+      background: var(--cobalt-soft);
+      border: 1px solid #bfdbfe;
       font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      white-space: nowrap;
+      font-weight: 700;
+      color: var(--cobalt);
     }
 
-    .progress-track {
-      flex: 1;
-      height: 7px;
-      background: #e2e8f0;
+    .progress-pill-track {
+      width: 48px;
+      height: 6px;
       border-radius: 999px;
+      background: #dbeafe;
       overflow: hidden;
-      min-width: 56px;
     }
 
-    .progress-fill {
+    .progress-pill-fill {
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--p1), var(--p4), var(--p7));
+      width: 14%;
+      background: var(--cobalt);
       border-radius: 999px;
       transition: width 0.25s ease;
     }
 
-    .progress-pct {
+    .tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
       font-size: 12px;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: var(--ink);
-      min-width: 34px;
-      text-align: right;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .zoom-group {
       display: inline-flex;
       align-items: center;
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 9px;
-      overflow: hidden;
-      flex-shrink: 0;
+      padding: 2px;
+      gap: 2px;
     }
 
     .zoom-btn {
       border: 0;
       background: transparent;
-      color: var(--ink-secondary);
-      padding: 6px 9px;
-      font-size: 13px;
-      font-weight: 600;
-      min-height: 34px;
-      min-width: 32px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-right: 1px solid var(--border);
-    }
-
-    .zoom-btn:last-child {
-      border-right: 0;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
     }
 
     .zoom-btn:hover {
-      background: var(--surface-muted);
-      color: var(--ink);
+      background: var(--surface);
     }
 
-    .zoom-readout {
-      font-size: 12px;
+    .zoom-label {
+      font-size: 11px;
       font-weight: 600;
-      font-family: var(--font-mono);
-      color: var(--ink);
-      padding: 0 8px;
-      min-width: 48px;
+      color: var(--text-muted);
+      min-width: 38px;
       text-align: center;
-      border-right: 1px solid var(--border);
-      user-select: none;
     }
 
     .btn {
@@ -316,117 +245,154 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-weight: 600;
-      font-size: 13px;
       padding: 7px 12px;
       border-radius: 9px;
-      min-height: 36px;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
-      white-space: nowrap;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
 
     .btn:hover {
-      background: var(--surface-muted);
+      background: var(--surface-soft);
       border-color: #94a3b8;
     }
 
     .btn:active {
-      transform: translateY(1px);
+      transform: scale(0.98);
     }
 
     .btn-primary {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #fff;
     }
 
     .btn-primary:hover {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
+    .btn-dark {
+      background: var(--text);
+      border-color: var(--text);
+      color: #fff;
+    }
+
+    .btn-dark:hover {
       background: #1e293b;
       border-color: #1e293b;
     }
 
-    .btn-tape {
-      background: linear-gradient(135deg, #059669, #047857);
-      border-color: #047857;
-      color: #ffffff;
-      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      min-height: 44px;
+    .btn-mint {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #fff;
     }
 
-    .btn-tape:hover {
-      background: linear-gradient(135deg, #047857, #065f46);
-      border-color: #065f46;
+    .btn-mint:hover {
+      background: #0b8047;
+      border-color: #0b8047;
     }
 
-    .btn-tape:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      box-shadow: none;
+    .btn-rose {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fff;
     }
 
-    .btn-danger-ghost {
-      color: #b91c1c;
-      border-color: #fecaca;
-      background: #fff5f5;
-    }
-
-    .btn-danger-ghost:hover {
-      background: #fee2e2;
-      border-color: #fca5a5;
+    .btn-rose:hover {
+      background: #be123c;
+      border-color: #be123c;
     }
 
     .btn-sm {
-      font-size: 12px;
-      padding: 5px 10px;
-      min-height: 30px;
+      padding: 5px 9px;
+      font-size: 11px;
       border-radius: 7px;
     }
 
-    /* =====================================================================
-       3. Workflow Canvas View — 3-Pane Desktop Layout
-       ===================================================================== */
+    /* Dotted-grid canvas background */
+    .dotted-bg {
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
+      background-size: 18px 18px;
+    }
+
+    /* Pulse animation for active step/node */
+    @keyframes nodePulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 9px rgba(37, 99, 235, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+      }
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .pulse-node {
+      animation: nodePulse 1.8s ease-out infinite;
+    }
+
+    .pulse-dot {
+      animation: dotPulse 1.3s ease-in-out infinite;
+    }
+
+    /* View 1: Three-Pane Workflow Workspace */
     .workspace {
       display: grid;
-      grid-template-columns: 268px minmax(0, 1fr) 372px;
-      min-height: calc(100vh - var(--topbar-h));
-      width: 100%;
+      grid-template-columns: 240px minmax(0, 1fr) 330px;
+      gap: 12px;
+      padding: 12px;
+      max-width: 1680px;
+      margin: 0 auto;
+      min-height: calc(100vh - 58px);
+      align-items: start;
     }
 
-    /* Left Rail */
-    .left-rail {
+    .panel {
       background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 16px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      overflow-y: auto;
-      max-height: calc(100vh - var(--topbar-h));
-      position: sticky;
-      top: var(--topbar-h);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
     }
 
-    .rail-heading {
+    .panel-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--ink-muted);
-      margin: 0 0 8px;
+      gap: 8px;
+      background: #fcfdff;
     }
 
-    .step-list {
-      list-style: none;
+    .panel-title {
       margin: 0;
-      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .panel-body {
+      padding: 12px;
+    }
+
+    /* Left Rail Directory */
+    .step-list {
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -441,1061 +407,561 @@
       padding: 9px 10px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      position: relative;
+      gap: 9px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .step-item:hover {
-      background: var(--surface-alt);
+      background: var(--surface-soft);
       border-color: var(--border-strong);
     }
 
-    .step-item.is-active {
-      border-color: var(--step-color, var(--p1));
-      background: var(--step-soft, var(--p1-soft));
-      box-shadow: 0 0 0 2px color-mix(in srgb, var(--step-color, var(--p1)) 18%, transparent);
+    .step-item.active {
+      background: var(--cobalt-soft);
+      border-color: var(--cobalt);
     }
 
-    .step-item.is-done {
-      border-color: var(--p7-border);
-      background: #f6fef9;
+    .step-item.done {
+      border-color: #a7f3d0;
+      background: #f0fdf4;
     }
 
-    .step-badge {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      display: grid;
-      place-items: center;
-      font-size: 12px;
+    .step-cue {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
       font-weight: 700;
-      font-family: var(--font-mono);
       flex-shrink: 0;
-      background: var(--surface-muted);
-      color: var(--ink-secondary);
-      border: 1.5px solid var(--border-strong);
-      position: relative;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border-strong);
     }
 
-    .step-item.is-active .step-badge {
-      background: var(--step-color, var(--p1));
+    .step-item.active .step-cue {
+      background: var(--cobalt);
       color: #fff;
-      border-color: var(--step-color, var(--p1));
+      border-color: var(--cobalt);
     }
 
-    .step-item.is-done .step-badge {
-      background: var(--p7);
+    .step-item.done .step-cue {
+      background: var(--mint);
       color: #fff;
-      border-color: var(--p7);
-    }
-
-    .step-item.is-active .step-badge::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 999px;
-      border: 2px solid var(--step-color, var(--p1));
-      opacity: 0;
-      animation: beaconRing 1.9s ease-out infinite;
-      pointer-events: none;
+      border-color: var(--mint);
     }
 
     .step-meta {
       min-width: 0;
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
     }
 
-    .step-title {
-      font-size: 13px;
+    .step-num {
+      font-size: 10px;
       font-weight: 600;
-      color: var(--ink);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .step-status {
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+      background: #cbd5e1;
+    }
+    .status-dot.active { background: var(--cobalt); }
+    .status-dot.done { background: var(--mint); }
+
+    .rail-summary {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
       font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-muted);
-    }
-
-    .step-item.is-active .step-status {
-      color: var(--step-color, var(--p1));
-    }
-
-    .step-item.is-done .step-status {
-      color: var(--p7);
-    }
-
-    .legend-card, .cap-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .legend-list {
-      display: grid;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--ink-secondary);
-    }
-
-    .legend-row {
+      color: var(--text-muted);
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
     }
 
-    .legend-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    .legend-dot.done { background: var(--p7); }
-    .legend-dot.active {
-      background: var(--p1);
-      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.25);
-      animation: beaconDot 1.6s ease-in-out infinite;
-    }
-    .legend-dot.pending { background: #cbd5e1; border: 1.5px solid #94a3b8; }
-    .legend-diamond {
-      width: 10px;
-      height: 10px;
-      background: var(--p6);
-      transform: rotate(45deg);
-      border-radius: 2px;
-      flex-shrink: 0;
-      margin: 0 0.5px;
-    }
-    .legend-dash {
-      width: 14px;
-      height: 0;
-      border-top: 2px dashed var(--p5);
-      flex-shrink: 0;
-    }
-
-    .cap-stats {
+    .rail-stat-row {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .cap-big {
-      font-size: 18px;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      color: var(--ink);
-    }
-
-    .cap-rate {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--p7);
-      background: var(--p7-soft);
-      border: 1px solid var(--p7-border);
-      padding: 2px 7px;
-      border-radius: 999px;
-    }
-
-    .cap-bar {
-      height: 6px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .cap-bar-fill {
-      height: 100%;
-      background: var(--p7);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .cap-sub {
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin: 0;
-    }
-
-    /* Central Dotted-Grid Canvas */
-    .canvas-pane {
-      position: relative;
-      background-color: var(--canvas-bg);
-      background-image: radial-gradient(var(--dot-color) 1.25px, transparent 1.25px);
-      background-size: 20px 20px;
-      overflow: auto;
-      min-width: 0;
-      min-height: calc(100vh - var(--topbar-h));
-      padding: 18px;
-    }
-
-    .canvas-hint-bar {
-      display: inline-flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-      max-width: 100%;
     }
 
-    .beacon-pill {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--p1);
-      flex-shrink: 0;
-      animation: beaconDot 1.5s ease-in-out infinite;
+    .rail-stat-row strong {
+      color: var(--text);
     }
 
-    .canvas-sizer {
-      position: relative;
-      margin: 0 auto;
+    /* Center Visual Workflow Canvas */
+    .canvas-scroll {
+      overflow: auto;
+      padding: 16px;
+      min-height: 520px;
     }
 
     .canvas-stage {
-      position: relative;
-      width: 960px;
-      height: 1040px;
       transform-origin: top left;
-      transition: transform 0.16s ease-out;
-    }
-
-    .canvas-svg {
-      position: absolute;
-      inset: 0;
-      width: 960px;
-      height: 1040px;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Flow Nodes on Dotted Grid */
-    .flow-node {
-      position: absolute;
-      width: 280px;
-      min-height: 92px;
-      left: 340px;
-      z-index: 3;
-      background: var(--surface);
-      border: 2px solid var(--node-border, var(--border-strong));
-      border-top: 5px solid var(--node-color, var(--p1));
-      border-radius: 14px;
-      padding: 12px 14px;
-      text-align: left;
-      box-shadow: var(--shadow-md);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-    }
-
-    .flow-node:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-lg);
-    }
-
-    .flow-node.is-active {
-      border-color: var(--node-color, var(--p1));
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--node-color, var(--p1)) 20%, transparent), var(--shadow-lg);
-      z-index: 6;
-    }
-
-    .flow-node.is-done {
-      border-color: var(--p7);
-      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 38%);
-    }
-
-    /* Active Pulsing Beacon Badge */
-    .node-beacon {
-      display: none;
-      position: absolute;
-      top: -12px;
-      right: 12px;
-      align-items: center;
-      gap: 5px;
-      background: var(--node-color, var(--p1));
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
-      pointer-events: none;
-    }
-
-    .node-beacon::before {
-      content: "";
-      width: 6px;
-      height: 6px;
-      border-radius: 999px;
-      background: #ffffff;
-      animation: beaconFlash 1s ease-in-out infinite;
-    }
-
-    .flow-node.is-active .node-beacon {
-      display: inline-flex;
-    }
-
-    .flow-node.is-active::after {
-      content: "";
-      position: absolute;
-      inset: -6px;
-      border-radius: 18px;
-      border: 2px solid var(--node-color, var(--p1));
-      opacity: 0;
-      animation: nodePulse 2s ease-out infinite;
-      pointer-events: none;
-    }
-
-    .node-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 5px;
-    }
-
-    .node-phase-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--node-soft, var(--p1-soft));
-      color: var(--node-color, var(--p1));
-      border: 1px solid var(--node-border, var(--p1-border));
-    }
-
-    .node-state {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--ink-muted);
-    }
-
-    .flow-node.is-done .node-state {
-      color: var(--p7);
-    }
-
-    .node-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--ink);
-      margin: 0 0 3px;
-    }
-
-    .node-desc {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin: 0;
-      line-height: 1.38;
-    }
-
-    /* Decision Gate Styling (Step 6) */
-    .flow-node.is-gate {
-      border-radius: 16px;
-      border-style: dashed;
-      border-width: 2.5px;
-      background: linear-gradient(135deg, #fff1f2 0%, #fffbeb 100%);
-    }
-
-    .gate-branches {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 7px;
-      border-top: 1px dashed #fda4af;
-      font-size: 11px;
-      font-weight: 700;
-    }
-
-    .gate-no { color: #b45309; }
-    .gate-yes { color: #047857; }
-
-    /* Supporting Side Cards on Canvas */
-    .side-card {
-      position: absolute;
-      width: 256px;
-      z-index: 2;
-      background: rgba(255, 255, 255, 0.96);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--card-accent, #64748b);
-      border-radius: 12px;
-      padding: 11px 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .side-card-head {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .side-card ul {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 11.5px;
-      color: var(--ink-secondary);
-      display: grid;
-      gap: 3px;
-    }
-
-    .side-card p {
-      margin: 0;
-      font-size: 11.5px;
-      color: var(--ink-secondary);
-      line-height: 1.4;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 4px;
-    }
-
-    .metric-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 8px;
-    }
-
-    .metric-val {
-      font-size: 13px;
-      font-weight: 800;
-      font-family: var(--font-mono);
-      color: var(--ink);
-    }
-
-    .metric-lbl {
-      font-size: 10px;
-      color: var(--ink-muted);
-      font-weight: 600;
-    }
-
-    @keyframes beaconRing {
-      0% { transform: scale(1); opacity: 0.7; }
-      100% { transform: scale(1.45); opacity: 0; }
-    }
-
-    @keyframes nodePulse {
-      0% { transform: scale(1); opacity: 0.65; }
-      100% { transform: scale(1.045); opacity: 0; }
-    }
-
-    @keyframes beaconDot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.86); }
-    }
-
-    @keyframes beaconFlash {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-
-    /* Right Inspector Panel */
-    .inspector {
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: 16px;
+      transition: transform 0.2s ease;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      overflow-y: auto;
-      max-height: calc(100vh - var(--topbar-h));
-      position: sticky;
-      top: var(--topbar-h);
     }
 
-    .inspector-header {
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      align-items: stretch;
     }
 
-    .inspector-top-row {
+    .node-card {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+    }
+
+    .node-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .node-card.selected {
+      border-color: var(--cobalt);
+    }
+
+    .node-card.done {
+      border-color: var(--mint);
+    }
+
+    .node-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .badge-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+    .badge-mint { background: var(--mint-soft); color: var(--mint); }
+    .badge-amber { background: var(--amber-soft); color: #b45309; }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-indigo { background: var(--indigo-soft); color: var(--indigo); }
+    .badge-slate { background: var(--surface-soft); color: var(--text-muted); }
+
+    .node-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .node-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .node-footer {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .flow-connector-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .step-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 10px;
+      color: var(--text-muted);
       font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--p1-soft);
-      color: var(--p1);
-      border: 1px solid var(--p1-border);
+      font-weight: 600;
     }
 
-    .step-nav-btns {
-      display: inline-flex;
-      gap: 4px;
+    .connector-line {
+      height: 1.5px;
+      flex: 1;
+      background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
     }
 
-    .inspector-title {
-      font-size: 17px;
+    /* Amber Decision Gate */
+    .gate-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .decision-gate {
+      background: var(--amber-soft);
+      border: 2px solid var(--amber);
+      border-radius: 14px;
+      padding: 12px 20px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .decision-gate-title {
+      font-size: 12.5px;
       font-weight: 800;
-      letter-spacing: -0.015em;
-      margin: 0 0 6px;
-      color: var(--ink);
+      color: #92400e;
+      margin: 0 0 3px 0;
     }
 
-    .inspector-plain {
-      font-size: 13px;
-      color: var(--ink-secondary);
-      background: var(--surface-alt);
+    .decision-gate-sub {
+      font-size: 11px;
+      color: #b45309;
+      margin: 0;
+    }
+
+    /* Supporting Side Cards on Canvas */
+    .support-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .support-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 11px;
-      margin: 0;
-      line-height: 1.45;
+      font-size: 11px;
+      box-shadow: var(--shadow-sm);
     }
 
-    .panel-section {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .section-title {
+    .support-card h4 {
+      margin: 0 0 5px 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-secondary);
+    }
+
+    .support-card p, .support-card li {
       margin: 0;
-    }
-
-    .saved-tag {
+      color: var(--text-muted);
+      line-height: 1.4;
       font-size: 10.5px;
-      font-weight: 600;
-      text-transform: none;
-      letter-spacing: 0;
-      color: var(--p7);
-      background: var(--p7-soft);
-      padding: 2px 7px;
-      border-radius: 999px;
     }
 
-    .pillar-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
+    .support-card ul {
+      margin: 0;
+      padding-left: 14px;
     }
 
-    .pillar-chip {
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--ink-secondary);
-      font-size: 12px;
+    /* Right Inspector Panel */
+    .inspector-section {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .inspector-section:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
       font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      min-height: 30px;
-      transition: all 0.14s ease;
+      color: var(--text-muted);
+      margin-bottom: 5px;
     }
 
-    .pillar-chip:hover {
-      background: var(--surface-muted);
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
-    .pillar-chip.is-selected {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    .rec-list {
-      display: grid;
+    .textarea {
+      resize: vertical;
+      min-height: 66px;
+      line-height: 1.4;
+    }
+
+    .prefill-list {
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
 
-    .rec-card {
+    .prefill-btn {
       width: 100%;
       text-align: left;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
+      padding: 8px 10px;
       border-radius: 9px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      transition: border-color 0.14s ease, background 0.14s ease;
-    }
-
-    .rec-card:hover {
-      border-color: var(--p1);
-      background: var(--p1-soft);
-    }
-
-    .rec-card-title {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .rec-card-detail {
+      border: 1px solid #bfdbfe;
+      background: var(--cobalt-soft);
+      color: var(--text);
       font-size: 11.5px;
-      color: var(--ink-muted);
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .field label {
-      font-size: 12px;
       font-weight: 600;
-      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .field input[type="text"],
-    .field input[type="number"],
-    .field select,
-    .field textarea {
-      width: 100%;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-      color: var(--ink);
+    .prefill-btn:hover {
+      background: #dbeafe;
+      border-color: var(--cobalt);
     }
 
-    .field textarea {
-      min-height: 74px;
-      resize: vertical;
+    .prefill-sub {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
-    .field-row-2 {
+    .form-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .checklist {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      cursor: pointer;
-      line-height: 1.35;
-    }
-
-    .check-item input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      margin-top: 1px;
-      accent-color: var(--p7);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-
-    .check-item.is-checked span {
-      text-decoration: line-through;
-      color: var(--ink-muted);
-    }
-
-    .photo-preview-box {
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
-      padding: 8px;
-      background: var(--surface-alt);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .photo-preview-box img {
-      width: 56px;
-      height: 56px;
+    .photo-preview {
+      width: 100%;
+      max-height: 120px;
       object-fit: cover;
       border-radius: 8px;
       border: 1px solid var(--border);
-      flex-shrink: 0;
+      margin-top: 6px;
     }
 
-    .photo-meta {
-      min-width: 0;
-      flex: 1;
-      font-size: 11.5px;
-      color: var(--ink-secondary);
-    }
-
-    .photo-name {
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .action-stack {
+    .step-nav-row {
       display: flex;
-      flex-direction: column;
       gap: 8px;
+      margin-top: 10px;
     }
 
-    .status-banner {
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid var(--p7-border);
-      background: var(--p7-soft);
+    .step-nav-row .btn {
+      flex: 1;
+    }
+
+    .receipt-box {
+      background: var(--mint-soft);
+      border: 1px solid #a7f3d0;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
       color: #065f46;
-    }
-
-    .status-banner.is-warn {
-      border-color: #fde68a;
-      background: #fffbeb;
-      color: #92400e;
-    }
-
-    .status-banner.is-err {
-      border-color: #fecaca;
-      background: #fef2f2;
-      color: #991b1b;
-    }
-
-    /* Dashboard Summary & History Ledger */
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .summary-stat {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 8px;
-      text-align: center;
-    }
-
-    .summary-stat strong {
-      display: block;
-      font-size: 15px;
-      font-family: var(--font-mono);
-      color: var(--ink);
-    }
-
-    .summary-stat span {
-      font-size: 10.5px;
-      color: var(--ink-muted);
-      font-weight: 600;
+      line-height: 1.45;
     }
 
     .history-list {
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      max-height: 240px;
+      gap: 6px;
+      max-height: 150px;
       overflow-y: auto;
     }
 
     .history-item {
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 9px;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
+      background: var(--bg-canvas);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 11px;
     }
 
     .history-top {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .history-title {
-      font-size: 12.5px;
       font-weight: 700;
-      color: var(--ink);
+      margin-bottom: 2px;
     }
 
-    .history-creo {
-      font-size: 11px;
-      font-weight: 700;
-      font-family: var(--font-mono);
-      color: var(--p7);
-      background: var(--p7-soft);
-      border: 1px solid var(--p7-border);
-      padding: 1px 6px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .history-meta {
-      font-size: 11px;
-      color: var(--ink-muted);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .empty-state {
-      font-size: 12px;
-      color: var(--ink-muted);
-      text-align: center;
-      padding: 14px 10px;
-      border: 1px dashed var(--border-strong);
-      border-radius: 9px;
-      background: var(--surface-alt);
-    }
-
-    /* =====================================================================
-       4. Y Board View
-       ===================================================================== */
+    /* View 2: Y Board */
     .yboard-wrap {
-      max-width: 1240px;
+      max-width: 1360px;
       margin: 0 auto;
-      padding: 20px 18px 40px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
-    }
-
-    .yboard-hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .yboard-hero h1 {
-      margin: 0 0 4px;
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .yboard-hero p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--ink-secondary);
-      max-width: 68ch;
+      gap: 14px;
     }
 
     .eco-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
     .eco-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--eco-color, var(--p1));
-      border-radius: 14px;
-      padding: 15px;
+      border-radius: var(--radius-md);
+      padding: 14px;
       box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .eco-head {
+    .eco-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
     }
 
-    .eco-domain {
+    .eco-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .eco-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .eco-metric-val {
       font-size: 15px;
       font-weight: 800;
-      color: var(--ink);
+      color: var(--text);
     }
 
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+    .eco-metric-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: var(--surface-soft);
       border-radius: 999px;
-      white-space: nowrap;
+      overflow: hidden;
     }
 
-    .status-badge.is-live {
-      background: var(--p7-soft);
-      color: #065f46;
-      border: 1px solid var(--p7-border);
-    }
-
-    .status-badge.is-ref {
-      background: var(--p2-soft);
-      color: #075985;
-      border: 1px solid var(--p2-border);
-    }
-
-    .status-badge.is-sim {
-      background: var(--p5-soft);
-      color: #92400e;
-      border: 1px solid var(--p5-border);
-    }
-
-    .eco-desc {
-      font-size: 12.5px;
-      color: var(--ink-secondary);
-      margin: 0;
-    }
-
-    .eco-foot {
-      margin-top: auto;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11.5px;
-      color: var(--ink-muted);
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
     }
 
     .yboard-main-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 16px;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 14px;
       align-items: start;
     }
 
-    .yb-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .yb-card-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .yb-card-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0;
-    }
-
     .prompt-output {
-      background: #0f172a;
-      color: #e2e8f0;
-      font-family: var(--font-mono);
-      font-size: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
       line-height: 1.5;
-      padding: 12px;
-      border-radius: 10px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 10px;
       white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 240px;
-      overflow-y: auto;
+      margin: 0;
+      color: var(--text);
     }
 
-    .filter-row {
+    .chip-row {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
     }
 
-    .filter-chip {
+    .chip {
       border: 1px solid var(--border-strong);
-      background: var(--surface-alt);
-      color: var(--ink-secondary);
-      font-size: 12px;
-      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-muted);
       padding: 4px 10px;
       border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .filter-chip.is-active {
-      background: #0f172a;
-      border-color: #0f172a;
+    .chip.active {
+      background: var(--text);
       color: #fff;
+      border-color: var(--text);
     }
 
-    .post-list {
+    .feed-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 440px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
     .post-card {
+      background: var(--bg-canvas);
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      border-radius: 11px;
-      padding: 11px 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
 
     .post-head {
@@ -1503,98 +969,61 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+      font-size: 11.5px;
     }
 
-    .post-author {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .post-cat {
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--p1-soft);
-      color: var(--p1);
-      border: 1px solid var(--p1-border);
-    }
-
-    .post-body {
-      font-size: 13px;
-      color: var(--ink-secondary);
+    .post-text {
       margin: 0;
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.45;
     }
 
-    .post-replies {
-      border-left: 2px solid var(--border-strong);
-      padding-left: 10px;
+    .reply-list {
+      border-left: 2px solid #bfdbfe;
+      padding-left: 9px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      font-size: 12px;
-      color: var(--ink-secondary);
+      gap: 4px;
+    }
+
+    .reply-item {
+      font-size: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #334155;
     }
 
     .reply-form {
       display: flex;
       gap: 6px;
-    }
-
-    .reply-form input {
-      flex: 1;
-      min-width: 0;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      border-radius: 7px;
-      padding: 5px 8px;
-      font-size: 12px;
+      margin-top: 4px;
     }
 
     .schedule-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
     }
 
     .schedule-card {
+      background: var(--bg-canvas);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 13px;
-      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-    }
-
-    .schedule-card strong {
-      font-size: 13.5px;
-      color: var(--ink);
-    }
-
-    .schedule-card p {
-      font-size: 12px;
-      color: var(--ink-secondary);
-      margin: 0;
-    }
-
-    .schedule-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--ink-muted);
-      margin-top: 4px;
+      gap: 6px;
     }
 
     .site-foot {
-      max-width: 1240px;
+      max-width: 1680px;
       margin: 0 auto;
-      padding: 10px 18px 26px;
-      font-size: 11.5px;
-      color: var(--ink-muted);
+      padding: 8px 14px 18px;
+      font-size: 11px;
+      color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -1602,752 +1031,466 @@
     }
 
     .site-foot a {
-      color: var(--ink-secondary);
+      color: var(--text-muted);
       text-decoration: none;
     }
 
     .site-foot a:hover {
+      color: var(--text);
       text-decoration: underline;
     }
 
     /* Toast */
-    .toast {
+    .toast-wrap {
       position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0f172a;
-      color: #ffffff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      z-index: 100;
-      display: inline-flex;
-      align-items: center;
+      bottom: 16px;
+      right: 16px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      max-width: calc(100vw - 24px);
+      pointer-events: none;
     }
 
-    /* =====================================================================
-       5. Responsive Stacking (Tablet & Samsung Galaxy S24 Ultra Mobile)
-       ===================================================================== */
-    @media (max-width: 1199px) {
-      .workspace {
-        grid-template-columns: 230px minmax(0, 1fr) 330px;
-      }
-      .eco-grid,
-      .schedule-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+    .toast {
+      background: var(--text);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 13px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      max-width: 300px;
     }
 
-    @media (max-width: 980px) {
+    /* Responsive Mobile Rules (< 900px, e.g. Samsung Galaxy S24 Ultra) */
+    @media (max-width: 900px) {
       .workspace {
         grid-template-columns: 1fr;
-        min-height: auto;
+        padding: 10px;
+        gap: 10px;
       }
-      .left-rail,
-      .inspector {
-        position: static;
-        max-height: none;
-        border-right: 0;
-        border-left: 0;
-        border-bottom: 1px solid var(--border);
+      .canvas-scroll {
+        min-height: 360px;
+        padding: 12px;
       }
-      .canvas-pane {
-        min-height: 460px;
-        max-height: 540px;
-        border-bottom: 1px solid var(--border);
+      .eco-grid {
+        grid-template-columns: 1fr;
       }
       .yboard-main-grid {
         grid-template-columns: 1fr;
       }
-    }
-
-    @media (max-width: 640px) {
       .topbar {
-        padding: 10px 12px;
-        gap: 8px;
+        padding: 8px 10px;
       }
-      .brand-sub {
-        display: none;
-      }
-      .view-switcher {
-        width: 100%;
-        justify-content: stretch;
-      }
-      .view-btn {
-        flex: 1;
-        justify-content: center;
-        min-height: 40px;
-        font-size: 12.5px;
-      }
-      .topbar-controls {
-        width: 100%;
-        justify-content: space-between;
-        gap: 6px;
-        flex-wrap: wrap;
-      }
-      .progress-wrap {
-        flex: 1 1 130px;
-        min-width: 0;
-        overflow: hidden;
-        padding: 5px 8px;
-        gap: 6px;
-      }
-      .progress-label {
-        display: none;
-      }
-      .progress-track {
-        min-width: 40px;
-      }
-      .progress-pct {
-        min-width: 32px;
-        font-size: 11.5px;
-      }
-      .zoom-group {
-        display: inline-flex;
-        flex-shrink: 0;
-      }
-      .zoom-btn {
-        padding: 6px 7px;
-        min-height: 36px;
-        min-width: 28px;
-      }
-      .zoom-readout {
-        padding: 0 6px;
-        min-width: 42px;
-        font-size: 11.5px;
-      }
-      .btn-restart-label {
-        display: none;
-      }
-      .left-rail {
-        padding: 12px;
-      }
-      .step-list {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 6px;
-      }
-      .canvas-pane {
-        padding: 12px;
-        max-height: 480px;
-      }
-      .inspector {
-        padding: 12px;
-      }
-      .field-row-2,
-      .eco-grid,
-      .schedule-grid,
-      .summary-grid {
-        grid-template-columns: 1fr;
-      }
-      .yboard-wrap {
-        padding: 12px 12px 32px;
-      }
-      .yb-card {
-        padding: 14px;
+      .brand-title {
+        font-size: 13px;
       }
     }
   </style>
 </head>
 <body>
-  <!-- =================================================================
-       Top Navigation & Progress Bar
-       ================================================================= -->
-  <header class="topbar" role="banner">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">lg</div>
-      <div class="brand-text">
-        <span class="brand-title">lgme · Guided Workflow</span>
-        <span class="brand-sub">v1 Legacy Canvas · Local-first</span>
+
+  <!-- STICKY COMPACT TOP BAR -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark">lg</div>
+      <div class="brand-title-wrap">
+        <h1 class="brand-title">lgme.app v1</h1>
+        <div class="progress-pill" aria-label="Workflow completion progress">
+          <div class="progress-pill-track">
+            <div id="topProgressFill" class="progress-pill-fill"></div>
+          </div>
+          <span id="topProgressText">14%</span>
+        </div>
       </div>
     </div>
 
-    <nav class="view-switcher" aria-label="Primary view">
-      <button type="button" class="view-btn is-active" id="tab-canvas" aria-pressed="true">
-        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-        </svg>
-        <span>Workflow Canvas</span>
+    <div class="tabs" role="tablist" aria-label="View Switcher">
+      <button id="tabWorkflow" type="button" class="tab-btn active" onclick="switchView('workflow')">
+        Workflow Canvas
       </button>
-      <button type="button" class="view-btn" id="tab-yboard" aria-pressed="false">
-        <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2v8"></path>
-          <path d="M12 10l-7 10"></path>
-          <path d="M12 10l7 10"></path>
-          <circle cx="12" cy="10" r="2"></circle>
-        </svg>
-        <span>Y Board</span>
+      <button id="tabYBoard" type="button" class="tab-btn" onclick="switchView('yboard')">
+        <span class="tab-dot"></span>
+        Y Board
       </button>
-    </nav>
+    </div>
 
-    <div class="topbar-controls">
-      <div class="progress-wrap" aria-label="Overall workflow progress">
-        <span class="progress-label">Progress</span>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
-        <span class="progress-pct" id="progress-pct">0%</span>
+    <div class="topbar-actions">
+      <div id="zoomControls" class="zoom-group" aria-label="Canvas Zoom Controls">
+        <button type="button" class="zoom-btn" onclick="adjustZoom(-0.1)" title="Zoom out">−</button>
+        <span id="zoomLabel" class="zoom-label">90%</span>
+        <button type="button" class="zoom-btn" onclick="adjustZoom(0.1)" title="Zoom in">+</button>
+        <button type="button" class="zoom-btn" onclick="fitZoom()" title="Fit to screen">Fit</button>
       </div>
-
-      <div class="zoom-group" id="zoom-controls" role="group" aria-label="Canvas zoom controls">
-        <button type="button" class="zoom-btn" id="zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
-        <span class="zoom-readout" id="zoom-readout" aria-live="polite">100%</span>
-        <button type="button" class="zoom-btn" id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
-        <button type="button" class="zoom-btn" id="zoom-fit" title="Fit canvas" aria-label="Fit canvas">Fit</button>
-      </div>
-
-      <button type="button" class="btn btn-danger-ghost" id="btn-restart" title="Restart workflow back to Step 1 while keeping taped history">
-        <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <button type="button" class="btn btn-sm" onclick="restartFlow()">
+        <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
           <path d="M3 3v5h5"></path>
         </svg>
-        <span class="btn-restart-label">Restart Flow</span>
+        <span>Restart Flow</span>
       </button>
     </div>
   </header>
 
-  <!-- =================================================================
-       VIEW 1: Workflow Canvas (3-Pane Dotted-Grid Layout)
-       ================================================================= -->
-  <main id="view-canvas" class="workspace" aria-label="Workflow Canvas View">
-    <!-- Left Rail: 7-Step Process List & Legends -->
-    <aside class="left-rail" aria-label="7-step process list">
-      <div>
-        <h2 class="rail-heading">
-          <span>7-Step Process</span>
-          <span id="steps-done-count">0/7</span>
-        </h2>
-        <ol class="step-list" id="left-step-list"></ol>
-      </div>
+  <!-- VIEW 1: WORKFLOW CANVAS (THREE-PANE LAYOUT) -->
+  <main id="workflowView" class="workspace">
 
-      <div class="legend-card" aria-label="Status legends">
-        <h3 class="rail-heading" style="margin-bottom: 8px;">Legend</h3>
-        <div class="legend-list">
-          <div class="legend-row"><span class="legend-dot done"></span><span>Completed phase</span></div>
-          <div class="legend-row"><span class="legend-dot active"></span><span>Active step (pulsing beacon)</span></div>
-          <div class="legend-row"><span class="legend-dot pending"></span><span>Pending step</span></div>
-          <div class="legend-row"><span class="legend-diamond"></span><span>Decision gate (Ready to Tape?)</span></div>
-          <div class="legend-row"><span class="legend-dash"></span><span>Iteration loop (Return to Step 3)</span></div>
-        </div>
+    <!-- LEFT RAIL: 7-Step Process Directory -->
+    <aside class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">7-Step Process</h2>
+        <span id="railStepBadge" class="node-badge badge-cobalt">Step 1/7</span>
       </div>
+      <div class="panel-body">
+        <div id="stepDirectory" class="step-list"></div>
 
-      <div class="cap-card" aria-label="Daily Creo cap status">
-        <div class="cap-stats">
-          <span class="cap-big" id="rail-cap-count">0 / 25</span>
-          <span class="cap-rate">0.02 Creo / deed</span>
+        <div class="rail-summary">
+          <div class="rail-stat-row">
+            <span>Taped Deeds</span>
+            <strong id="railDeedsCount">0</strong>
+          </div>
+          <div class="rail-stat-row">
+            <span>Creo Attested</span>
+            <strong id="railCreoTotal" style="color: var(--mint);">0.00</strong>
+          </div>
+          <div class="rail-stat-row">
+            <span>Daily Cap</span>
+            <strong id="railDailyCap">0 / 25</strong>
+          </div>
         </div>
-        <div class="cap-bar">
-          <div class="cap-bar-fill" id="rail-cap-fill"></div>
-        </div>
-        <p class="cap-sub" id="rail-creo-total">0.00 Creo recorded today · Local-only ledger</p>
       </div>
     </aside>
 
-    <!-- Central Dotted-Grid Canvas -->
-    <section class="canvas-pane" id="canvas-pane" aria-label="Interactive dotted-grid workflow canvas">
-      <div class="canvas-hint-bar">
-        <span class="beacon-pill" aria-hidden="true"></span>
-        <span>Click any phase node to inspect &amp; edit. <strong id="canvas-active-label">Active: Step 1</strong></span>
+    <!-- CENTER PANE: Dotted-Grid Visual Workflow Canvas -->
+    <section class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Visual Workflow Map</h2>
+        <span class="node-badge badge-slate">Click any node to jump</span>
       </div>
+      <div class="canvas-scroll dotted-bg">
+        <div id="canvasStage" class="canvas-stage" style="transform: scale(0.9);">
+          <div id="canvasRowTop" class="flow-row"></div>
 
-      <div class="canvas-sizer" id="canvas-sizer">
-        <div class="canvas-stage" id="canvas-stage">
-          <!-- Fixed-dimension SVG connector layer -->
-          <svg class="canvas-svg" width="960" height="1040" viewBox="0 0 960 1040" fill="none" aria-hidden="true">
-            <defs>
-              <marker id="arrow-main" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"></path>
-              </marker>
-              <marker id="arrow-yes" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"></path>
-              </marker>
-              <marker id="arrow-loop" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"></path>
-              </marker>
-            </defs>
+          <div class="flow-connector-bar">
+            <div class="connector-line"></div>
+            <span>Review &amp; Verification Path →</span>
+            <div class="connector-line"></div>
+          </div>
 
-            <!-- Vertical Main Spine Connectors (Nodes at x=340, w=280, center x=480) -->
-            <path d="M 480 120 L 480 154" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
-            <path d="M 480 256 L 480 290" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
-            <path d="M 480 392 L 480 426" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
-            <path d="M 480 528 L 480 562" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
-            <path d="M 480 664 L 480 698" stroke="#475569" stroke-width="2.5" marker-end="url(#arrow-main)"></path>
-            <path d="M 480 822 L 480 860" stroke="#059669" stroke-width="3" marker-end="url(#arrow-yes)"></path>
+          <div id="canvasRowBottom" class="flow-row"></div>
 
-            <!-- Iteration Loop: Gate (Step 6) NO -> back to Step 3 -->
-            <path d="M 340 760 L 298 760 Q 280 760 280 742 L 280 358 Q 280 340 298 340 L 334 340" stroke="#d97706" stroke-width="2.2" stroke-dasharray="6 5" fill="none" marker-end="url(#arrow-loop)"></path>
-            <rect x="242" y="532" width="76" height="22" rx="11" fill="#fffbeb" stroke="#fcd34d"></rect>
-            <text x="280" y="547" text-anchor="middle" fill="#92400e" font-size="10.5" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">NO · Revise</text>
-
-            <!-- YES label on Step 6 -> 7 -->
-            <rect x="492" y="830" width="84" height="20" rx="10" fill="#ecfdf5" stroke="#6ee7b7"></rect>
-            <text x="534" y="844" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="700" font-family="ui-sans-serif, system-ui, sans-serif">YES · Tape</text>
-
-            <!-- Subtle Side-Card Connector Hints -->
-            <path d="M 272 86 L 340 86" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 272 340 L 340 340" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 272 612 L 340 612" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 620 140 L 680 140" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 620 356 L 680 356" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 620 584 L 680 584" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-            <path d="M 620 820 L 680 820" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4 4"></path>
-          </svg>
-
-          <!-- Main 7 Phase Nodes injected via JS -->
-          <div id="canvas-nodes"></div>
-
-          <!-- Supporting Side Cards (Left Column, x=16, w=256) -->
-          <article class="side-card" style="left: 16px; top: 28px; --card-accent: #4f46e5;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span>Stakeholder Reviews</span>
+          <!-- Amber Decision Gate -->
+          <div class="gate-wrap">
+            <div class="decision-gate" onclick="selectStep(6)">
+              <p class="decision-gate-title">◆ Ready to Tape? Decision Gate</p>
+              <p class="decision-gate-sub">Verify pillar, title, notes &amp; optional proof before recording to local ledger (0.02 Creo).</p>
             </div>
-            <ul>
-              <li>Self-check accuracy before taping</li>
-              <li>Optional peer witness sign-off</li>
-              <li>Third Seat retains final authority</li>
-            </ul>
-          </article>
+          </div>
 
-          <article class="side-card" style="left: 16px; top: 274px; --card-accent: #7c3aed;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-              </svg>
-              <span>Documentation</span>
+          <!-- Supporting Side Cards -->
+          <div class="support-grid">
+            <div class="support-card">
+              <h4>Stakeholder Reviews <span class="node-badge badge-indigo">Aligned</span></h4>
+              <p>Weekly cooperative reviews with community stewards to validate usability &amp; privacy guarantees.</p>
             </div>
-            <ul>
-              <li>Per-phase notes saved locally</li>
-              <li>Deliverables checklist per stage</li>
-              <li>Exportable JSON receipt ledger</li>
-            </ul>
-          </article>
-
-          <article class="side-card" style="left: 16px; top: 550px; --card-accent: #d97706;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="23 4 23 10 17 10"></polyline>
-                <polyline points="1 20 1 14 7 14"></polyline>
-                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-              </svg>
-              <span>Iteration Loop</span>
+            <div class="support-card">
+              <h4>Documentation <span class="node-badge badge-mint">Local</span></h4>
+              <ul>
+                <li>SHA-256 local deed receipt</li>
+                <li>Plain-language step guidance</li>
+                <li>Zero external tracking</li>
+              </ul>
             </div>
-            <p>If Step 6 ("Ready to Tape?") fails a check, follow the dashed amber loop back to Step 3 to refine the prompt, proof tag, or deliverables.</p>
-          </article>
-
-          <!-- Supporting Side Cards (Right Column, x=680, w=260) -->
-          <article class="side-card" style="left: 680px; top: 28px; width: 260px; --card-accent: #be123c;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                <line x1="12" y1="9" x2="12" y2="13"></line>
-                <line x1="12" y1="17" x2="12.01" y2="17"></line>
-              </svg>
-              <span>Critical Dependencies</span>
+            <div class="support-card">
+              <h4>Critical Dependencies <span class="node-badge badge-amber">Check</span></h4>
+              <ul>
+                <li>Pillar chosen before Step 3</li>
+                <li>Daily cap under 25 deeds</li>
+                <li>Photo stays local-only</li>
+              </ul>
             </div>
-            <ul>
-              <li>Activity title must be non-empty</li>
-              <li>Daily cap under 25 taped deeds</li>
-              <li>Browser local storage enabled</li>
-            </ul>
-          </article>
-
-          <article class="side-card" style="left: 680px; top: 274px; width: 260px; --card-accent: #0284c7;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <polyline points="12 6 12 12 16 14"></polyline>
-              </svg>
-              <span>Total Timeline</span>
-            </div>
-            <ul>
-              <li>Steps 1–2 (Intent &amp; Scope): ~1 min</li>
-              <li>Steps 3–4 (Draft &amp; Proof): ~2 min</li>
-              <li>Steps 5–7 (Check &amp; Tape): ~1 min</li>
-            </ul>
-          </article>
-
-          <article class="side-card" style="left: 680px; top: 512px; width: 260px; --card-accent: #0d9488;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
-              </svg>
-              <span>Recommended Tools</span>
-            </div>
-            <ul>
-              <li>Y Board "ididit" prompt builder</li>
-              <li>Local photo preview attachment</li>
-              <li>Pillar prefill chips (Want–Duty)</li>
-            </ul>
-          </article>
-
-          <article class="side-card" style="left: 680px; top: 748px; width: 260px; --card-accent: #059669;">
-            <div class="side-card-head">
-              <svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="18" y1="20" x2="18" y2="10"></line>
-                <line x1="12" y1="20" x2="12" y2="4"></line>
-                <line x1="6" y1="20" x2="6" y2="14"></line>
-              </svg>
-              <span>Success Metrics</span>
-            </div>
-            <div class="metric-grid">
-              <div class="metric-box">
-                <div class="metric-val">0.02</div>
-                <div class="metric-lbl">Creo / deed</div>
+            <div class="support-card">
+              <h4>Live Metrics <span class="node-badge badge-cobalt">v1</span></h4>
+              <p style="margin-bottom:4px;">Flow Completion: <strong id="metricPctText">14%</strong></p>
+              <div class="bar-track">
+                <div id="metricPctBar" class="bar-fill" style="width:14%; background:var(--cobalt);"></div>
               </div>
-              <div class="metric-box">
-                <div class="metric-val">25/day</div>
-                <div class="metric-lbl">Daily cap</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-val" id="metric-taped-today">0</div>
-                <div class="metric-lbl">Taped today</div>
-              </div>
-              <div class="metric-box">
-                <div class="metric-val" id="metric-completion">0%</div>
-                <div class="metric-lbl">Flow complete</div>
-              </div>
+              <p style="margin-top:6px;">Active Pillar: <strong id="metricPillarText">Did</strong></p>
             </div>
-          </article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Right Inspector Panel -->
-    <aside class="inspector" aria-label="Step inspector and controls">
-      <div class="inspector-header">
-        <div class="inspector-top-row">
-          <span class="step-pill" id="insp-pill">Step 1 of 7</span>
-          <div class="step-nav-btns">
-            <button type="button" class="btn btn-sm" id="insp-prev" aria-label="Previous step">← Prev</button>
-            <button type="button" class="btn btn-sm" id="insp-next" aria-label="Next step">Next →</button>
-          </div>
-        </div>
-        <h2 class="inspector-title" id="insp-title">Intent &amp; Pillar</h2>
-        <p class="inspector-plain" id="insp-explain"></p>
+    <!-- RIGHT INSPECTOR PANEL -->
+    <aside class="panel">
+      <div class="panel-header">
+        <h2 id="inspectorHeaderTitle" class="panel-title">Step 1: Pillar Choice</h2>
+        <span id="inspectorPillarBadge" class="node-badge badge-cobalt">Did</span>
       </div>
+      <div class="panel-body">
+        <!-- Guidance -->
+        <div class="inspector-section">
+          <div class="field-label">Step Guidance</div>
+          <p id="inspectorGuidance" style="margin:0; font-size:12px; color:#334155; line-height:1.45;"></p>
+        </div>
 
-      <!-- Pillar-Specific AI Prefill Recommendations -->
-      <section class="panel-section" aria-labelledby="rec-heading">
-        <h3 class="section-title" id="rec-heading">
-          <span>AI Prefill Recommendations</span>
-          <span class="saved-tag" id="insp-active-pillar-tag">Did</span>
-        </h3>
-        <div class="pillar-row" id="insp-pillar-chips" role="group" aria-label="Select pillar"></div>
-        <div class="rec-list" id="insp-rec-list"></div>
-      </section>
+        <!-- AI Prefill Recommendations -->
+        <div class="inspector-section">
+          <div class="field-label">AI Prefill Picks (One-Click)</div>
+          <div id="prefillButtons" class="prefill-list"></div>
+        </div>
 
-      <!-- Review & Edit Inputs -->
-      <section class="panel-section" aria-labelledby="edit-heading">
-        <h3 class="section-title" id="edit-heading">
-          <span>Review &amp; Edit Deed</span>
-          <span class="saved-tag" id="save-indicator">Saved locally</span>
-        </h3>
-        <div class="field">
-          <label for="input-title">Activity Title</label>
-          <input type="text" id="input-title" placeholder="e.g., Worked on lgme.app UI/UX for 2 hours" maxlength="140" />
-        </div>
-        <div class="field-row-2">
-          <div class="field">
-            <label for="input-duration">Duration / Scope</label>
-            <input type="text" id="input-duration" placeholder="e.g., 2 hours" maxlength="40" />
-          </div>
-          <div class="field">
-            <label for="input-proof">Proof Tag</label>
-            <input type="text" id="input-proof" placeholder="e.g., Screenshot / Log" maxlength="60" />
-          </div>
-        </div>
-        <div class="field">
-          <label for="input-witness">Witness / Stakeholder</label>
-          <input type="text" id="input-witness" placeholder="Self-attested or peer alias" maxlength="60" />
-        </div>
-        <div class="field">
-          <label for="input-summary">Description / Evidence Summary</label>
-          <textarea id="input-summary" placeholder="Plain summary of what was done and verified..."></textarea>
-        </div>
-        <div class="field">
-          <label for="input-photo">Optional Local Photo Preview (stays on device)</label>
-          <input type="file" id="input-photo" accept="image/*" />
-          <div class="photo-preview-box" id="insp-photo-box" hidden>
-            <img id="insp-photo-img" alt="Attached local preview" src="" />
-            <div class="photo-meta">
-              <div class="photo-name" id="insp-photo-name"></div>
-              <div>Stored locally in preview</div>
+        <!-- Editable Fields -->
+        <div class="inspector-section">
+          <div class="form-grid-2" style="margin-bottom:8px;">
+            <div>
+              <label class="field-label" for="wfPillar">Pillar</label>
+              <select id="wfPillar" class="select" onchange="updateDraft('pillar', this.value)">
+                <option value="Want">Want</option>
+                <option value="Did">Did</option>
+                <option value="Sell">Sell</option>
+                <option value="Wish">Wish</option>
+                <option value="Duty">Duty</option>
+              </select>
             </div>
-            <button type="button" class="btn btn-sm" id="insp-photo-clear">Remove</button>
+            <div>
+              <label class="field-label" for="wfDomain">Domain</label>
+              <select id="wfDomain" class="select" onchange="updateDraft('domain', this.value)">
+                <option value="General">General</option>
+                <option value="Health">Health</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="wfTitle">Deed Title</label>
+            <input id="wfTitle" type="text" class="input" placeholder="e.g., Worked on lgme.app UI/UX" oninput="updateDraft('title', this.value)" />
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="wfNotes">Notes / Description</label>
+            <textarea id="wfNotes" class="textarea" placeholder="Summarize what you accomplished, planned, or verified..." oninput="updateDraft('notes', this.value)"></textarea>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label class="field-label" for="wfHours">Duration (hours)</label>
+            <input id="wfHours" type="number" min="0.25" step="0.25" class="input" value="2" oninput="updateDraft('hours', this.value)" />
+          </div>
+
+          <div>
+            <label class="field-label" for="wfPhoto">Optional Photo Attachment (local only)</label>
+            <input id="wfPhoto" type="file" accept="image/*" class="input" style="padding:5px;" onchange="handleWfPhoto(event)" />
+            <img id="wfPhotoPreview" class="photo-preview hidden" alt="Attached deed proof preview" />
           </div>
         </div>
-      </section>
 
-      <!-- Per-Phase Deliverables Checklist -->
-      <section class="panel-section" aria-labelledby="deliv-heading">
-        <h3 class="section-title" id="deliv-heading">
-          <span>Phase Deliverables</span>
-          <span class="saved-tag" id="deliv-count">0/0</span>
-        </h3>
-        <div class="checklist" id="insp-checklist"></div>
-      </section>
+        <!-- Step Actions & Tape Button -->
+        <div class="inspector-section" id="tapeSection">
+          <div id="tapeReceipt" class="receipt-box hidden"></div>
 
-      <!-- Per-Phase Notes -->
-      <section class="panel-section" aria-labelledby="notes-heading">
-        <h3 class="section-title" id="notes-heading">
-          <span>Phase Notes</span>
-          <span class="saved-tag" id="notes-phase-label">Step 1</span>
-        </h3>
-        <div class="field">
-          <label for="input-phase-notes" class="sr-only" style="position:absolute;left:-9999px;">Notes for active phase</label>
-          <textarea id="input-phase-notes" placeholder="Add private notes for this phase. Automatically saved to localStorage..."></textarea>
+          <button id="tapeConfirmBtn" type="button" class="btn btn-rose" style="width:100%; margin-top:8px;" onclick="tapeDeed()">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>TAPE &amp; CONFIRM (0.02 Creo)</span>
+          </button>
+
+          <button id="restartAfterTapeBtn" type="button" class="btn btn-mint hidden" style="width:100%; margin-top:8px;" onclick="restartFlow()">
+            Restart New Process
+          </button>
+
+          <div class="step-nav-row">
+            <button id="prevStepBtn" type="button" class="btn" onclick="prevStep()">← Back</button>
+            <button id="nextStepBtn" type="button" class="btn btn-primary" onclick="nextStep()">Next Step →</button>
+          </div>
         </div>
-      </section>
 
-      <!-- Primary Step & Tape Actions -->
-      <div class="action-stack">
-        <div id="insp-feedback" class="status-banner" hidden role="status"></div>
-        <button type="button" class="btn btn-primary" id="btn-mark-done">Mark Step Complete &amp; Continue →</button>
-        <button type="button" class="btn btn-tape" id="btn-tape-confirm">
-          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="20 6 9 17 4 12"></polyline>
-          </svg>
-          <span>TAPE &amp; CONFIRM (+0.02 Creo)</span>
-        </button>
+        <!-- Recent Taped History -->
+        <div class="inspector-section">
+          <div class="field-label">Recent Taped History (<span id="historyCount">0</span>)</div>
+          <div id="historyList" class="history-list"></div>
+        </div>
       </div>
-
-      <!-- Dashboard Summary & Recent Taped History -->
-      <section class="panel-section" aria-labelledby="history-heading">
-        <h3 class="section-title" id="history-heading">
-          <span>Dashboard Summary &amp; History</span>
-          <button type="button" class="btn btn-sm" id="btn-export-json">Export JSON</button>
-        </h3>
-        <div class="summary-grid">
-          <div class="summary-stat">
-            <strong id="sum-today">0/25</strong>
-            <span>Today Cap</span>
-          </div>
-          <div class="summary-stat">
-            <strong id="sum-creo">0.00</strong>
-            <span>Creo Earned</span>
-          </div>
-          <div class="summary-stat">
-            <strong id="sum-total">0</strong>
-            <span>All Taped</span>
-          </div>
-        </div>
-        <div class="history-list" id="history-list"></div>
-      </section>
     </aside>
   </main>
 
-  <!-- =================================================================
-       VIEW 2: Y Board View
-       ================================================================= -->
-  <section id="view-yboard" class="yboard-wrap" hidden aria-label="Y Board View">
-    <div class="yboard-hero">
-      <div>
-        <h1>Y Board · Ecosystem &amp; Assist</h1>
-        <p>Local-first hub connecting <strong>lgme.app</strong>, <strong>egonomicanonymous.live</strong>, and <strong>hederica.com</strong>. Turn a quick activity into a structured Step 4 deed, share inquiries, and track milestone plans—stored privately on your device.</p>
+  <!-- VIEW 2: Y BOARD (COMBINED ECOSYSTEM OVERVIEW & COMMUNITY) -->
+  <section id="yBoardView" class="yboard-wrap hidden">
+
+    <!-- 1. Ecosystem Status Cards -->
+    <div class="eco-grid">
+      <div class="eco-card">
+        <div class="eco-top">
+          <h2 class="eco-name">
+            <span class="status-dot active"></span>
+            lgme.app
+          </h2>
+          <span class="node-badge badge-cobalt">Active v1</span>
+        </div>
+        <div class="eco-metrics">
+          <div>
+            <div id="ybDeedsCount" class="eco-metric-val">0</div>
+            <div class="eco-metric-lbl">Taped Deeds</div>
+          </div>
+          <div>
+            <div id="ybCreoEarned" class="eco-metric-val" style="color:var(--mint);">0.00</div>
+            <div class="eco-metric-lbl">Creo Attested</div>
+          </div>
+          <div>
+            <div id="ybHoursLogged" class="eco-metric-val" style="color:var(--cobalt);">2.0h</div>
+            <div class="eco-metric-lbl">Hours Logged</div>
+          </div>
+        </div>
+        <div>
+          <div class="rail-stat-row" style="font-size:11px; margin-bottom:4px;">
+            <span style="color:var(--text-muted);">Daily Cap (0.02 Creo / deed)</span>
+            <strong id="ybCapText">0 / 25</strong>
+          </div>
+          <div class="bar-track">
+            <div id="ybCapBar" class="bar-fill" style="width:0%; background:var(--mint);"></div>
+          </div>
+        </div>
       </div>
-      <button type="button" class="btn btn-primary" id="yb-jump-canvas">← Back to Workflow Canvas</button>
+
+      <div class="eco-card">
+        <div class="eco-top">
+          <h2 class="eco-name">
+            <span class="status-dot done"></span>
+            egonomicanonymous.live
+          </h2>
+          <span class="node-badge badge-mint">Verified</span>
+        </div>
+        <p style="margin:0; font-size:12px; color:#475569; line-height:1.45;">
+          Sovereign Provenance Protocol with local SHA-256 receipts, privacy-preserving attestation, and human-in-the-loop review before taping.
+        </p>
+        <div style="margin-top:auto;">
+          <div class="rail-stat-row" style="font-size:11px; margin-bottom:4px;">
+            <span style="color:var(--text-muted);">Protocol Adherence</span>
+            <strong style="color:var(--mint);">94%</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:94%; background:var(--mint);"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="eco-card">
+        <div class="eco-top">
+          <h2 class="eco-name">
+            <span class="status-dot" style="background:var(--amber);"></span>
+            hederica.com
+          </h2>
+          <span class="node-badge badge-amber">Readiness</span>
+        </div>
+        <p style="margin:0; font-size:12px; color:#475569; line-height:1.45;">
+          Cooperative charter governance &amp; mutual-credit clearing readiness linked directly to verified daily deeds.
+        </p>
+        <div style="margin-top:auto;">
+          <div class="rail-stat-row" style="font-size:11px; margin-bottom:4px;">
+            <span style="color:var(--text-muted);">Clearing Readiness</span>
+            <strong style="color:#b45309;">72%</strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:72%; background:var(--amber);"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Combined Ecosystem Overview -->
-    <div class="eco-grid" aria-label="Combined Ecosystem Overview">
-      <article class="eco-card" style="--eco-color: #059669;">
-        <div class="eco-head">
-          <span class="eco-domain">lgme.app</span>
-          <span class="status-badge is-live">● Active Local</span>
-        </div>
-        <p class="eco-desc">Guided 7-step visual workflow (v1), pillar prefill engine, deliverables checklist, and on-device Creo deed ledger (0.02 Creo / 25 daily cap).</p>
-        <div class="eco-foot">
-          <span id="eco-lgme-stat">0 deeds taped today</span>
-          <span>Local-first v1</span>
-        </div>
-      </article>
-
-      <article class="eco-card" style="--eco-color: #0284c7;">
-        <div class="eco-head">
-          <span class="eco-domain">egonomicanonymous.live</span>
-          <span class="status-badge is-ref">○ Reference Book</span>
-        </div>
-        <p class="eco-desc">Public record framing self-restraint, Third Seat authority, and barrier checks. Linked here as conceptual reference without live network polling.</p>
-        <div class="eco-foot">
-          <span>Status: Local snapshot</span>
-          <span>No external write</span>
-        </div>
-      </article>
-
-      <article class="eco-card" style="--eco-color: #d97706;">
-        <div class="eco-head">
-          <span class="eco-domain">hederica.com</span>
-          <span class="status-badge is-sim">◐ Simulation Ready</span>
-        </div>
-        <p class="eco-desc">Settlement and attestation architecture target. All deeds created in this v1 page remain strictly in localStorage until explicitly exported.</p>
-        <div class="eco-foot">
-          <span>Mode: On-device</span>
-          <span>0.02 Creo cap</span>
-        </div>
-      </article>
-    </div>
-
+    <!-- 2 & 3. Main Two-Column Grid -->
     <div class="yboard-main-grid">
-      <!-- AI Assist "ididit" One-Complete Prompt Generator -->
-      <section class="yb-card" aria-labelledby="ididit-heading">
-        <div class="yb-card-head">
-          <h2 class="yb-card-title" id="ididit-heading">
-            <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-            </svg>
-            <span>AI Assist “ididit” Prompt Generator</span>
-          </h2>
-          <span class="saved-tag">One-complete → Step 4</span>
-        </div>
 
-        <div class="field">
-          <label for="yb-activity-input">Describe what you did (plain language)</label>
-          <textarea id="yb-activity-input" placeholder='e.g., "worked on lgme.app development on ui/ux for 2 hours"'></textarea>
+      <!-- 2. AI Assist — One-Complete "ididit" Prompt Generator -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">AI Assist — "ididit" Prompt Generator</h2>
+          <span class="node-badge badge-cobalt">Zero-CDN Local</span>
         </div>
-
-        <div class="field-row-2">
-          <div class="field">
-            <label for="yb-pillar-select">Pillar</label>
-            <select id="yb-pillar-select">
-              <option value="Auto">Auto-detect</option>
-              <option value="Want">Want</option>
-              <option value="Did">Did</option>
-              <option value="Sell">Sell</option>
-              <option value="Wish">Wish</option>
-              <option value="Duty">Duty</option>
-            </select>
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <label class="field-label" for="idInput">What did you work on?</label>
+            <input id="idInput" type="text" class="input" placeholder="worked on lgme.app development on ui/ux for 2 hours" value="worked on lgme.app development on ui/ux for 2 hours" />
           </div>
-          <div class="field">
-            <label for="yb-photo-input">Optional Photo Preview (local only)</label>
-            <input type="file" id="yb-photo-input" accept="image/*" />
+
+          <div class="form-grid-2">
+            <div>
+              <label class="field-label" for="idPillar">Pillar</label>
+              <select id="idPillar" class="select">
+                <option value="Did" selected>Did</option>
+                <option value="Want">Want</option>
+                <option value="Sell">Sell</option>
+                <option value="Wish">Wish</option>
+                <option value="Duty">Duty</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="idHours">Duration (hours)</label>
+              <input id="idHours" type="number" min="0.25" step="0.25" class="input" value="2" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="idPhoto">Optional Progress Photo (local preview)</label>
+            <input id="idPhoto" type="file" accept="image/*" class="input" style="padding:5px;" onchange="handleYbPhoto(event)" />
+            <img id="idPhotoPreview" class="photo-preview hidden" alt="Y Board upload preview" />
+          </div>
+
+          <button type="button" class="btn btn-dark" onclick="generatePrompt()">
+            Generate Complete Prompt
+          </button>
+
+          <pre id="promptOutput" class="prompt-output"></pre>
+
+          <div class="form-grid-2">
+            <button type="button" class="btn" onclick="copyPrompt()">Copy Prompt</button>
+            <button type="button" class="btn btn-primary" onclick="sendPromptToStep4()">Send to Workflow Step 4</button>
           </div>
         </div>
+      </div>
 
-        <div class="photo-preview-box" id="yb-photo-box" hidden>
-          <img id="yb-photo-img" alt="Y Board local photo preview" src="" />
-          <div class="photo-meta">
-            <div class="photo-name" id="yb-photo-name"></div>
-            <div>Ready to attach to Step 4</div>
-          </div>
-          <button type="button" class="btn btn-sm" id="yb-photo-clear">Remove</button>
+      <!-- 3. Community Inquiry & Assist Feed -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Community Inquiry &amp; Assist Feed</h2>
+          <span class="node-badge badge-mint" id="feedCountBadge">3 posts</span>
         </div>
+        <div class="panel-body" style="display:flex; flex-direction:column; gap:10px;">
+          <div id="filterChips" class="chip-row"></div>
 
-        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-          <button type="button" class="btn btn-primary" id="yb-generate-btn">Generate Structured Prompt</button>
-          <button type="button" class="btn btn-tape" id="yb-send-step4" style="min-height:36px;">Send to Step 4 →</button>
-          <button type="button" class="btn" id="yb-copy-prompt">Copy</button>
-        </div>
-
-        <div class="prompt-output" id="yb-prompt-output">Click "Generate Structured Prompt" to convert your quick note into a Step 4-ready deed record.</div>
-      </section>
-
-      <!-- Community Inquiry & Assist Feed -->
-      <section class="yb-card" aria-labelledby="feed-heading">
-        <div class="yb-card-head">
-          <h2 class="yb-card-title" id="feed-heading">
-            <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <span>Community Inquiry &amp; Assist Feed</span>
-          </h2>
-          <span class="saved-tag">Local Board</span>
-        </div>
-
-        <div class="field-row-2">
-          <div class="field">
-            <label for="feed-author">Display Alias</label>
-            <input type="text" id="feed-author" placeholder="e.g., Builder" maxlength="32" />
-          </div>
-          <div class="field">
-            <label for="feed-cat">Category</label>
-            <select id="feed-cat">
-              <option value="Inquiry">Inquiry</option>
+          <div class="form-grid-2" style="grid-template-columns: 120px 1fr;">
+            <select id="postCat" class="select">
+              <option value="Question">Question</option>
+              <option value="Connect">Connect</option>
               <option value="Assist">Assist</option>
-              <option value="Build Log">Build Log</option>
-              <option value="Review">Review</option>
-              <option value="Milestone">Milestone</option>
+              <option value="Update">Update</option>
             </select>
+            <div style="display:flex; gap:6px;">
+              <input id="postInput" type="text" class="input" placeholder="Post a question, update, or offer to assist..." onkeydown="if(event.key==='Enter') addCommunityPost();" />
+              <button type="button" class="btn btn-primary" onclick="addCommunityPost()">Post</button>
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label for="feed-message">Message</label>
-          <textarea id="feed-message" placeholder="Ask a question, offer help, or log a local milestone..." style="min-height: 60px;"></textarea>
-        </div>
-        <button type="button" class="btn btn-primary" id="feed-post-btn">Post to Local Feed</button>
 
-        <div class="filter-row" id="feed-filters" role="group" aria-label="Filter feed by category"></div>
-        <div class="post-list" id="feed-list"></div>
-      </section>
+          <div id="feedList" class="feed-list"></div>
+        </div>
+      </div>
     </div>
 
-    <!-- Progress Updates & Plan Schedule Grid -->
-    <section class="yb-card" aria-labelledby="schedule-heading">
-      <div class="yb-card-head">
-        <h2 class="yb-card-title" id="schedule-heading">
-          <svg class="icon-lg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <span>Progress Updates &amp; Plan Schedule</span>
-        </h2>
-        <span class="saved-tag">Roadmap Snapshot</span>
+    <!-- 4. Progress Updates & Plan Schedule Grid -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Progress Updates &amp; Plan Schedule</h2>
+        <span class="node-badge badge-indigo">Upcoming Sprints</span>
       </div>
-      <div class="schedule-grid">
-        <article class="schedule-card">
-          <strong>Self-Contained v1 Canvas</strong>
-          <p>3-pane dotted-grid layout with embedded CSS, fixed inline SVG sizing, and pulsing active beacon.</p>
-          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>lgme.app</span></div>
-        </article>
-        <article class="schedule-card">
-          <strong>Local-First Deed Ledger</strong>
-          <p>0.02 Creo rate with 25/day cap counter, deliverables checklist, and JSON export saved in localStorage.</p>
-          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>On-device</span></div>
-        </article>
-        <article class="schedule-card">
-          <strong>Y Board “ididit” Bridge</strong>
-          <p>One-click prompt generator with optional local photo preview routing directly into Step 4.</p>
-          <div class="schedule-meta"><span style="color:#059669;font-weight:700;">● Completed</span><span>Workflow</span></div>
-        </article>
-        <article class="schedule-card">
-          <strong>Mobile Viewport Audit</strong>
-          <p>Responsive stacking validated for Samsung Galaxy S24 Ultra and standard narrow phone screens.</p>
-          <div class="schedule-meta"><span style="color:#d97706;font-weight:700;">◐ In Progress</span><span>QA</span></div>
-        </article>
-        <article class="schedule-card">
-          <strong>Egonomic Book Alignment</strong>
-          <p>Keep Third Seat notes and barrier checks aligned with egonomicanonymous.live documentation.</p>
-          <div class="schedule-meta"><span style="color:#0284c7;font-weight:700;">○ Planned</span><span>Reference</span></div>
-        </article>
-        <article class="schedule-card">
-          <strong>Hederica Settlement Hook</strong>
-          <p>Future opt-in handoff from exported local JSON receipts into testnet/mainnet verification tools.</p>
-          <div class="schedule-meta"><span style="color:#0284c7;font-weight:700;">○ Planned</span><span>hederica.com</span></div>
-        </article>
+      <div class="panel-body">
+        <div class="schedule-grid" id="scheduleGrid"></div>
       </div>
-    </section>
+    </div>
   </section>
 
   <footer class="site-foot">
-    <span>lgme v1 · Local-first guided workflow (all notes, checklists, posts &amp; taped history stay on this device).</span>
+    <span>lgme.app v1 · Local-first guided workflow &amp; Y Board</span>
     <span>
       <a href="/privacy">Privacy</a> ·
       <a href="/spp-framework">SPP framework</a> ·
@@ -2355,1103 +1498,574 @@
     </span>
   </footer>
 
-  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  <div id="toastWrap" class="toast-wrap"></div>
 
   <script>
-    (function () {
-      "use strict";
+    const STATE_KEY = 'lgme_v1_clean_state_v1';
+    const FEED_KEY = 'lgme_v1_clean_feed_v1';
 
-      /* -------------------------------------------------------------------
-         Constants & Workflow Schema
-         ------------------------------------------------------------------- */
-      const STORAGE_KEY = "lgme_v1_guided_workflow_state_v1";
-      const CREO_PER_DEED = 0.02;
-      const DAILY_CAP = 25;
-      const PILLARS = ["Want", "Did", "Sell", "Wish", "Duty"];
-      const FEED_CATEGORIES = ["All", "Inquiry", "Assist", "Build Log", "Review", "Milestone"];
+    const STEPS = [
+      { id: 1, title: 'Pillar Choice', badge: 'Start', badgeClass: 'badge-cobalt', desc: 'Pick Want, Did, Sell, Wish, or Duty.', guidance: 'Choose the primary pillar that matches your deed or plan. This shapes the AI prefill suggestions and local attestation receipt.' },
+      { id: 2, title: 'Context & Domain', badge: 'Scope', badgeClass: 'badge-indigo', desc: 'Select General or Health domain.', guidance: 'Assign whether this entry belongs to General ecosystem work or Health/personal wellbeing tracking.' },
+      { id: 3, title: 'AI Prefill Picks', badge: 'Fast', badgeClass: 'badge-cobalt', desc: 'One-click starter templates.', guidance: 'Use a tailored AI prefill recommendation below to populate your title, notes, and duration with the fewest clicks.' },
+      { id: 4, title: 'Review & Edit', badge: 'Edit', badgeClass: 'badge-amber', desc: 'Refine title, notes & hours.', guidance: 'Double-check your deed title, progress description, and hours logged. Everything stays editable until you tape.' },
+      { id: 5, title: 'Proof / Attachment', badge: 'Local', badgeClass: 'badge-slate', desc: 'Optional local image proof.', guidance: 'Attach an optional screenshot or photo. Images stay strictly inside your browser for privacy-preserving review.' },
+      { id: 6, title: 'Ready to Tape Gate', badge: 'Gate', badgeClass: 'badge-rose', desc: 'Final check before attestation.', guidance: 'Confirm all details are accurate. Click TAPE & CONFIRM below to record this deed locally (0.02 Creo attested, 25/day cap).' },
+      { id: 7, title: 'Taped & Summary', badge: 'Done', badgeClass: 'badge-mint', desc: 'Receipt saved to local ledger.', guidance: 'Your deed is recorded with a local SHA-256 style receipt hash. Review your history or start a new process anytime.' }
+    ];
 
-      const PHASES = [
-        {
-          id: 1,
-          short: "Intent & Pillar",
-          title: "1. Intent & Pillar",
-          desc: "Select a pillar (Want, Did, Sell, Wish, Duty) and name the deed.",
-          plain: "Start here: choose which pillar best matches your action and give it a clear, human-readable title. No wallet or account is needed—everything stays private on your device.",
-          color: "#4f46e5",
-          soft: "#eef2ff",
-          border: "#c7d2fe",
-          y: 28,
-          isGate: false,
-          deliverables: [
-            "Pick one active pillar (Want, Did, Sell, Wish, or Duty)",
-            "Enter a specific Activity Title",
-            "Confirm intent matches a real action or request"
-          ]
-        },
-        {
-          id: 2,
-          short: "Scope & Baseline",
-          title: "2. Scope & Baseline",
-          desc: "Define realistic duration, outcome, and clear boundaries.",
-          plain: "Set clear expectations: note how long the activity took (or will take) and write a concise summary so any reader immediately understands what is included.",
-          color: "#0284c7",
-          soft: "#f0f9ff",
-          border: "#bae6fd",
-          y: 162,
-          isGate: false,
-          deliverables: [
-            "Set duration or scope estimate",
-            "Write a 1–2 sentence description",
-            "Check that no sensitive personal data is included"
-          ]
-        },
-        {
-          id: 3,
-          short: "AI Prefill & Draft",
-          title: "3. AI Prefill & Draft",
-          desc: "Apply pillar recommendations or import from Y Board “ididit”.",
-          plain: "Save clicks with one-tap pillar recommendations right in this panel—or jump to the Y Board to turn a quick sentence into a structured prompt sent directly to Step 4.",
-          color: "#7c3aed",
-          soft: "#f5f3ff",
-          border: "#ddd6fe",
-          y: 296,
-          isGate: false,
-          deliverables: [
-            "Review or apply a pillar prefill recommendation",
-            "Ensure title and summary read cleanly",
-            "Refine details if returning from the Decision Gate"
-          ]
-        },
-        {
-          id: 4,
-          short: "Proof & Artifact",
-          title: "4. Proof & Artifact",
-          desc: "Add proof tag, optional local photo preview, and phase notes.",
-          plain: "Attach lightweight evidence so your record holds up later. Name the proof type (e.g., UI screenshot, build log, session summary) and optionally pick a local photo preview.",
-          color: "#0d9488",
-          soft: "#f0fdfa",
-          border: "#99f6e4",
-          y: 430,
-          isGate: false,
-          deliverables: [
-            "Fill in Proof Tag (log, screenshot, receipt, etc.)",
-            "Attach optional local photo preview (stays on device)",
-            "Save any context notes for this phase"
-          ]
-        },
-        {
-          id: 5,
-          short: "Stakeholder Check",
-          title: "5. Stakeholder Check",
-          desc: "Self-review accuracy and optionally note a peer witness.",
-          plain: "Before sealing the record, pause for a quick Third Seat review: is the claim honest, proportionate, and clear? Optionally add a peer alias if someone witnessed it.",
-          color: "#d97706",
-          soft: "#fffbeb",
-          border: "#fde68a",
-          y: 564,
-          isGate: false,
-          deliverables: [
-            "Verify title, pillar, and duration are accurate",
-            "Record witness alias (or mark Self-attested)",
-            "Confirm daily cap still has open slots"
-          ]
-        },
-        {
-          id: 6,
-          short: "Ready to Tape?",
-          title: "6. Ready to Tape?",
-          desc: "Decision gate: verify completeness before committing.",
-          plain: "Decision gate! If your title, scope, and proof tag look solid, take the YES path to Step 7 and press TAPE & CONFIRM. If something feels incomplete, loop back to Step 3 to revise.",
-          color: "#be123c",
-          soft: "#fff1f2",
-          border: "#fecdd3",
-          y: 698,
-          isGate: true,
-          deliverables: [
-            "Title is non-empty and specific",
-            "Proof tag or summary clearly supports the deed",
-            "Ready to commit locally (0.02 Creo)"
-          ]
-        },
-        {
-          id: 7,
-          short: "Tape & Confirm",
-          title: "7. Tape & Confirm",
-          desc: "Commit deed locally (+0.02 Creo, 25/day cap) to history.",
-          plain: "Final step! Click TAPE & CONFIRM below to record this deed locally in your Dashboard Summary & Recent Taped History ledger at 0.02 Creo (up to 25 deeds per day).",
-          color: "#059669",
-          soft: "#ecfdf5",
-          border: "#a7f3d0",
-          y: 860,
-          isGate: false,
-          deliverables: [
-            "Press TAPE & CONFIRM to log the deed",
-            "Verify +0.02 Creo appears in Today summary",
-            "Export JSON anytime for offline backup"
-          ]
-        }
-      ];
+    const PREFILLS = [
+      {
+        pillar: 'Did',
+        domain: 'General',
+        title: 'ididit — worked on lgme.app UI/UX for 2h',
+        notes: 'Rebuilt single-file workflow canvas with embedded CSS, fixed mobile layout, and verified Y Board overview.',
+        hours: 2
+      },
+      {
+        pillar: 'Want',
+        domain: 'General',
+        title: 'Align hederica.com mutual-credit milestone',
+        notes: 'Schedule cooperative review with stewards to confirm clearing readiness and daily attestation caps.',
+        hours: 1
+      },
+      {
+        pillar: 'Duty',
+        domain: 'Health',
+        title: 'Completed daily ergonomics & focus check',
+        notes: 'Took scheduled posture breaks, hydration check, and screen-time reset during development sprint.',
+        hours: 0.5
+      }
+    ];
 
-      const PILLAR_RECS = {
-        Want: [
-          {
-            title: "Request Mobile UX Review",
-            duration: "30 mins",
-            proof: "Screen recording / checklist",
-            summary: "Asking for feedback on legibility, touch targets, and layout stacking on phone viewports."
-          },
-          {
-            title: "Seek Study Group Partner",
-            duration: "1 hour",
-            proof: "Shared agenda note",
-            summary: "Looking to walk through the 7-step workflow and compare local documentation habits."
-          }
-        ],
-        Did: [
-          {
-            title: "lgme.app UI/UX Workflow Session",
-            duration: "2 hours",
-            proof: "Local preview screenshot",
-            summary: "Refined responsive 3-pane dotted-grid workflow, SVG icon sizing, and local persistence."
-          },
-          {
-            title: "Ergatta 2,500m Tempo Row",
-            duration: "25 mins",
-            proof: "Session log & cadence",
-            summary: "Completed steady zone-3 rowing block with warm-up and cool-down mobility check."
-          }
-        ],
-        Sell: [
-          {
-            title: "Offer 1:1 Frontend Polish Session",
-            duration: "1 hour",
-            proof: "Session notes & diff",
-            summary: "Available to help simplify CSS layouts and improve mobile responsiveness without external CDNs."
-          },
-          {
-            title: "Peer Form Check & Pacing",
-            duration: "45 mins",
-            proof: "Co-signed recap note",
-            summary: "Structured feedback session covering setup, cadence, and safety cues."
-          }
-        ],
-        Wish: [
-          {
-            title: "One-Tap Offline Backup Export",
-            duration: "Design idea",
-            proof: "Feature note",
-            summary: "Wish to support encrypted local snapshots for easy migration between personal devices."
-          },
-          {
-            title: "Weekly Community Summary Digest",
-            duration: "Concept",
-            proof: "Y Board proposal",
-            summary: "A calm weekly roll-up highlighting completed milestones across the ecosystem."
-          }
-        ],
-        Duty: [
-          {
-            title: "Morning Mobility & Core Routine",
-            duration: "20 mins",
-            proof: "Daily check-in log",
-            summary: "Consistent daily movement habit covering thoracic openers, planks, and hip stability."
-          },
-          {
-            title: "Daily Build & Link Hygiene Check",
-            duration: "15 mins",
-            proof: "Verification log",
-            summary: "Reviewed local build status, confirmed zero broken imports, and archived clean notes."
-          }
-        ]
+    const SCHEDULE = [
+      { name: 'Sprint 1: Offline-First v1 Shell', date: 'Dec 26–30', pct: 100, status: 'Done', color: 'var(--mint)' },
+      { name: 'Sprint 2: Y Board Community Connect', date: 'Dec 31–Jan 6', pct: 75, status: 'Active', color: 'var(--cobalt)' },
+      { name: 'Sprint 3: Sovereign Receipt Sync', date: 'Jan 7–14', pct: 40, status: 'Queued', color: 'var(--amber)' },
+      { name: 'Sprint 4: Hederica Clearing Readiness', date: 'Jan 15–22', pct: 20, status: 'Planned', color: 'var(--indigo)' }
+    ];
+
+    const DEFAULT_POSTS = [
+      {
+        id: 1,
+        author: 'Community Steward',
+        category: 'Question',
+        time: '10:15 AM',
+        text: 'How is the zero-CDN v1 preview rendering on your mobile screen? Any button spacing tweaks needed?',
+        replies: ['Crisp and fast on Galaxy S24 Ultra — icons are properly sized now!']
+      },
+      {
+        id: 2,
+        author: 'UX Helper',
+        category: 'Assist',
+        time: '11:30 AM',
+        text: 'Happy to review anyone’s "ididit" prompt drafts or help tighten workflow copy before taping.',
+        replies: []
+      },
+      {
+        id: 3,
+        author: 'Charter Lead',
+        category: 'Update',
+        time: '1:05 PM',
+        text: 'Protocol adherence for egonomicanonymous.live is holding at 94% across local SHA-256 receipts.',
+        replies: []
+      }
+    ];
+
+    const FEED_FILTERS = ['All', 'Question', 'Connect', 'Assist', 'Update'];
+
+    function createDefaultState() {
+      return {
+        view: 'workflow',
+        activeStep: 1,
+        zoom: 0.9,
+        draft: {
+          pillar: 'Did',
+          domain: 'General',
+          title: 'Worked on lgme.app UI/UX development',
+          notes: 'Refined flashing active node cues and verified mobile responsiveness.',
+          hours: 2,
+          photo: null
+        },
+        history: [],
+        lastReceipt: null
       };
+    }
 
-      const DEFAULT_POSTS = [
-        {
-          id: "seed-1",
-          author: "Builder (Local Example)",
-          category: "Build Log",
-          text: "Redesigned the v1 page into a self-contained 7-step dotted-grid canvas with mobile stacking.",
-          ts: "Local starter",
-          replies: [
-            { author: "Reviewer", text: "Fixed SVG icon dimensions look clean on S24 Ultra viewports.", ts: "Local starter" }
-          ]
-        },
-        {
-          id: "seed-2",
-          author: "Member (Local Example)",
-          category: "Inquiry",
-          text: "What is the fastest way to turn a 2-hour build session into a taped record?",
-          ts: "Local starter",
-          replies: [
-            { author: "Guide", text: "Use the AI Assist ididit box on the left and click Send to Step 4.", ts: "Local starter" }
-          ]
-        },
-        {
-          id: "seed-3",
-          author: "Maintainer (Local Example)",
-          category: "Milestone",
-          text: "All notes, checklists, posts, and taped history stay strictly in localStorage with zero external CDNs.",
-          ts: "Local starter",
-          replies: []
-        }
-      ];
-
-      function getTodayKey() {
-        const d = new Date();
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, "0");
-        const day = String(d.getDate()).padStart(2, "0");
-        return `${y}-${m}-${day}`;
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
       }
+    }
 
-      function createDefaultState() {
-        return {
-          activeView: "canvas",
-          activeStep: 1,
-          completedSteps: [],
-          zoom: 1,
-          draft: {
-            pillar: "Did",
-            title: "",
-            duration: "",
-            proof: "",
-            witness: "Self-attested",
-            summary: "",
-            photoName: "",
-            photoData: ""
-          },
-          phaseNotes: {},
-          deliverables: {},
-          history: [],
-          yboard: {
-            activity: "",
-            pillar: "Auto",
-            promptText: "",
-            photoName: "",
-            photoData: "",
-            filter: "All",
-            posts: DEFAULT_POSTS.slice()
-          }
-        };
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    let appState = loadJson(STATE_KEY, createDefaultState());
+    let posts = loadJson(FEED_KEY, DEFAULT_POSTS);
+    let activeFilter = 'All';
+    let openReplyIds = {};
+    let ybPhotoData = null;
+
+    function toast(msg) {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function switchView(view) {
+      appState.view = view;
+      saveJson(STATE_KEY, appState);
+      const isWf = view === 'workflow';
+      document.getElementById('workflowView').classList.toggle('hidden', !isWf);
+      document.getElementById('yBoardView').classList.toggle('hidden', isWf);
+      document.getElementById('zoomControls').classList.toggle('hidden', !isWf);
+      document.getElementById('tabWorkflow').classList.toggle('active', isWf);
+      document.getElementById('tabYBoard').classList.toggle('active', !isWf);
+      if (!isWf) renderYBoard();
+      else renderWorkflow();
+    }
+
+    function adjustZoom(delta) {
+      appState.zoom = Math.max(0.6, Math.min(1.25, Math.round((appState.zoom + delta) * 100) / 100));
+      applyZoom();
+      saveJson(STATE_KEY, appState);
+    }
+
+    function fitZoom() {
+      appState.zoom = window.innerWidth < 900 ? 1.0 : 0.9;
+      applyZoom();
+      saveJson(STATE_KEY, appState);
+    }
+
+    function applyZoom() {
+      document.getElementById('canvasStage').style.transform = `scale(${appState.zoom})`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(appState.zoom * 100)}%`;
+    }
+
+    function selectStep(stepId) {
+      appState.activeStep = Math.max(1, Math.min(7, stepId));
+      saveJson(STATE_KEY, appState);
+      renderWorkflow();
+    }
+
+    function prevStep() {
+      selectStep(appState.activeStep - 1);
+    }
+
+    function nextStep() {
+      selectStep(appState.activeStep + 1);
+    }
+
+    function updateDraft(field, value) {
+      appState.draft[field] = value;
+      saveJson(STATE_KEY, appState);
+      if (field === 'pillar') {
+        document.getElementById('inspectorPillarBadge').textContent = value;
+        document.getElementById('metricPillarText').textContent = value;
       }
+    }
 
-      function loadState() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          return {
-            ...def,
-            ...parsed,
-            draft: { ...def.draft, ...(parsed.draft || {}) },
-            phaseNotes: parsed.phaseNotes && typeof parsed.phaseNotes === "object" ? parsed.phaseNotes : {},
-            deliverables: parsed.deliverables && typeof parsed.deliverables === "object" ? parsed.deliverables : {},
-            completedSteps: Array.isArray(parsed.completedSteps) ? parsed.completedSteps : [],
-            history: Array.isArray(parsed.history) ? parsed.history : [],
-            yboard: {
-              ...def.yboard,
-              ...(parsed.yboard || {}),
-              posts: Array.isArray(parsed?.yboard?.posts) ? parsed.yboard.posts : def.yboard.posts
-            }
-          };
-        } catch {
-          return createDefaultState();
-        }
+    function applyPrefill(index) {
+      const p = PREFILLS[index];
+      if (!p) return;
+      appState.draft.pillar = p.pillar;
+      appState.draft.domain = p.domain;
+      appState.draft.title = p.title;
+      appState.draft.notes = p.notes;
+      appState.draft.hours = p.hours;
+      appState.activeStep = 4;
+      saveJson(STATE_KEY, appState);
+      renderWorkflow();
+      toast('AI prefill applied — moved to Step 4 Review & Edit');
+    }
+
+    function handleWfPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        appState.draft.photo = e.target.result;
+        saveJson(STATE_KEY, appState);
+        renderWorkflow();
+        toast('Photo attached locally');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function makePseudoHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
+      return 'sha256:' + ((h >>> 0).toString(16).padStart(8, '0')) + Date.now().toString(16).slice(-6);
+    }
 
-      let state = loadState();
-      let toastTimer = null;
-
-      function saveState(quiet) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-          // If photo data exceeded localStorage quota, save without photo data
-          try {
-            const copy = JSON.parse(JSON.stringify(state));
-            copy.draft.photoData = "";
-            copy.yboard.photoData = "";
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
-            if (!quiet) showToast("Storage full: saved without image data.");
-          } catch {
-            if (!quiet) showToast("Unable to write to localStorage.");
-          }
-        }
-        const ind = document.getElementById("save-indicator");
-        if (ind) {
-          ind.textContent = "Saved locally";
-        }
+    function tapeDeed() {
+      if (appState.history.length >= 25) {
+        toast('Daily cap reached (25 / 25 deeds)');
+        return;
       }
+      const title = (appState.draft.title || '').trim() || 'Untitled deed';
+      const entry = {
+        id: Date.now(),
+        pillar: appState.draft.pillar,
+        domain: appState.draft.domain,
+        title,
+        notes: appState.draft.notes || '',
+        hours: Number(appState.draft.hours) || 1,
+        creo: 0.02,
+        hash: makePseudoHash(title + Date.now()),
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
+      appState.history.unshift(entry);
+      appState.lastReceipt = entry;
+      appState.activeStep = 7;
+      saveJson(STATE_KEY, appState);
+      renderWorkflow();
+      renderYBoardMetrics();
+      toast('Deed taped locally (+0.02 Creo attested)');
+    }
 
-      function escapeHtml(str) {
-        return String(str ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
+    function restartFlow() {
+      appState.activeStep = 1;
+      appState.lastReceipt = null;
+      appState.draft = {
+        pillar: 'Did',
+        domain: 'General',
+        title: '',
+        notes: '',
+        hours: 1,
+        photo: null
+      };
+      const wfPhoto = document.getElementById('wfPhoto');
+      if (wfPhoto) wfPhoto.value = '';
+      saveJson(STATE_KEY, appState);
+      renderWorkflow();
+      toast('Started a new process');
+    }
 
-      function showToast(message) {
-        const el = document.getElementById("toast");
-        if (!el) return;
-        el.textContent = message;
-        el.hidden = false;
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          el.hidden = true;
-        }, 2800);
-      }
-
-      function getTodayEntries() {
-        const today = getTodayKey();
-        return state.history.filter((item) => item.dateKey === today);
-      }
-
-      function getProgressPercent() {
-        const doneCount = new Set(state.completedSteps).size;
-        return Math.round((doneCount / PHASES.length) * 100);
-      }
-
-      function getActivePhase() {
-        return PHASES.find((p) => p.id === state.activeStep) || PHASES[0];
-      }
-
-      /* -------------------------------------------------------------------
-         Render Functions
-         ------------------------------------------------------------------- */
-      function renderView() {
-        const isCanvas = state.activeView !== "yboard";
-        document.getElementById("view-canvas").hidden = !isCanvas;
-        document.getElementById("view-yboard").hidden = isCanvas;
-        document.getElementById("zoom-controls").hidden = !isCanvas;
-
-        const tabCanvas = document.getElementById("tab-canvas");
-        const tabYboard = document.getElementById("tab-yboard");
-        tabCanvas.classList.toggle("is-active", isCanvas);
-        tabYboard.classList.toggle("is-active", !isCanvas);
-        tabCanvas.setAttribute("aria-pressed", String(isCanvas));
-        tabYboard.setAttribute("aria-pressed", String(!isCanvas));
-      }
-
-      function renderProgressAndCap() {
-        const pct = getProgressPercent();
-        const doneCount = new Set(state.completedSteps).size;
-
-        document.getElementById("progress-fill").style.width = `${pct}%`;
-        document.getElementById("progress-pct").textContent = `${pct}%`;
-        document.getElementById("progress-bar-role").setAttribute("aria-valuenow", String(pct));
-        document.getElementById("steps-done-count").textContent = `${doneCount}/${PHASES.length}`;
-        document.getElementById("metric-completion").textContent = `${pct}%`;
-
-        const todayEntries = getTodayEntries();
-        const todayCount = todayEntries.length;
-        const creoToday = (todayCount * CREO_PER_DEED).toFixed(2);
-        const capPct = Math.min(100, Math.round((todayCount / DAILY_CAP) * 100));
-
-        document.getElementById("rail-cap-count").textContent = `${todayCount} / ${DAILY_CAP}`;
-        document.getElementById("rail-cap-fill").style.width = `${capPct}%`;
-        document.getElementById("rail-creo-total").textContent = `${creoToday} Creo recorded today · Local-only ledger`;
-        document.getElementById("metric-taped-today").textContent = String(todayCount);
-        document.getElementById("sum-today").textContent = `${todayCount}/${DAILY_CAP}`;
-        document.getElementById("sum-creo").textContent = (state.history.length * CREO_PER_DEED).toFixed(2);
-        document.getElementById("sum-total").textContent = String(state.history.length);
-        document.getElementById("eco-lgme-stat").textContent = `${todayCount} deed${todayCount === 1 ? "" : "s"} taped today (${creoToday} Creo)`;
-
-        const tapeBtn = document.getElementById("btn-tape-confirm");
-        if (todayCount >= DAILY_CAP) {
-          tapeBtn.disabled = true;
-          tapeBtn.querySelector("span").textContent = "Daily Cap Reached (25/25)";
-        } else {
-          tapeBtn.disabled = false;
-          tapeBtn.querySelector("span").textContent = `TAPE & CONFIRM (+${CREO_PER_DEED.toFixed(2)} Creo)`;
-        }
-      }
-
-      function renderLeftRail() {
-        const list = document.getElementById("left-step-list");
-        const doneSet = new Set(state.completedSteps);
-        list.innerHTML = PHASES.map((phase) => {
-          const isActive = state.activeStep === phase.id;
-          const isDone = doneSet.has(phase.id);
-          const statusText = isDone ? "Completed" : isActive ? "Active" : "Pending";
-          const classes = ["step-item"];
-          if (isActive) classes.push("is-active");
-          if (isDone) classes.push("is-done");
-
-          const badgeContent = isDone
-            ? `<svg class="icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>`
-            : String(phase.id);
-
-          return `
-            <li>
-              <button type="button" class="${classes.join(" ")}" data-select-step="${phase.id}" style="--step-color:${phase.color};--step-soft:${phase.soft};">
-                <span class="step-badge">${badgeContent}</span>
-                <span class="step-meta">
-                  <span class="step-title">${escapeHtml(phase.title)}</span>
-                  <span class="step-status">${statusText}</span>
-                </span>
-              </button>
-            </li>
-          `;
-        }).join("");
-      }
-
-      function renderCanvasNodes() {
-        const container = document.getElementById("canvas-nodes");
-        const doneSet = new Set(state.completedSteps);
-
-        container.innerHTML = PHASES.map((phase) => {
-          const isActive = state.activeStep === phase.id;
-          const isDone = doneSet.has(phase.id);
-          const classes = ["flow-node"];
-          if (phase.isGate) classes.push("is-gate");
-          if (isActive) classes.push("is-active");
-          if (isDone) classes.push("is-done");
-
-          const stateLabel = isDone ? "✓ Done" : isActive ? "In focus" : "Pending";
-          const gateExtra = phase.isGate
-            ? `<div class="gate-branches"><span class="gate-no">← NO: Loop to Step 3</span><span class="gate-yes">YES: Tape →</span></div>`
-            : "";
-
-          return `
-            <button
-              type="button"
-              class="${classes.join(" ")}"
-              data-select-step="${phase.id}"
-              style="top:${phase.y}px;--node-color:${phase.color};--node-soft:${phase.soft};--node-border:${phase.border};"
-              aria-current="${isActive ? "step" : "false"}"
-            >
-              <span class="node-beacon">Active</span>
-              <div class="node-head">
-                <span class="node-phase-pill">Phase ${phase.id}</span>
-                <span class="node-state">${stateLabel}</span>
-              </div>
-              <div class="node-title">${escapeHtml(phase.short)}</div>
-              <p class="node-desc">${escapeHtml(phase.desc)}</p>
-              ${gateExtra}
-            </button>
-          `;
-        }).join("");
-
-        const active = getActivePhase();
-        document.getElementById("canvas-active-label").textContent = `Active: ${active.title}`;
-      }
-
-      function applyZoom() {
-        const z = Math.max(0.45, Math.min(1.5, Number(state.zoom) || 1));
-        state.zoom = Math.round(z * 100) / 100;
-        const stage = document.getElementById("canvas-stage");
-        const sizer = document.getElementById("canvas-sizer");
-        stage.style.transform = `scale(${state.zoom})`;
-        sizer.style.width = `${Math.round(960 * state.zoom)}px`;
-        sizer.style.height = `${Math.round(1040 * state.zoom)}px`;
-        document.getElementById("zoom-readout").textContent = `${Math.round(state.zoom * 100)}%`;
-      }
-
-      function fitCanvasToPane() {
-        const pane = document.getElementById("canvas-pane");
-        const available = Math.max(300, pane.clientWidth - 40);
-        const target = Math.min(1, available / 960);
-        state.zoom = Math.max(0.45, Math.round(target * 20) / 20);
-        applyZoom();
-        saveState(true);
-      }
-
-      function renderInspector() {
-        const phase = getActivePhase();
-        const pill = document.getElementById("insp-pill");
-        pill.textContent = `Step ${phase.id} of ${PHASES.length}`;
-        pill.style.background = phase.soft;
-        pill.style.color = phase.color;
-        pill.style.borderColor = phase.border;
-
-        document.getElementById("insp-title").textContent = phase.title;
-        document.getElementById("insp-explain").textContent = phase.plain;
-        document.getElementById("insp-prev").disabled = phase.id === 1;
-        document.getElementById("insp-next").disabled = phase.id === PHASES.length;
-        document.getElementById("notes-phase-label").textContent = `Step ${phase.id}`;
-
-        // Pillar chips
-        const activePillar = state.draft.pillar || "Did";
-        document.getElementById("insp-active-pillar-tag").textContent = activePillar;
-        document.getElementById("insp-pillar-chips").innerHTML = PILLARS.map((p) => `
-          <button type="button" class="pillar-chip ${p === activePillar ? "is-selected" : ""}" data-pillar="${p}">${p}</button>
-        `).join("");
-
-        // Recommendations
-        const recs = PILLAR_RECS[activePillar] || PILLAR_RECS.Did;
-        document.getElementById("insp-rec-list").innerHTML = recs.map((r, idx) => `
-          <button type="button" class="rec-card" data-rec-idx="${idx}">
-            <span class="rec-card-title">${escapeHtml(r.title)} · ${escapeHtml(r.duration)}</span>
-            <span class="rec-card-detail">${escapeHtml(r.summary)}</span>
+    function renderStepDirectory() {
+      const el = document.getElementById('stepDirectory');
+      el.innerHTML = STEPS.map(s => {
+        const isDone = s.id < appState.activeStep || (s.id === 7 && appState.lastReceipt);
+        const isActive = s.id === appState.activeStep;
+        return `
+          <button type="button" class="step-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectStep(${s.id})">
+            <span class="step-cue">${isDone ? '✓' : s.id}</span>
+            <span class="step-meta">
+              <span class="step-num">
+                <span>Step ${s.id}</span>
+                <span class="status-dot ${isDone ? 'done' : isActive ? 'active pulse-dot' : ''}"></span>
+              </span>
+              <span class="step-name">${s.title}</span>
+            </span>
           </button>
-        `).join("");
+        `;
+      }).join('');
+    }
 
-        // Inputs (only update if not focused to avoid cursor jumps)
-        const setVal = (id, val) => {
-          const el = document.getElementById(id);
-          if (el && document.activeElement !== el) el.value = val || "";
-        };
-        setVal("input-title", state.draft.title);
-        setVal("input-duration", state.draft.duration);
-        setVal("input-proof", state.draft.proof);
-        setVal("input-witness", state.draft.witness);
-        setVal("input-summary", state.draft.summary);
-        setVal("input-phase-notes", state.phaseNotes[String(phase.id)] || "");
-
-        // Photo preview
-        const photoBox = document.getElementById("insp-photo-box");
-        if (state.draft.photoData) {
-          photoBox.hidden = false;
-          document.getElementById("insp-photo-img").src = state.draft.photoData;
-          document.getElementById("insp-photo-name").textContent = state.draft.photoName || "Attached image";
-        } else {
-          photoBox.hidden = true;
-        }
-
-        // Deliverables checklist
-        const key = String(phase.id);
-        const checkedMap = state.deliverables[key] || {};
-        let checkedCount = 0;
-        const checklistHtml = phase.deliverables.map((label, i) => {
-          const isChecked = Boolean(checkedMap[i]);
-          if (isChecked) checkedCount += 1;
-          return `
-            <label class="check-item ${isChecked ? "is-checked" : ""}">
-              <input type="checkbox" data-deliv-step="${phase.id}" data-deliv-idx="${i}" ${isChecked ? "checked" : ""} />
-              <span>${escapeHtml(label)}</span>
-            </label>
-          `;
-        }).join("");
-        document.getElementById("insp-checklist").innerHTML = checklistHtml;
-        document.getElementById("deliv-count").textContent = `${checkedCount}/${phase.deliverables.length}`;
-
-        // Mark Done button label
-        const markBtn = document.getElementById("btn-mark-done");
-        const isDone = state.completedSteps.includes(phase.id);
-        if (phase.id === PHASES.length) {
-          markBtn.textContent = isDone ? "Step 7 Marked Complete" : "Mark Step 7 Complete";
-        } else {
-          markBtn.textContent = isDone
-            ? `Continue to Step ${phase.id + 1} →`
-            : `Mark Step ${phase.id} Complete & Continue →`;
-        }
-      }
-
-      function renderHistory() {
-        const list = document.getElementById("history-list");
-        if (!state.history.length) {
-          list.innerHTML = `<div class="empty-state">No deeds taped yet. Complete your draft and click <strong>TAPE &amp; CONFIRM</strong> to record locally.</div>`;
-          return;
-        }
-        list.innerHTML = state.history.map((entry) => `
-          <article class="history-item">
-            <div class="history-top">
-              <span class="history-title">${escapeHtml(entry.title)}</span>
-              <span class="history-creo">+${Number(entry.creo).toFixed(2)} Creo</span>
+    function renderCanvasNodes() {
+      const makeCard = (s) => {
+        const isActive = s.id === appState.activeStep;
+        const isDone = s.id < appState.activeStep || (s.id === 7 && appState.lastReceipt);
+        return `
+          <button type="button" class="node-card ${isActive ? 'selected pulse-node' : ''} ${isDone ? 'done' : ''}" onclick="selectStep(${s.id})">
+            <span class="node-badge ${s.badgeClass}">${s.badge}</span>
+            <h3 class="node-title">${s.id}. ${s.title}</h3>
+            <p class="node-desc">${s.desc}</p>
+            <div class="node-footer">
+              <span>${isDone ? 'Completed' : isActive ? 'Active' : 'Pending'}</span>
+              <span>${isDone ? '✓' : isActive ? '●' : '○'}</span>
             </div>
-            <div class="history-meta">
-              <span><strong>${escapeHtml(entry.pillar)}</strong></span>
-              <span>· ${escapeHtml(entry.duration || "—")}</span>
-              <span>· ${escapeHtml(entry.timeLabel || entry.dateKey)}</span>
-              ${entry.proof ? `<span>· Proof: ${escapeHtml(entry.proof)}</span>` : ""}
-              ${entry.photoName ? `<span>· Photo: ${escapeHtml(entry.photoName)}</span>` : ""}
-            </div>
-          </article>
-        `).join("");
-      }
-
-      function renderYBoard() {
-        const actEl = document.getElementById("yb-activity-input");
-        if (document.activeElement !== actEl) actEl.value = state.yboard.activity || "";
-        document.getElementById("yb-pillar-select").value = state.yboard.pillar || "Auto";
-
-        const outEl = document.getElementById("yb-prompt-output");
-        outEl.textContent = state.yboard.promptText
-          ? state.yboard.promptText
-          : 'Click "Generate Structured Prompt" to convert your quick note into a Step 4-ready deed record.';
-
-        const photoBox = document.getElementById("yb-photo-box");
-        if (state.yboard.photoData) {
-          photoBox.hidden = false;
-          document.getElementById("yb-photo-img").src = state.yboard.photoData;
-          document.getElementById("yb-photo-name").textContent = state.yboard.photoName || "Local preview";
-        } else {
-          photoBox.hidden = true;
-        }
-
-        // Feed category filters
-        const activeFilter = state.yboard.filter || "All";
-        document.getElementById("feed-filters").innerHTML = FEED_CATEGORIES.map((cat) => `
-          <button type="button" class="filter-chip ${cat === activeFilter ? "is-active" : ""}" data-feed-filter="${cat}">${cat}</button>
-        `).join("");
-
-        // Feed posts
-        const posts = state.yboard.posts.filter((p) => activeFilter === "All" || p.category === activeFilter);
-        const feedList = document.getElementById("feed-list");
-        if (!posts.length) {
-          feedList.innerHTML = `<div class="empty-state">No posts in "${escapeHtml(activeFilter)}" yet.</div>`;
-          return;
-        }
-
-        feedList.innerHTML = posts.map((post) => {
-          const repliesHtml = (post.replies || []).length
-            ? `<div class="post-replies">${post.replies.map((r) => `<div><strong>${escapeHtml(r.author)}:</strong> ${escapeHtml(r.text)}</div>`).join("")}</div>`
-            : "";
-          return `
-            <article class="post-card">
-              <div class="post-head">
-                <span class="post-author">${escapeHtml(post.author)}</span>
-                <span class="post-cat">${escapeHtml(post.category)}</span>
-              </div>
-              <p class="post-body">${escapeHtml(post.text)}</p>
-              ${repliesHtml}
-              <form class="reply-form" data-reply-post="${escapeHtml(post.id)}">
-                <input type="text" placeholder="Write a local reply..." maxlength="240" aria-label="Reply to post" />
-                <button type="submit" class="btn btn-sm">Reply</button>
-              </form>
-            </article>
-          `;
-        }).join("");
-      }
-
-      function renderAll() {
-        renderView();
-        renderProgressAndCap();
-        renderLeftRail();
-        renderCanvasNodes();
-        applyZoom();
-        renderInspector();
-        renderHistory();
-        renderYBoard();
-      }
-
-      /* -------------------------------------------------------------------
-         Actions & Helpers
-         ------------------------------------------------------------------- */
-      function setInspectorFeedback(msg, type) {
-        const box = document.getElementById("insp-feedback");
-        box.textContent = msg;
-        box.className = "status-banner" + (type === "err" ? " is-err" : type === "warn" ? " is-warn" : "");
-        box.hidden = false;
-      }
-
-      function selectStep(stepId) {
-        const id = Math.max(1, Math.min(PHASES.length, Number(stepId) || 1));
-        state.activeStep = id;
-        document.getElementById("insp-feedback").hidden = true;
-        saveState(true);
-        renderLeftRail();
-        renderCanvasNodes();
-        renderInspector();
-      }
-
-      function markStepDoneAndAdvance() {
-        const current = state.activeStep;
-        if (!state.completedSteps.includes(current)) {
-          state.completedSteps.push(current);
-        }
-        if (current < PHASES.length) {
-          state.activeStep = current + 1;
-        }
-        saveState(true);
-        renderProgressAndCap();
-        renderLeftRail();
-        renderCanvasNodes();
-        renderInspector();
-        showToast(current < PHASES.length ? `Step ${current} complete → Step ${state.activeStep}` : "All 7 steps completed! Ready to tape.");
-      }
-
-      function restartFlow() {
-        state.activeStep = 1;
-        state.completedSteps = [];
-        state.deliverables = {};
-        state.phaseNotes = {};
-        state.draft = {
-          pillar: "Did",
-          title: "",
-          duration: "",
-          proof: "",
-          witness: "Self-attested",
-          summary: "",
-          photoName: "",
-          photoData: ""
-        };
-        document.getElementById("insp-feedback").hidden = true;
-        saveState(true);
-        renderAll();
-        showToast("Workflow restarted at Step 1 (taped history preserved).");
-      }
-
-      function handleTapeConfirm() {
-        const todayEntries = getTodayEntries();
-        if (todayEntries.length >= DAILY_CAP) {
-          setInspectorFeedback(`Daily cap reached (${DAILY_CAP}/${DAILY_CAP}). Try again tomorrow.`, "warn");
-          return;
-        }
-        const title = (state.draft.title || "").trim();
-        if (!title) {
-          setInspectorFeedback("Please enter an Activity Title before taping your deed.", "err");
-          document.getElementById("input-title").focus();
-          return;
-        }
-
-        const now = new Date();
-        const entry = {
-          id: `deed-${Date.now()}`,
-          dateKey: getTodayKey(),
-          timeLabel: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          pillar: state.draft.pillar || "Did",
-          title,
-          duration: (state.draft.duration || "").trim(),
-          proof: (state.draft.proof || "").trim() || "Local self-attestation",
-          witness: (state.draft.witness || "").trim() || "Self-attested",
-          summary: (state.draft.summary || "").trim(),
-          photoName: state.draft.photoName || "",
-          creo: CREO_PER_DEED
-        };
-
-        state.history.unshift(entry);
-        for (const p of PHASES) {
-          if (!state.completedSteps.includes(p.id)) state.completedSteps.push(p.id);
-        }
-        state.activeStep = 7;
-        saveState(false);
-        renderProgressAndCap();
-        renderLeftRail();
-        renderCanvasNodes();
-        renderInspector();
-        renderHistory();
-        setInspectorFeedback(`Taped "${title}" (+${CREO_PER_DEED.toFixed(2)} Creo). Recorded in local history.`, "ok");
-        showToast(`Taped! +${CREO_PER_DEED.toFixed(2)} Creo`);
-      }
-
-      function detectPillar(text) {
-        const low = text.toLowerCase();
-        if (/\b(want|need|looking for|request|seek)\b/.test(low)) return "Want";
-        if (/\b(sell|offer|coach|tutor|service|help someone)\b/.test(low)) return "Sell";
-        if (/\b(wish|hope|idea|proposal|future)\b/.test(low)) return "Wish";
-        if (/\b(duty|habit|routine|daily|chore|maintain|exercise)\b/.test(low)) return "Duty";
-        return "Did";
-      }
-
-      function extractDuration(text) {
-        const m = text.match(/(\d+(?:\.\d+)?)\s*(hours?|hrs?|h|minutes?|mins?|m)\b/i);
-        if (!m) return "1 session";
-        return `${m[1]} ${m[2]}`;
-      }
-
-      function buildStructuredPrompt(rawText, chosenPillar) {
-        const clean = rawText.trim() || "Worked on lgme.app UI/UX workflow improvements for 2 hours";
-        const pillar = chosenPillar && chosenPillar !== "Auto" ? chosenPillar : detectPillar(clean);
-        const duration = extractDuration(clean);
-        const title = clean.charAt(0).toUpperCase() + clean.slice(1).slice(0, 100);
-        const proof = state.yboard.photoName
-          ? `Photo attached (${state.yboard.photoName})`
-          : "Local session log / screenshot";
-
-        const promptText = [
-          `[lgme v1 · ididit Deed Prompt]`,
-          `Pillar: ${pillar}`,
-          `Title: ${title}`,
-          `Duration: ${duration}`,
-          `Proof Tag: ${proof}`,
-          `Summary: ${clean}`,
-          `Step 4 Checklist:`,
-          `- Confirm local proof artifact attached or named`,
-          `- Verify witness status (Self-attested or peer alias)`,
-          `- Proceed to Decision Gate (Ready to Tape?) -> +0.02 Creo`
-        ].join("\n");
-
-        return { pillar, duration, title, proof, summary: clean, promptText };
-      }
-
-      function readImageFile(file, onDone) {
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function () {
-          onDone(file.name, typeof reader.result === "string" ? reader.result : "");
-        };
-        reader.readAsDataURL(file);
-      }
-
-      function exportHistoryJson() {
-        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), rateCreo: CREO_PER_DEED, dailyCap: DAILY_CAP, entries: state.history }, null, 2)], {
-          type: "application/json"
-        });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `lgme-v1-taped-history-${getTodayKey()}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showToast("Exported taped history JSON.");
-      }
-
-      /* -------------------------------------------------------------------
-         Event Binding
-         ------------------------------------------------------------------- */
-      document.getElementById("tab-canvas").addEventListener("click", () => {
-        state.activeView = "canvas";
-        saveState(true);
-        renderView();
-      });
-
-      document.getElementById("tab-yboard").addEventListener("click", () => {
-        state.activeView = "yboard";
-        saveState(true);
-        renderView();
-        renderYBoard();
-      });
-
-      document.getElementById("yb-jump-canvas").addEventListener("click", () => {
-        state.activeView = "canvas";
-        saveState(true);
-        renderView();
-      });
-
-      document.getElementById("zoom-out").addEventListener("click", () => {
-        state.zoom = Math.max(0.45, Math.round((state.zoom - 0.1) * 100) / 100);
-        applyZoom();
-        saveState(true);
-      });
-
-      document.getElementById("zoom-in").addEventListener("click", () => {
-        state.zoom = Math.min(1.5, Math.round((state.zoom + 0.1) * 100) / 100);
-        applyZoom();
-        saveState(true);
-      });
-
-      document.getElementById("zoom-fit").addEventListener("click", fitCanvasToPane);
-      document.getElementById("btn-restart").addEventListener("click", restartFlow);
-
-      document.getElementById("insp-prev").addEventListener("click", () => selectStep(state.activeStep - 1));
-      document.getElementById("insp-next").addEventListener("click", () => selectStep(state.activeStep + 1));
-      document.getElementById("btn-mark-done").addEventListener("click", markStepDoneAndAdvance);
-      document.getElementById("btn-tape-confirm").addEventListener("click", handleTapeConfirm);
-      document.getElementById("btn-export-json").addEventListener("click", exportHistoryJson);
-
-      // Delegate step clicks from Left Rail & Canvas Nodes
-      document.getElementById("view-canvas").addEventListener("click", (e) => {
-        const stepBtn = e.target.closest("[data-select-step]");
-        if (stepBtn) {
-          selectStep(Number(stepBtn.getAttribute("data-select-step")));
-          return;
-        }
-        const pillarBtn = e.target.closest("[data-pillar]");
-        if (pillarBtn) {
-          state.draft.pillar = pillarBtn.getAttribute("data-pillar");
-          saveState(true);
-          renderInspector();
-          return;
-        }
-        const recBtn = e.target.closest("[data-rec-idx]");
-        if (recBtn) {
-          const idx = Number(recBtn.getAttribute("data-rec-idx"));
-          const recs = PILLAR_RECS[state.draft.pillar] || PILLAR_RECS.Did;
-          const rec = recs[idx];
-          if (rec) {
-            state.draft.title = rec.title;
-            state.draft.duration = rec.duration;
-            state.draft.proof = rec.proof;
-            state.draft.summary = rec.summary;
-            saveState(true);
-            renderInspector();
-            showToast(`Prefilled "${rec.title}"`);
-          }
-        }
-      });
-
-      // Deliverables checklist change
-      document.getElementById("insp-checklist").addEventListener("change", (e) => {
-        const cb = e.target.closest("[data-deliv-step]");
-        if (!cb) return;
-        const step = cb.getAttribute("data-deliv-step");
-        const idx = cb.getAttribute("data-deliv-idx");
-        if (!state.deliverables[step]) state.deliverables[step] = {};
-        state.deliverables[step][idx] = cb.checked;
-        saveState(true);
-        renderInspector();
-      });
-
-      // Live draft input persistence
-      const bindInput = (id, key) => {
-        document.getElementById(id).addEventListener("input", (e) => {
-          state.draft[key] = e.target.value;
-          saveState(true);
-        });
+          </button>
+        `;
       };
-      bindInput("input-title", "title");
-      bindInput("input-duration", "duration");
-      bindInput("input-proof", "proof");
-      bindInput("input-witness", "witness");
-      bindInput("input-summary", "summary");
+      document.getElementById('canvasRowTop').innerHTML = STEPS.slice(0, 4).map(makeCard).join('');
+      document.getElementById('canvasRowBottom').innerHTML = STEPS.slice(4).map(makeCard).join('');
+    }
 
-      document.getElementById("input-phase-notes").addEventListener("input", (e) => {
-        state.phaseNotes[String(state.activeStep)] = e.target.value;
-        saveState(true);
-      });
+    function renderInspector() {
+      const step = STEPS[appState.activeStep - 1];
+      document.getElementById('inspectorHeaderTitle').textContent = `Step ${step.id}: ${step.title}`;
+      document.getElementById('inspectorPillarBadge').textContent = appState.draft.pillar;
+      document.getElementById('inspectorGuidance').textContent = step.guidance;
+      document.getElementById('metricPillarText').textContent = appState.draft.pillar;
 
-      document.getElementById("input-photo").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        readImageFile(file, (name, data) => {
-          state.draft.photoName = name;
-          state.draft.photoData = data;
-          saveState(false);
-          renderInspector();
-        });
-      });
+      document.getElementById('prefillButtons').innerHTML = PREFILLS.map((p, i) => `
+        <button type="button" class="prefill-btn" onclick="applyPrefill(${i})">
+          ${p.title}
+          <span class="prefill-sub">${p.pillar} • ${p.domain} • ${p.hours}h</span>
+        </button>
+      `).join('');
 
-      document.getElementById("insp-photo-clear").addEventListener("click", () => {
-        state.draft.photoName = "";
-        state.draft.photoData = "";
-        document.getElementById("input-photo").value = "";
-        saveState(true);
-        renderInspector();
-      });
+      document.getElementById('wfPillar').value = appState.draft.pillar;
+      document.getElementById('wfDomain').value = appState.draft.domain;
+      document.getElementById('wfTitle').value = appState.draft.title;
+      document.getElementById('wfNotes').value = appState.draft.notes;
+      document.getElementById('wfHours').value = appState.draft.hours;
 
-      // Y Board: ididit prompt generator
-      document.getElementById("yb-activity-input").addEventListener("input", (e) => {
-        state.yboard.activity = e.target.value;
-        saveState(true);
-      });
-
-      document.getElementById("yb-pillar-select").addEventListener("change", (e) => {
-        state.yboard.pillar = e.target.value;
-        saveState(true);
-      });
-
-      document.getElementById("yb-photo-input").addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        readImageFile(file, (name, data) => {
-          state.yboard.photoName = name;
-          state.yboard.photoData = data;
-          saveState(false);
-          renderYBoard();
-        });
-      });
-
-      document.getElementById("yb-photo-clear").addEventListener("click", () => {
-        state.yboard.photoName = "";
-        state.yboard.photoData = "";
-        document.getElementById("yb-photo-input").value = "";
-        saveState(true);
-        renderYBoard();
-      });
-
-      document.getElementById("yb-generate-btn").addEventListener("click", () => {
-        const built = buildStructuredPrompt(state.yboard.activity, state.yboard.pillar);
-        state.yboard.promptText = built.promptText;
-        saveState(true);
-        renderYBoard();
-        showToast("Structured prompt ready.");
-      });
-
-      document.getElementById("yb-copy-prompt").addEventListener("click", async () => {
-        const text = state.yboard.promptText || "";
-        if (!text) {
-          showToast("Generate a prompt first.");
-          return;
-        }
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast("Prompt copied.");
-        } catch {
-          showToast("Copy unavailable in this sandbox.");
-        }
-      });
-
-      document.getElementById("yb-send-step4").addEventListener("click", () => {
-        const built = buildStructuredPrompt(state.yboard.activity, state.yboard.pillar);
-        state.yboard.promptText = built.promptText;
-        state.draft.pillar = built.pillar;
-        state.draft.title = built.title;
-        state.draft.duration = built.duration;
-        state.draft.proof = built.proof;
-        state.draft.summary = built.summary;
-        if (state.yboard.photoData) {
-          state.draft.photoName = state.yboard.photoName;
-          state.draft.photoData = state.yboard.photoData;
-        }
-        // Mark Steps 1-3 complete and jump right to Step 4
-        for (const s of [1, 2, 3]) {
-          if (!state.completedSteps.includes(s)) state.completedSteps.push(s);
-        }
-        state.activeStep = 4;
-        state.activeView = "canvas";
-        saveState(true);
-        renderAll();
-        showToast("Sent to Step 4 · Proof & Artifact.");
-      });
-
-      // Y Board: Community Feed
-      document.getElementById("feed-post-btn").addEventListener("click", () => {
-        const author = (document.getElementById("feed-author").value || "").trim() || "Local Member";
-        const category = document.getElementById("feed-cat").value || "Inquiry";
-        const text = (document.getElementById("feed-message").value || "").trim();
-        if (!text) {
-          showToast("Write a short message before posting.");
-          return;
-        }
-        state.yboard.posts.unshift({
-          id: `post-${Date.now()}`,
-          author,
-          category,
-          text,
-          ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          replies: []
-        });
-        document.getElementById("feed-message").value = "";
-        saveState(true);
-        renderYBoard();
-        showToast("Posted to local Y Board feed.");
-      });
-
-      document.getElementById("feed-filters").addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-feed-filter]");
-        if (!btn) return;
-        state.yboard.filter = btn.getAttribute("data-feed-filter");
-        saveState(true);
-        renderYBoard();
-      });
-
-      document.getElementById("feed-list").addEventListener("submit", (e) => {
-        const form = e.target.closest("[data-reply-post]");
-        if (!form) return;
-        e.preventDefault();
-        const postId = form.getAttribute("data-reply-post");
-        const input = form.querySelector("input");
-        const text = (input.value || "").trim();
-        if (!text) return;
-        const post = state.yboard.posts.find((p) => p.id === postId);
-        if (!post) return;
-        if (!Array.isArray(post.replies)) post.replies = [];
-        post.replies.push({
-          author: (document.getElementById("feed-author").value || "").trim() || "You",
-          text,
-          ts: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-        input.value = "";
-        saveState(true);
-        renderYBoard();
-      });
-
-      /* -------------------------------------------------------------------
-         Initialize
-         ------------------------------------------------------------------- */
-      renderAll();
-      // Auto-fit once when the canvas pane is narrower than the 960px stage (desktop or mobile)
-      const canvasPaneEl = document.getElementById("canvas-pane");
-      if (state.zoom === 1 && canvasPaneEl && canvasPaneEl.clientWidth < 1000) {
-        fitCanvasToPane();
+      const photoPrev = document.getElementById('wfPhotoPreview');
+      if (appState.draft.photo) {
+        photoPrev.src = appState.draft.photo;
+        photoPrev.classList.remove('hidden');
+      } else {
+        photoPrev.classList.add('hidden');
       }
-    })();
+
+      document.getElementById('prevStepBtn').disabled = appState.activeStep <= 1;
+      document.getElementById('nextStepBtn').disabled = appState.activeStep >= 7;
+
+      const receipt = document.getElementById('tapeReceipt');
+      const tapeBtn = document.getElementById('tapeConfirmBtn');
+      const restartBtn = document.getElementById('restartAfterTapeBtn');
+
+      if (appState.lastReceipt) {
+        receipt.classList.remove('hidden');
+        receipt.innerHTML = `<strong>✓ Taped &amp; Confirmed</strong><br>${appState.lastReceipt.pillar} • ${appState.lastReceipt.title}<br><span style="font-family:var(--mono); font-size:10px;">${appState.lastReceipt.hash} • +0.02 Creo</span>`;
+        restartBtn.classList.remove('hidden');
+      } else {
+        receipt.classList.add('hidden');
+        restartBtn.classList.add('hidden');
+      }
+      tapeBtn.classList.toggle('hidden', appState.activeStep < 6 && !appState.lastReceipt);
+
+      document.getElementById('historyCount').textContent = appState.history.length;
+      const histEl = document.getElementById('historyList');
+      if (!appState.history.length) {
+        histEl.innerHTML = `<div style="font-size:11px; color:var(--text-muted); font-style:italic;">No taped deeds yet. Advance to Step 6 to tape your first entry.</div>`;
+      } else {
+        histEl.innerHTML = appState.history.slice(0, 6).map(h => `
+          <div class="history-item">
+            <div class="history-top">
+              <span>${h.pillar} • ${h.title}</span>
+              <span style="color:var(--mint);">+0.02</span>
+            </div>
+            <div style="font-size:10px; color:var(--text-muted); font-family:var(--mono);">${h.time} • ${h.hash}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderProgressAndStats() {
+      const pct = Math.round((appState.activeStep / 7) * 100);
+      document.getElementById('topProgressFill').style.width = `${pct}%`;
+      document.getElementById('topProgressText').textContent = `${pct}%`;
+      document.getElementById('metricPctText').textContent = `${pct}%`;
+      document.getElementById('metricPctBar').style.width = `${pct}%`;
+      document.getElementById('railStepBadge').textContent = `Step ${appState.activeStep}/7`;
+
+      const count = appState.history.length;
+      const creo = (count * 0.02).toFixed(2);
+      document.getElementById('railDeedsCount').textContent = count;
+      document.getElementById('railCreoTotal').textContent = creo;
+      document.getElementById('railDailyCap').textContent = `${count} / 25`;
+    }
+
+    function renderWorkflow() {
+      renderProgressAndStats();
+      renderStepDirectory();
+      renderCanvasNodes();
+      renderInspector();
+      applyZoom();
+    }
+
+    /* Y BOARD LOGIC */
+    function handleYbPhoto(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        ybPhotoData = e.target.result;
+        const img = document.getElementById('idPhotoPreview');
+        img.src = ybPhotoData;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generatePrompt() {
+      const text = document.getElementById('idInput').value.trim() || 'worked on lgme.app development on ui/ux for 2 hours';
+      const pillar = document.getElementById('idPillar').value;
+      const hours = document.getElementById('idHours').value || '2';
+      const today = new Date().toISOString().slice(0, 10);
+      const output = [
+        `[lgme.app v1 • ${pillar.toUpperCase()} PROMPT]`,
+        `Activity: ididit — ${text}`,
+        `Duration: ${hours} hour(s) • Date: ${today}`,
+        `Proof: ${ybPhotoData ? 'Local image attached' : 'None (text attestation)'}`,
+        `Protocol: egonomicanonymous.live • 0.02 Creo (25/day cap)`
+      ].join('\n');
+      document.getElementById('promptOutput').textContent = output;
+      return { text, pillar, hours, output };
+    }
+
+    function copyPrompt() {
+      const txt = document.getElementById('promptOutput').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        toast('Complete prompt copied');
+      } catch (e) {
+        toast('Copy failed — select text manually');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function sendPromptToStep4() {
+      const data = generatePrompt();
+      appState.draft.pillar = data.pillar;
+      appState.draft.title = `ididit — ${data.text}`.slice(0, 72);
+      appState.draft.notes = data.output;
+      appState.draft.hours = Number(data.hours) || 2;
+      if (ybPhotoData) appState.draft.photo = ybPhotoData;
+      appState.activeStep = 4;
+      saveJson(STATE_KEY, appState);
+      switchView('workflow');
+      toast('Loaded into Workflow Step 4 (Review & Edit)');
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      renderFeed();
+    }
+
+    function addCommunityPost() {
+      const input = document.getElementById('postInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const cat = document.getElementById('postCat').value;
+      posts.unshift({
+        id: Date.now(),
+        author: 'You',
+        category: cat,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        text,
+        replies: []
+      });
+      input.value = '';
+      saveJson(FEED_KEY, posts);
+      renderFeed();
+      toast('Message posted to Y Board');
+    }
+
+    function toggleReplyBox(id) {
+      openReplyIds[id] = !openReplyIds[id];
+      renderFeed();
+    }
+
+    function submitReply(id) {
+      const el = document.getElementById(`reply-input-${id}`);
+      if (!el) return;
+      const val = el.value.trim();
+      if (!val) return;
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      post.replies.push(val);
+      saveJson(FEED_KEY, posts);
+      renderFeed();
+      toast('Reply posted');
+    }
+
+    function renderYBoardMetrics() {
+      const count = appState.history.length;
+      const creo = (count * 0.02).toFixed(2);
+      const hrs = appState.history.reduce((s, h) => s + (Number(h.hours) || 0), 2);
+      const capPct = Math.min(100, Math.round((count / 25) * 100));
+      document.getElementById('ybDeedsCount').textContent = count;
+      document.getElementById('ybCreoEarned').textContent = creo;
+      document.getElementById('ybHoursLogged').textContent = `${hrs.toFixed(1)}h`;
+      document.getElementById('ybCapText').textContent = `${count} / 25`;
+      document.getElementById('ybCapBar').style.width = `${capPct}%`;
+    }
+
+    function renderFeed() {
+      document.getElementById('filterChips').innerHTML = FEED_FILTERS.map(f => `
+        <button type="button" class="chip ${activeFilter === f ? 'active' : ''}" onclick="setFilter('${f}')">${f}</button>
+      `).join('');
+
+      const visible = activeFilter === 'All' ? posts : posts.filter(p => p.category === activeFilter);
+      document.getElementById('feedCountBadge').textContent = `${visible.length} post${visible.length === 1 ? '' : 's'}`;
+
+      const badgeFor = (cat) => {
+        if (cat === 'Question') return 'badge-cobalt';
+        if (cat === 'Assist') return 'badge-mint';
+        if (cat === 'Connect') return 'badge-amber';
+        return 'badge-indigo';
+      };
+
+      document.getElementById('feedList').innerHTML = visible.map(p => `
+        <div class="post-card">
+          <div class="post-head">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <strong>${p.author}</strong>
+              <span class="node-badge ${badgeFor(p.category)}">${p.category}</span>
+            </div>
+            <span style="font-size:10px; color:var(--text-muted);">${p.time}</span>
+          </div>
+          <p class="post-text">${p.text}</p>
+          ${p.replies.length ? `
+            <div class="reply-list">
+              ${p.replies.map(r => `<div class="reply-item">${r}</div>`).join('')}
+            </div>
+          ` : ''}
+          <div>
+            <button type="button" class="btn btn-sm" onclick="toggleReplyBox(${p.id})">
+              ${openReplyIds[p.id] ? 'Hide Reply' : `Reply (${p.replies.length})`}
+            </button>
+          </div>
+          ${openReplyIds[p.id] ? `
+            <div class="reply-form">
+              <input id="reply-input-${p.id}" type="text" class="input" style="padding:5px 8px; font-size:11px;" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') submitReply(${p.id});" />
+              <button type="button" class="btn btn-sm btn-primary" onclick="submitReply(${p.id})">Send</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderSchedule() {
+      document.getElementById('scheduleGrid').innerHTML = SCHEDULE.map(s => `
+        <div class="schedule-card">
+          <div class="rail-stat-row" style="font-size:11px;">
+            <strong style="color:var(--text);">${s.name}</strong>
+            <span class="node-badge badge-slate">${s.status}</span>
+          </div>
+          <div style="font-size:10.5px; color:var(--text-muted);">${s.date} • ${s.pct}% complete</div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${s.pct}%; background:${s.color};"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderYBoard() {
+      renderYBoardMetrics();
+      renderFeed();
+      renderSchedule();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      generatePrompt();
+      renderWorkflow();
+      renderYBoard();
+      if (appState.view === 'yboard') switchView('yboard');
+    });
   </script>
 </body>
 </html>

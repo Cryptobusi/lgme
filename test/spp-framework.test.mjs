@@ -16,8 +16,8 @@ test('the SPP framework route, navigation, sitemap, and untouched exchange files
   assert.equal(vercel.includes('"cleanUrls": true'), true);
   assert.equal(home.includes('href="/spp-framework">SPP framework</a>'), true);
   assert.equal(home.includes('href="/workflow">Workflow map</a>'), true);
-  assert.equal(home.includes('id="tab-canvas"'), true);
-  assert.equal(home.includes('id="tab-yboard"'), true);
+  assert.equal(home.includes('id="tabWorkflow"'), true);
+  assert.equal(home.includes('id="tabYBoard"'), true);
   assert.equal(map.includes('<loc>https://lgme.app/spp-framework</loc><lastmod>2026-11-09</lastmod>'), true);
   assert.equal(text('spp.html').includes('href="/spp-framework"'), true);
   assert.equal(text('exchange.html').includes('spp-framework'), false);
