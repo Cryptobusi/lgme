@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fiat Boundary Architecture · Sovereign Provenance Protocol</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" />
+  <style>
+    :root {
+      --bg: #0c100c;
+      --fg: #f4f1e8;
+      --muted: #c5d0c2;
+      --gold: #c6a15b;
+      --line: #2c352b;
+    }
+    html, body { background: var(--bg); color: var(--fg); font-family: Figtree, sans-serif; line-height: 1.6; margin: 0; }
+    body { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    .kicker { font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin: 0; }
+    h1, h2, h3 { font-family: Newsreader, serif; font-weight: 500; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.1; margin: 0.5rem 0 1rem; }
+    h2 { font-size: 1.5rem; margin: 2rem 0 0.8rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+    h3 { font-size: 1.2rem; margin: 1.5rem 0 0.6rem; color: var(--gold); }
+    p { margin: 0.8rem 0; }
+    .muted { color: var(--muted); }
+    a { color: var(--fg); }
+    a:hover { color: var(--gold); }
+    table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--fg); font-weight: 600; }
+    td { color: var(--muted); }
+    nav { margin: 1rem 0 2rem; font-size: 0.9rem; }
+    nav a { margin-right: 1rem; color: var(--muted); text-decoration: none; }
+    nav a:hover { color: var(--gold); }
+    pre { background: #1a1f1a; padding: 1rem; overflow-x: auto; border-radius: 4px; font-size: 0.8rem; border: 1px solid var(--line); }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    ul { margin: 0.5rem 0 1rem 1.2rem; }
+    li { margin: 0.3rem 0; color: var(--muted); }
+    .meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">← lgme</a>
+    <a href="/architecture">Architecture</a>
+    <a href="/docs/Sovereign_Provenance_Fiat_Boundary_Architecture.md">Markdown</a>
+  </nav>
+  <p class="kicker">Study Resource · Potential Future Deployment</p>
+  <h1>Low-Rank Sovereign Provenance & The Fiat Boundary Architecture</h1>
+  <p class="meta">
+    Protocol Target: Egonomic Anonymous / Sovereign Provenance Protocol (v1.0.0)<br>
+    Ledger & Identity: Hedera Consensus Service (HCS) + W3C DIDs<br>
+    Edge Inference: Local Quantized LoRA (QLoRA) + Bayesian Priors<br>
+    Privacy & Compliance: Groth16 / Pedersen ZK-Proofs + IRC § 6045 Wrapper<br>
+    Document Date: December 2026
+  </p>
+
+  <h2>1. Executive Summary & Multi-Site Deployment Purpose</h2>
+  <p class="muted">This document provides a complete, self-contained architectural blueprint, automated routing specification, legal shielding topology, and 12-month macro-shock simulation for the Sovereign Provenance Protocol. Designed for publication across three coordinated deployment portals (core protocol documentation, edge-node operator hub, and cooperative legal/treasury onboarding), it unifies mathematical tensor decomposition, local AI adaptation, and statutory tax compliance into a single operational standard.</p>
+  <p class="muted">Legacy institutional and financial systems ("the current cage") operate as high-rank, superposed structures: synthetic debt instruments, opaque off-ledger exceptions, and discretionary monetary policies tangle risk across millions of unobservable dimensions. Conversely, the Sovereign Provenance Protocol enforces a strict low-rank structural prior. By restricting economic coordination to an eight-word primitive lexicon (Floor → Mint → Issue → Tape → Charge → Agent → Thin → Desert), complex multi-party clearing reduces into transparent, peer-witnessed rank-1 tensor primitives.</p>
+  <p class="muted">To prevent statutory tax liabilities ("phantom income"), fiat liquidity bottlenecks, and creditor seniority collisions when interfacing with legacy jurisdictions, this architecture establishes a Split-Container Boundary Layer governed by local Bayesian/LoRA Third Seat agents and Zero-Knowledge (ZK) selective disclosure.</p>
+
+  <h2>2. Mathematical & Conceptual Foundations</h2>
+  <h3>2.1 Rank-1 Tensors as Protocol "Primes"</h3>
+  <p class="muted">Every valid economic act on the public consensus tape is structured as an indivisible rank-1 outer product across four orthogonal dimensions:</p>
+  <pre><code>T_i = d_Doer ⊗ w_Witness ⊗ t_Timestamp ⊗ c_Clearing</code></pre>
+  <ul>
+    <li><strong>Zero Internal Cross-Talk:</strong> Each factor remains explicit and human-readable. Rank-1 provenance forbids hidden leverage or unbacked claims from blending into baseline subsistence allocations.</li>
+    <li><strong>Floor-First Seniority:</strong> Floor acts hold strict lexicographical priority over discretionary Charge or commercial exchanges on the immutable tape.</li>
+    <li><strong>Conceptual Transparency vs. Neural Superposition:</strong> The ledger keeps core economic primitives orthogonal, eliminating black-box ambiguity.</li>
+  </ul>
+
+  <h3>2.2 Sovereign Edge Inference via Low-Rank Adaptation (LoRA)</h3>
+  <p class="muted">Each Third Seat node pairs a frozen open-weights foundation model with a locally trained QLoRA adapter (rank r ∈ [8, 32]):</p>
+  <ul>
+    <li><strong>Low-Rank Weight Updates (ΔW = A × B):</strong> A lightweight adapter (<50 MB) fine-tuned on W3C DID-signed consensus logs achieves high accuracy in FMV estimation, anomaly detection, and local resource routing on consumer edge hardware.</li>
+    <li><strong>Constrained Extrapolation:</strong> Restricting model updates to a low-rank subspace forces local agents to generalize from core structural rules rather than memorizing edge-case noise.</li>
+  </ul>
+
+  <h3>2.3 Bayesian Priors & The Automated 7-Day Hold</h3>
+  <ul>
+    <li><strong>Low-Surprise Clearing:</strong> Routine peer exchanges reconstruct cleanly from existing rank-1 patterns and clear without friction.</li>
+    <li><strong>Bayesian Surprise & Hold Trigger:</strong> Any Issue or Charge act exhibiting high Bayesian surprise triggers an automated 7-day hold. If unsubstantiated within the window, the hold lapses automatically.</li>
+  </ul>
+
+  <h2>3. Boundary Layer Specification: Tax-Routing & ZK-Disclosure</h2>
+  <h3>3.1 Event Classification & Dual-Ledger Routing</h3>
+  <ol>
+    <li><strong>Exempt Layer (FLOOR_SUBSISTENCE / NON_COMMERCIAL_MUTUAL_AID):</strong> Verified by witness quorum (≥ 2) and Bayesian commercial probability P(Commercial | T) < 0.15. Recorded exclusively on the internal Tape with 0% fiat-tax withholding.</li>
+    <li><strong>Taxable Layer (COMMERCIAL_EXCHANGE):</strong> Triggered when P(Commercial | T) ≥ 0.15. Local LoRA FMV oracle anchors the exchange to regional baskets in USD and executes an atomic split: net Creo routes to the Doer, while a dynamic withholding ratio (w ≤ 35%) routes to the Edge Gateway Escrow.</li>
+  </ol>
+
+  <h3>3.2 Reference Routing Algorithm</h3>
+  <pre><code>def route_boundary_obligation(act, jurisdiction_rules, edge_pool_state):
+    if act.type in ["FLOOR_SUBSISTENCE", "NON_COMMERCIAL_MUTUAL_AID"]:
+        if act.witness_count >= 2 and bayesian_commercial_prob(act) < 0.15:
+            route_to_doer(act.doer_did, act.creo_value)
+            return "EXEMPT_INTERNAL_ONLY"
+    fmv_usd = lora_fmv_estimator.predict(...)
+    withholding_ratio = min(base_rate + liquidity_buffer, 0.35)
+    # Atomic split on HCS
+    route_to_doer(...)
+    route_to_gateway_escrow(...)
+    local_vault.append_tax_lot(zk_commitment=pedersen_commit(...))
+    return "TAXABLE_SPLIT_ROUTED"</code></pre>
+
+  <h3>3.3 Quarterly Zero-Knowledge Tax Attestations</h3>
+  <p class="muted">At quarterly deadlines, the Third Seat node generates a Groth16 Range & Sum Proof over Pedersen commitments:</p>
+  <ul>
+    <li><strong>Proves:</strong> Total reported gross USD income matches the exact sum of committed commercial acts on the public tape.</li>
+    <li><strong>Conceals:</strong> Counterparty W3C DIDs, internal social/economic graph topology, and all Floor subsistence allocations.</li>
+  </ul>
+
+  <h2>4. Legal Wrapper Topology: The Split-Container Model</h2>
+  <table>
+    <thead>
+      <tr><th>Legal Structure</th><th>Protocol Interface</th><th>Asset Shielding</th><th>Tax & Operational Role</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1. Non-Charitable Purpose Trust (Floor Shield)</td><td>Holds indivisible physical Floor assets</td><td>Very High: No transferable equity; personal bankruptcies cannot force liquidation</td><td>Insulates land, workshops, compute nodes, subsistence storage</td></tr>
+      <tr><td>2. Subchapter T Cooperative (Edge Gateway)</td><td>Operates commercial Creo pool & fiat interface</td><td>High: Co-op owns shared inventory; patronage isolates liability</td><td>Absorbs IRC § 6045 / Form 1099-B, holds tax escrow</td></tr>
+      <tr><td>3. Commercial Barter Exchange</td><td>Treats Creo as closed-loop trade dollars</td><td>Low-Moderate: Protects operations; pair with Trust for member assets</td><td>IRS audit defensibility for B2B networks</td></tr>
+      <tr><td>4. 501(c)(3) / Mutual-Benefit Non-Profit</td><td>Charitable mutual-aid and disaster-relief Floor acts</td><td>High (Charitable): Protected from commercial creditors</td><td>Non-commercial baseline survival and hardship grants</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. 12-Month Macro-Shock Simulation (50-Node Mesh)</h2>
+  <p class="muted"><strong>Baseline:</strong> 50 nodes · $125k monthly fiat inflow · $85k fixed obligations · 200k Creo velocity · $40k initial reserve<br>
+  <strong>Shock (Month 4):</strong> Permanent 30% drop in external fiat inflow</p>
+  <table>
+    <thead>
+      <tr><th>Month</th><th>Resilient Reserve</th><th>Resilient Creo</th><th>Unprotected Reserve</th><th>Unprotected Floor %</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1–3</td><td>Rising to $92k</td><td>200k</td><td>Rising to $80k</td><td>100%</td></tr>
+      <tr><td>4 (Shock)</td><td>$79,808</td><td>270k (+35%)</td><td>$64,292</td><td>100%</td></tr>
+      <tr><td>8</td><td>$47,890</td><td>270k</td><td>$0 (Depleted)</td><td>92.4%</td></tr>
+      <tr><td>12</td><td>$24,042</td><td>270k</td><td>$0</td><td>43.5%</td></tr>
+    </tbody>
+  </table>
+  <p class="muted"><strong>Key Findings:</strong> Counter-cyclical velocity absorption (+35% internal Creo). Avoidance of Month-8 insolvency cliff. Extended transition runway >18 months via automated Edge Gateway export scaling.</p>
+
+  <h2>6. Multi-Site Configuration Schema</h2>
+  <pre><code>protocol:
+  name: "EgonomicAnonymous_SovereignProvenance"
+  version: "1.0.0"
+  deployment_sites:
+    - "site_1_protocol_docs_portal"
+    - "site_2_third_seat_node_hub"
+    - "site_3_edge_gateway_treasury"
+  consensus_substrate: "hedera_consensus_service"
+  identity_standard: "w3c_did"
+  lexicon_sequence: ["Floor", "Mint", "Issue", "Tape", "Charge", "Agent", "Thin", "Desert"]
+third_seat_agent:
+  base_model: "open_weights_7b_quantized_4bit"
+  adapter_type: "QLoRA"
+  lora_rank_r: 16
+  bayesian_commercial_threshold: 0.15
+  dispute_hold_window_days: 7
+boundary_tax_router:
+  max_withholding_cap: 0.35
+  zk_proof_system: "groth16_pedersen_range_sum"
+  reporting_cadence: "quarterly"</code></pre>
+
+  <p class="muted">Floor stays senior. Study resource for potential future deployment. Not an offer. Not investment advice.</p>
+  <p class="muted"><a href="/">Desk</a> · <a href="/architecture">Architecture</a> · <a href="/disclosures">Disclosures</a></p>
+  <script src="/js/site-nav.js"></script>
+</body>
+</html>
