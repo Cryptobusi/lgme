@@ -28,9 +28,8 @@ test('section 2 is five short steps and the helper only explains', () => {
   assert.equal(/\b(testnet|hedera|attester|third seat|\$trust)\b/i.test(explainJoin('').text), false);
   assert.equal(explainReady({ navigator: {}, WebAssembly: { validate: () => false } }).ok, true);
   assert.equal(explainReady({ navigator: { lgmeAi: 'off' } }).ok, false);
-  assert.equal(page.includes('id="join-step-2"'), true);
-  assert.equal(page.includes('Explain this to me'), true);
-  assert.equal(page.includes('id="join-explain" hidden'), true);
-  assert.equal(page.includes('Disclaimer (Live beta v.5)'), true);
+  assert.equal(page.includes('lgme.app v1 — Guided Visual Workflow'), true);
+  assert.equal(page.includes('id="workflowView"'), true);
+  assert.equal(page.includes('id="yBoardView"'), true);
   assert.equal(page.includes('$Trust'), false);
 });
